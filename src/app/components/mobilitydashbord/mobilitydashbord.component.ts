@@ -1,30 +1,14 @@
-import {
-  Component,
-  OnInit,
-  ViewChild,
-  ElementRef,
-  OnDestroy,
-  AfterViewInit,
-  ViewChildren,
-  inject,
-} from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, OnDestroy, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators, AbstractControl, FormControl } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { decompress } from 'lz-string';
-// import jspdf from 'jspdf';
-// import html2canvas from 'html2canvas';
 import {
   BehaviorSubject,
   combineLatest,
-  debounceTime,
-  distinctUntilChanged,
   fromEvent,
-  map,
-  Observable,
   startWith,
   Subject,
-  Subscription,
   take,
   takeUntil,
 } from 'rxjs';
@@ -42,6 +26,7 @@ import { UserService } from 'src/app/services/user.service';
 import { MismachimEach } from '@interfaces/mismachim';
 import { MatDialog } from '@angular/material/dialog';
 import { MobilitydashbordMapPopupComponent } from './mobilitydashbord-map-popup/mobilitydashbord-map-popup.component';
+import { ClientService } from '@services/client.service';
 
 const TEUDA_TYPES = {
   '11': 'הזמנה',
@@ -62,15 +47,15 @@ const TEUDA_TYPES = {
 export class MobilitydashbordComponent implements OnInit, OnDestroy {
   _user = inject(UserService);
   private dialog = inject(MatDialog);
-  constructor(
-    public _ss: StoreService,
-    private router: Router,
-    private _fb: FormBuilder,
-    public _text: TextService,
-    private _util: UtilService,
-    public _device: DeviceInfoService,
-    private _bottomPopup: BottomPopupService
-  ) {}
+  private router: Router;
+  private _fb = inject(FormBuilder);
+  private _util = inject(UtilService);
+  private _bottomPopup = inject(BottomPopupService);
+  private clientService = inject(ClientService);
+
+  public _ss = inject(StoreService);
+  public _text = inject(TextService);
+  public _device = inject(DeviceInfoService);
 
   form: FormGroup;
   Teudot;
@@ -314,11 +299,16 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       this.SeeTrucks = '1';
     }
 
-    const allClientsFromLS = localStorage.getItem('AllClients');
+    // const allClientsFromLS = localStorage.getItem('AllClients');
 
-    if (allClientsFromLS) {
-      this.allClients = JSON.parse(decompress(allClientsFromLS));
-    }
+    // if (allClientsFromLS) {
+    //   this.allClients = JSON.parse(decompress(allClientsFromLS));
+    // }
+
+    this.clientService
+      .getAllClientsFromDB()
+      .pipe(take(1))
+      .subscribe((res) => (this.allClients = res));
 
     if (localStorage.getItem('LocalSaveTrucksSent') !== null) {
       this.LocalSaveTrucksSentHelp = localStorage.getItem('LocalSaveTrucksSent');
@@ -439,7 +429,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
   openClientCardPopup(teuda) {
     this.scrollY = scrollY;
-
     const client = this.allClients.find((ac) => ac.Client_Name == teuda.Client_Name);
 
     if (client) {

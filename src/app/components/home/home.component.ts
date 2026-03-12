@@ -1,12 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  inject,
-  OnDestroy,
-  OnInit,
-  ViewChild,
-} from '@angular/core';
+import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
@@ -26,16 +18,13 @@ import { CookieService } from 'ngx-cookie';
 import {
   BehaviorSubject,
   catchError,
-  combineLatest,
+  firstValueFrom,
   EMPTY,
   finalize,
   fromEvent,
   interval,
-  map,
   mergeMap,
   Observable,
-  of,
-  startWith,
   Subject,
   takeUntil,
   throwError,
@@ -47,10 +36,7 @@ import { ReceiptsService } from 'src/app/services/receipts.service';
 import { B2bService } from 'src/app/services/b2b.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { LikutNavigation } from 'src/app/Interfaces/likut';
-import {
-  TruckDistributionNavigation,
-  TruckDistributionUsers,
-} from 'src/app/Interfaces/truck-distribution';
+import { TruckDistributionNavigation } from 'src/app/Interfaces/truck-distribution';
 import { KNOWN_ADMIN_TYPES, UserService } from 'src/app/services/user.service';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { StorageService } from 'src/app/services/storage.service';
@@ -980,8 +966,9 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
     },
   ];
 
-  moveToTeuda() {
-    const client = JSON.parse(decompress(localStorage.getItem('AllClients')))[0];
+  async moveToTeuda() {
+    // const client = JSON.parse(decompress(localStorage.getItem('AllClients')))[0];
+    const client = (await firstValueFrom(this._clients.getAllClientsFromDB()))[0];
     const ClientId = client.ClientId;
     const TeudaNum = client.DocType;
     const company = client.company;
