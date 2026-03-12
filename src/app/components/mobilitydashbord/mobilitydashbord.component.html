@@ -1,5 +1,13 @@
 <div class="main-wrapper">
   <div class="main-content">
+    <div class="premium-loader-overlay" *ngIf="Loading">
+      <div class="premium-spinner">
+        <div class="premium-spinner__ring"></div>
+        <div class="premium-spinner__ring"></div>
+        <div class="premium-spinner__ring"></div>
+      </div>
+      <div class="premium-loader-text">טוען נתונים...</div>
+    </div>
     <!-- global markup for header -->
     <header class="header">
       <div class="content">
@@ -41,7 +49,10 @@
         </div>
       </div>
 
-      <h2 style="text-align: center" *ngIf="LoadingBack === true">טוען אנא המתן</h2>
+      <div class="header-loader" *ngIf="LoadingBack === true">
+        <div class="header-loader__spinner"></div>
+        <div class="header-loader__text">טוען אנא המתן</div>
+      </div>
     </header>
 
     <!-- markup for product detail popup -->
@@ -643,7 +654,11 @@
           </table>
           <div class="product-detail__wrapper__already-sent" *ngIf="LoadingSeeTeuda">
             טוען תעודה, אנא המתינו...
-            <mat-spinner diameter="50" color="primary"></mat-spinner>
+            <div class="premium-spinner" style="margin: auto">
+              <div class="premium-spinner__ring"></div>
+              <div class="premium-spinner__ring"></div>
+              <div class="premium-spinner__ring"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -1110,7 +1125,7 @@
                       >
                         <div
                           class="dashboard-tables__table-button"
-                          *ngIf="t.Status === 2 && LoaingConfirm === false"
+                          *ngIf="t.Status === 2 && LoadingConfirm === false"
                           (click)="AdminConfirmOrder(t.TeudaNum)"
                           style="color: #38d88b"
                         >
@@ -1120,7 +1135,7 @@
                         <div
                           class="dashboard-tables__table-button"
                           *ngIf="
-                            isTeudotForConfirm && t.TeudaStatus === 3 && LoaingConfirm === false
+                            isTeudotForConfirm && t.TeudaStatus === 3 && LoadingConfirm === false
                           "
                           (click)="toggleTeudaStatusConfirmPopup(t.TeudaNum, t.TeudaNewNum)"
                           style="color: #38d88b"
@@ -1138,7 +1153,7 @@
                           (click)="changeTeudaPrintStatus(t.TeudaNewNum)"
                           *ngIf="
                             t.PrintStatus === 1 &&
-                            LoaingConfirm === false &&
+                            LoadingConfirm === false &&
                             isActualAdmin &&
                             t.TeudaNewNum
                           "
@@ -1356,7 +1371,11 @@
           <ng-container *ngSwitchCase="'loading'">
             <h2 style="text-align: center">מבצע אישור תעודה {{ bothTeudot.TeudaNewNum }}...</h2>
             <div class="flex justify-center">
-              <mat-spinner diameter="50" color="primary"></mat-spinner>
+              <div class="premium-spinner">
+                <div class="premium-spinner__ring"></div>
+                <div class="premium-spinner__ring"></div>
+                <div class="premium-spinner__ring"></div>
+              </div>
             </div>
           </ng-container>
           <ng-container *ngSwitchCase="'error'">
@@ -1501,7 +1520,11 @@
 
       <div class="product-detail__wrapper2__loading" *ngIf="!mismachim?.length">
         {{ loadingMismachim ? "טוען היסטוריה, אנא המתינו..." : "אין נתונים להציג" }}
-        <mat-spinner diameter="50" color="primary" *ngIf="loadingMismachim"></mat-spinner>
+        <div class="premium-spinner" *ngIf="loadingMismachim" style="margin: auto">
+          <div class="premium-spinner__ring"></div>
+          <div class="premium-spinner__ring"></div>
+          <div class="premium-spinner__ring"></div>
+        </div>
       </div>
 
       <!-- <div class="product-detail-add__popup-row">

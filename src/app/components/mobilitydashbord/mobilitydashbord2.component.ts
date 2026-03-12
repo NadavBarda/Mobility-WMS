@@ -88,7 +88,7 @@ export class MobilitydashbordTwoComponent implements OnInit, OnDestroy {
   SeeTeudaLoaded = false;
   Agents;
   TeudotTableEach;
-  LoaingConfirm = false;
+  LoadingConfirm = false;
   TotalArrayChecked = 0;
   TotalArray = 0;
   ArrayChecked = [];
@@ -605,8 +605,10 @@ export class MobilitydashbordTwoComponent implements OnInit, OnDestroy {
           }
           this.TotalArray += this.Teudot[x].TeudaTotalSum;
         }
+        this.Loading = false;
       },
       (err) => {
+        this.Loading = false;
         alert('שגיאת שרת');
       }
     );
@@ -686,8 +688,12 @@ export class MobilitydashbordTwoComponent implements OnInit, OnDestroy {
         for (let x = 0; x < this.Teudot.length; x++) {
           this.TotalArray += this.Teudot[x].TeudaTotalSum;
         }
+        this.Loading = false;
       },
-      error: (err) => alert('שגיאת שרת'),
+      error: (err) => {
+        this.Loading = false;
+        alert('שגיאת שרת');
+      },
     });
   }
 
@@ -707,8 +713,10 @@ export class MobilitydashbordTwoComponent implements OnInit, OnDestroy {
             this.clientIdKey = clientid;
           }
         }
+        this.Loading = false;
       },
       error: (err) => {
+        this.Loading = false;
         alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
         this.history.back();
       },
@@ -1523,10 +1531,10 @@ export class MobilitydashbordTwoComponent implements OnInit, OnDestroy {
   }
 
   AdminConfirmOrder(num) {
-    this.LoaingConfirm = true;
+    this.LoadingConfirm = true;
     this._ss.ConfirmOrderAdmin({ num: num }).subscribe(
       (res) => {
-        this.LoaingConfirm = false;
+        this.LoadingConfirm = false;
 
         if (res !== 'RequestError') {
           let data = this.Teudot.find((ob) => ob.TeudaNum === num);
@@ -1542,13 +1550,13 @@ export class MobilitydashbordTwoComponent implements OnInit, OnDestroy {
       },
       (err) => {
         alert('ישנה בעיה באישור ההזמנה');
-        this.LoaingConfirm = false;
+        this.LoadingConfirm = false;
       }
     );
   }
 
   changeTeudaPrintStatus(TeudaNewNum: string) {
-    this.LoaingConfirm = true;
+    this.LoadingConfirm = true;
     this._ss.sendPostRequestToChangeTeudaPrintStatus(TeudaNewNum).subscribe({
       next: (res) => {
         if (res !== 'RequestError' && res !== 'ConnectionError') {
@@ -1562,11 +1570,11 @@ export class MobilitydashbordTwoComponent implements OnInit, OnDestroy {
         } else {
           alert('ישנה בעיה בהדפסת תעודה');
         }
-        this.LoaingConfirm = false;
+        this.LoadingConfirm = false;
       },
       error: (err) => {
         alert('ישנה בעיית תקשורת עם השרת');
-        this.LoaingConfirm = false;
+        this.LoadingConfirm = false;
       },
     });
   }
