@@ -1,171 +1,222 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, Observable, Subscription, Subject, fromEvent, takeUntil } from 'rxjs';
+import {
+  BehaviorSubject,
+  Observable,
+  Subscription,
+  Subject,
+  takeUntil,
+  filter,
+  switchMap,
+} from 'rxjs';
 
-import { ClientGoalsDisplay, ClientGoals } from 'src/app/Interfaces/goals';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
+import { ClientService } from 'src/app/services/client.service';
 
 @Component({
-	selector: 'app-password-for-bypass',
-	templateUrl: './password-for-bypass.component.html',
-	styleUrls: ['./password-for-bypass.component.scss'],
+  selector: 'app-password-for-bypass',
+  templateUrl: './password-for-bypass.component.html',
+  styleUrls: ['./password-for-bypass.component.scss'],
 })
 export class PasswordForBypassComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute, private _util: UtilService) {}
+  constructor(
+    public _ss: StoreService,
+    public router: Router,
+    public _fb: FormBuilder,
+    public _acr: ActivatedRoute,
+    private _util: UtilService,
+    private clientService: ClientService
+  ) {}
 
-	allClients: AllClients[] = [];
-	allClients$ = new BehaviorSubject<AllClients[]>(this.allClients);
-	year = new Date().getFullYear();
-	month = new Date().getMonth();
-	shouldShowAgentSelectPopup = false;
-	windowWidth = innerWidth;
-	resizeObservable$: Observable<Event>;
-	resizeSubscription$: Subscription = new Subscription();
+  allClients: AllClients[] = [];
+  allClients$ = new BehaviorSubject<AllClients[]>(this.allClients);
+  year = new Date().getFullYear();
+  month = new Date().getMonth();
+  shouldShowAgentSelectPopup = false;
+  windowWidth = innerWidth;
+  resizeObservable$: Observable<Event>;
+  resizeSubscription$: Subscription = new Subscription();
 
-	form = new FormGroup({
-		agents: new FormControl(''),
-		action: new FormControl(0),
-	});
+  form = new FormGroup({
+    agents: new FormControl(''),
+    action: new FormControl(0),
+  });
 
-	selectedToEdit;
+  selectedToEdit;
 
-	isSendingInfo = false;
-	infoSendingMessage = 'מעדכן';
+  isSendingInfo = false;
+  infoSendingMessage = 'מעדכן';
 
-	agents = [];
+  agents = [];
 
-	document = document;
+  document = document;
 
-	history = history;
+  history = history;
 
-	Loading = true;
+  Loading = true;
 
-	searchControl = new FormControl<string>('', { nonNullable: true });
+  searchControl = new FormControl<string>('', { nonNullable: true });
 
-	destroy$ = new Subject<void>();
+  destroy$ = new Subject<void>();
 
-	company;
+  company;
 
-	actions = [
-		{ value: 1, text: 'פתח לקוח להזמנה' },
-		// { value: 2, text: 'פתח אפשרות לשנות מחיר' },
-	];
+  actions = [
+    { value: 1, text: 'פתח לקוח להזמנה' },
+    // { value: 2, text: 'פתח אפשרות לשנות מחיר' },
+  ];
 
-	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
+  @ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
-	passwordObject: { [agentid: string]: string } = {};
+  passwordObject: { [agentid: string]: string } = {};
 
-	ngOnInit(): void {
-		this.company = this._acr.snapshot.queryParamMap.get('company') || 1;
+  ngOnInit(): void {
+    this.company = this._acr.snapshot.queryParamMap.get('company') || 1;
 
-		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
-			} else {
-				alert('קרתה שגיאה בקריאת נתונים');
-				this.router.navigate(['admin']);
-			}
-		}
+    if (this._ss.CustomerInformation === null) {
+      if (localStorage.getItem('CustomerInformation') !== null) {
+        this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
+        this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+      } else {
+        alert('קרתה שגיאה בקריאת נתונים');
+        this.router.navigate(['admin']);
+      }
+    }
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
-		}
+    if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
+      this._ss.UserNameConnected = localStorage.getItem('UserName');
+      this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+    } else {
+      this.router.navigate(['login']);
+    }
 
-		const clientsFromStorage = localStorage.getItem('AllClients');
+    this.fetchClients();
+    this.fetchAgents();
+  }
 
-		if (!clientsFromStorage) {
-			this._ss.GetAllClients().subscribe({
-				next: (res: any) => {
-					this.allClients = res.recordset;
-					if (this.company) {
-						this.allClients = this.allClients.filter(ac => ac.company == this.company);
-					}
-					this.allClients$.next(this.allClients);
-					this.Loading = false;
-					console.log(this.allClients);
-				},
-			});
-		} else {
-			this.allClients = JSON.parse(decompress(clientsFromStorage));
-			if (this.company) {
-				this.allClients = this.allClients.filter(ac => ac.company == this.company);
-			}
-			this.allClients$.next(this.allClients);
-			this.Loading = false;
-			console.log(this.allClients);
-		}
+  private fetchClients() {
+    this.clientService
+      .getAllClientsFromDB()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (clients) => {
+          if (clients && clients.length > 0) {
+            this.processClientsData(clients);
+          } else {
+            this.fetchClientsFromServer();
+          }
+        },
+        error: () => this.fetchClientsFromServer(),
+      });
 
-		this._ss.GetAllAgents().subscribe({
-			next: (res: any) => {
-				this.agents = res.recordset;
+    // const clientsFromStorage = localStorage.getItem('AllClients');
+    // const processData = (data: any[]) => {
+    //   this.allClients = this.company ? data.filter((ac) => ac.company === this.company) : data;
+    //   this.allClients$.next(this.allClients);
+    //   this.Loading = false;
+    // };
+    // if (clientsFromStorage) {
+    //   const decoded = JSON.parse(decompress(clientsFromStorage));
+    //   processData(decoded);
+    // } else {
+    //   this._ss.GetAllClients().subscribe({
+    //     next: (res: any) => processData(res.recordset),
+    //     error: () => (this.Loading = false),
+    //   });
+    // }
+  }
 
-				for (const ag of this.agents) {
-					const control = new FormControl('');
+  private fetchClientsFromServer() {
+    this._ss.GetAllClients().subscribe({
+      next: (res: any) => this.processClientsData(res.recordset),
+      error: () => (this.Loading = false),
+    });
+  }
 
-					control.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(async val => {
-						if (val) {
-							const pass = await this._util.getPasswordPIN({ AgentID: ag.AgentID, CompanyNumber: this.selectedToEdit.ClientId, company: this.company, action: +val });
-							this.passwordObject[ag.AgentID] = pass;
-						}
-					});
+  private processClientsData(data: any[]) {
+    this.allClients = this.company ? data.filter((ac) => ac.company === this.company) : data;
 
-					this.form.addControl(ag.AgentID, control);
-				}
-			},
-		});
-	}
+    this.allClients$.next(this.allClients);
+    this.Loading = false;
+  }
 
-	ngOnDestroy(): void {
-		this.destroy$.next();
-		this.destroy$.complete();
-	}
+  private fetchAgents() {
+    this._ss.GetAllAgents().subscribe((res: any) => {
+      this.agents = res.recordset;
 
-	handleEditButton(client) {
-		this.shouldShowAgentSelectPopup = true;
-		this.selectedToEdit = client;
-	}
+      for (const ag of this.agents) {
+        const control = this.createAgentControl(ag);
+        this.form.addControl(ag.AgentID, control);
+      }
+    });
+  }
 
-	search() {
-		this.virtualScroll.scrollToIndex(0);
+  private createAgentControl(agent): FormControl {
+    const control = new FormControl('');
 
-		const value = this.searchControl.value?.toLowerCase?.();
+    control.valueChanges
+      .pipe(
+        filter((val) => !!val),
+        switchMap((val) =>
+          this._util.getPasswordPIN({
+            AgentID: agent.AgentID,
+            CompanyNumber: this.selectedToEdit.ClientId,
+            company: this.company,
+            action: +val,
+          })
+        ),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((pass) => {
+        this.passwordObject[agent.AgentID] = pass;
+      });
 
-		if (!value) {
-			this.allClients$.next(this.allClients);
-		} else {
-			const pattern = new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i');
+    return control;
+  }
 
-			this.allClients$.next(this.allClients.filter(ac => pattern.test(ac.Client_Name) || pattern.test(ac.ClientId)));
-		}
-	}
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 
-	SearchClear() {
-		this.searchControl.reset();
-		this.search();
-	}
+  handleEditButton(client) {
+    this.shouldShowAgentSelectPopup = true;
+    this.selectedToEdit = client;
+  }
 
-	closeEditPopup() {
-		this.shouldShowAgentSelectPopup = this.isSendingInfo = false;
+  search() {
+    this.virtualScroll.scrollToIndex(0);
+    const rawValue = this.searchControl.value?.trim() || '';
 
-		this.selectedToEdit = null;
+    if (!rawValue) {
+      this.allClients$.next(this.allClients);
+      return;
+    }
+    const sanitizedValue = rawValue.replace(/[/*+\-?,]/g, '').toLowerCase();
+    const filteredClients = this.allClients.filter(({ Client_Name, ClientId }) => {
+      const name = Client_Name?.toLowerCase() || '';
+      const id = ClientId?.toString().toLowerCase() || '';
 
-		this.form.reset();
+      return name.includes(sanitizedValue) || id.includes(sanitizedValue);
+    });
 
-		this.passwordObject = {};
+    this.allClients$.next(filteredClients);
+  }
 
-		// const arr = Object.keys(this.passwordObject);
+  SearchClear() {
+    this.searchControl.reset();
+    this.search();
+  }
 
-		// for (const key of arr) {
-		// 	delete this.passwordObject[key];
-		// }
-	}
+  closeEditPopup() {
+    this.shouldShowAgentSelectPopup = this.isSendingInfo = false;
+    this.selectedToEdit = null;
+    this.form.reset();
+    this.passwordObject = {};
+  }
 }

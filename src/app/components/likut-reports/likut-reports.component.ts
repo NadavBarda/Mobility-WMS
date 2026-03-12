@@ -101,6 +101,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
   private http = inject(HttpClient);
   private dialog = inject(MatDialog);
   private _userActivity = inject(UserActivityService);
+  private clientService = inject(ClientService);
 
   constructor() {}
 
@@ -622,7 +623,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
     this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
 
     if (this.isManagePODReturns) {
-      this.getAllClients();
+      await this.getAllClients();
       await this.getAllPODReturns();
       this.finishUpdate();
       return;
@@ -762,13 +763,21 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
     }
   }
 
-  getAllClients() {
-    if (!this._storage.getAndParseFromStorage('AllClients', { onlyCheckIfExist: true })) {
+  async getAllClients() {
+    const clients = await firstValueFrom(this.clientService.getAllClientsFromDB());
+    if (!clients) {
       alert('אנא עדכן נתונים');
       this.router.navigate(['home']);
       return;
     }
-    this.AllClientsFull$.next(JSON.parse(decompress(localStorage.getItem('AllClients'))));
+    this.AllClientsFull$.next(clients);
+
+    // if (!this._storage.getAndParseFromStorage('AllClients', { onlyCheckIfExist: true })) {
+    //   alert('אנא עדכן נתונים');
+    //   this.router.navigate(['home']);
+    //   return;
+    // }
+    // this.AllClientsFull$.next(JSON.parse(decompress(localStorage.getItem('AllClients'))));
   }
 
   async getAllNotFulfilled() {
