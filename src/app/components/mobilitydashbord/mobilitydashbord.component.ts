@@ -307,7 +307,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
     this.clientService
       .getAllClientsFromDB()
-      .pipe(take(1))
+      .pipe(take(1), takeUntil(this.destroy$))
       .subscribe((res) => (this.allClients = res));
 
     if (localStorage.getItem('LocalSaveTrucksSent') !== null) {
