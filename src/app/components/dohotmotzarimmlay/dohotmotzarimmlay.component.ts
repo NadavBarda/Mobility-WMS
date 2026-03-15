@@ -8,6 +8,7 @@ import { genericSearch } from '../../Utility/search.util';
 import { Product } from '../../Interfaces/product';
 import { DohotMotzarimMlayService } from 'src/app/services/dohot-motzarim-mlay.service';
 import { ColumnDefinition } from 'tabulator-tables';
+import { ExcelService } from 'src/app/services/excel.service';
 
 @Component({
   selector: 'app-dohotmotzarimmlay',
@@ -19,6 +20,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   router = inject(Router);
   fb = inject(FormBuilder);
   dmlayService = inject(DohotMotzarimMlayService);
+  excelService = inject(ExcelService);
 
   public showFilterPopup = false;
   public history = history;
@@ -46,6 +48,14 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   public tableHeight = 'calc(100vh - 200px)';
 
   private destroy$ = new Subject<void>();
+  private nameField: keyof Product = 'Product_Name';
+  private canOpenMlayPopup: boolean = false;
+
+  constructor() {
+    this.canOpenMlayPopup =
+      this.storeService.CustomerInformation.GetOriginalStock !== '1' ||
+      (this.storeService.Admin && this.storeService.Admin.toLowerCase().includes('b2b'));
+  }
 
   ngOnInit(): void {
     this.initSearchSubscription();
@@ -61,9 +71,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   private initSearchSubscription(): void {
     this.form.controls.ProductSearch.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntil(this.destroy$))
-      .subscribe(() => {
-        this.SearchProducts();
-      });
+      .subscribe(() => this.SearchProducts());
   }
 
   private loadClientInformation(): void {
@@ -126,19 +134,25 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   }
 
   private initTabulatorColumns(): void {
-    const nameField =
+    this.nameField =
       this.storeService.CustomerInformation?.CustExtra5 === '1' ? 'Product_NameD' : 'Product_Name';
+
+    console.log(this.nameField);
 
     this.tabulatorColumns = [
       {
         title: 'שם פריט',
-        field: nameField,
+        field: this.nameField,
         headerHozAlign: 'center',
         hozAlign: 'right',
         formatter: 'textarea',
         width: this.isMobile ? 180 : this.productNameWidth || 250,
         responsive: 0,
         resizable: false,
+        cellClick: (e, cell) => {
+          e.stopPropagation();
+          this.openMlayPopup(cell.getData() as Product);
+        },
       },
       {
         title: 'מלאי',
@@ -204,26 +218,11 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   }
 
   onRowClick(product: Product): void {
-    if (product?.ProductId) {
-      this.handlePopup(product.ProductId);
-    }
-  }
-
-  handlePopup(ProductId: string): void {
-    const comparer = ProductId.toLowerCase();
-    console.log(this.ItemExtraDetails);
-
-    this.productToShowInPopup = this.ItemExtraDetails.filter(
-      (search) => search.ProductID?.toLowerCase() === comparer
-    ).map((pop) => ({ ...pop, ProductID: ProductId }));
+    product && this.openMlayPopup(product);
   }
 
   openMlayPopup(product: Product) {
-    if (
-      this.storeService.CustomerInformation.GetOriginalStock !== '1' ||
-      (this.storeService.Admin && this.storeService.Admin.toLowerCase().includes('b2b'))
-    )
-      return;
+    if (!this.canOpenMlayPopup) return;
     this.mlayPopupProductName = product.Product_Name;
     const searchId = product.ProductId.toLowerCase();
 
@@ -272,6 +271,37 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
       keyToSearch.push('ItemBarcode');
     }
 
-    this.AllProducts = genericSearch(this.AllProductsSearch, prodSearch, keyToSearch, 100);
+    const ignoreRegexes = [/[/xr\-+]/gi];
+
+    this.AllProducts = genericSearch(
+      this.AllProductsSearch,
+      prodSearch,
+      keyToSearch,
+      100,
+      ignoreRegexes
+    );
+  }
+
+  public downloadExcel(): void {
+    const data = this.AllProducts.map((p) => {
+      const obj: any = {
+        'שם פריט': p[this.nameField],
+        מלאי: p.Stock || 0,
+        מחיר: p.Price || 0,
+      };
+
+      if (this.hasMlyImp) {
+        obj['מלאי עתידי'] = p.futureStock || 0;
+      }
+
+      obj['קוד פריט'] = p.ProductId;
+
+      return obj;
+    });
+
+    this.excelService.downloadCustomExcel(data, {
+      filename: 'ריכוז מלאי',
+      autoFilter: true,
+    });
   }
 }

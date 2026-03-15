@@ -6,7 +6,7 @@
         class="header__excel col image"
         style="display: flex; justify-content: flex-end; align-items: center"
       >
-        <app-excel-button [hideText]="true"></app-excel-button>
+        <app-excel-button [hideText]="true" (clicked)="downloadExcel()"></app-excel-button>
       </div>
       <div class="header__title col">ריכוז מלאי</div>
       <div class="header__arrow col image" (click)="history.back()">
@@ -46,7 +46,6 @@
       [columnNames]="tabulatorColumns"
       [height]="tableHeight"
       layout="fitData"
-      (rowClick)="onRowClick($event)"
     ></app-tabulator-table>
   </div>
 </section>
