@@ -21,6 +21,8 @@ import { StoreService } from 'src/app/services/store.service';
 import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { monthsHeb } from 'src/app/Utility/constants';
 import { utils, writeFile } from 'xlsx';
+import { ExcelService } from 'src/app/services/excel.service';
+import { take } from 'rxjs';
 
 const toNormalNumber = ToNormalNumberPipe.prototype.transform;
 
@@ -55,6 +57,7 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
   fb = inject(FormBuilder);
   acr = inject(ActivatedRoute);
   private _util = inject(UtilService);
+  private excelService = inject(ExcelService);
   constructor() {}
 
   goalsArrayDisplay;
@@ -139,17 +142,6 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
       );
       if (!sortBy.key || !values?.[0]) return values;
 
-      // TODO Implement sorting
-      // const byType = typeof values[0][sortBy.key];
-
-      // switch (byType) {
-      // 	case 'string':
-      // 		return values.sort((a, b) => (a[sortBy.key] as string).localeCompare(b[sortBy.key] as string));
-      // 	case 'number':
-      // 		return values.sort((a, b) => (a[sortBy.key] as number) - (b[sortBy.key] as number));
-      // 	default:
-      // 		return values;
-      // }
       return values;
     }),
     map((arr) =>
@@ -306,15 +298,6 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
         decompress(localStorage.getItem('CustomerInformation'))
       );
     }
-
-    // if (this._ss.CustomerInformation.HasMultipleCompanies > 0 && this.isAgents) {
-    // 	this.hasMultipleCompanies = true;
-    // }
-
-    // if (!this.hasMultipleCompanies && environment.development) {
-    // 	this.hasMultipleCompanies = true;
-    // 	FormattedLog.log({ area: 'admin-goals', message: 'hasMultipleCompanies is true because of development environment' });
-    // }
 
     const [username, agentid] = ['UserName', 'AgentId'].map((key) => localStorage.getItem(key));
 
@@ -480,15 +463,6 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
   }
 
   getGroupsGoals() {
-    // if (this._ss.isLocalhost) {
-    // 	this.goals = dummyGoals;
-    // 	this.goals$.next(this.goals);
-    // 	const arr = this.getGroupsGoalsFormatted();
-
-    // 	this.Loading = false;
-    // 	this.goalsGroup$.next(arr);
-    // 	return;
-    // }
     const callbacks = {
       next: (res) => {
         if (typeof res === 'string') {
@@ -628,27 +602,29 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
   }
 
   downloadExcel() {
-    const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
+    combineLatest([this.tableHeaders$, this.displayValuesGroup$, this.tableData$])
+      .pipe(take(1))
+      .subscribe(([headers, rows, dataConfig]) => {
+        const formattedData = rows.map((row) => {
+          const obj: any = {};
+          headers.forEach((header) => {
+            const config = dataConfig.find((d) => d.key === header.key);
+            let val = row[header.key];
 
-    // const table = document.querySelector(this.tableQuerySelector || 'table');
-    const title = document.querySelector('.header__title');
+            if (config?.format === 'month' && (typeof val === 'number' || !isNaN(+val))) {
+              val = monthsHeb[+val - 1] || val;
+            }
 
-    if (title) {
-      dataObject.filename = title.textContent;
-      dataObject.filename = this._util.removeProblematicCharacters(dataObject.filename);
-    }
+            obj[header.text] = val;
+          });
+          return obj;
+        });
 
-    const wb = utils.book_new();
-
-    if (!wb.Workbook) wb.Workbook = {};
-    if (!wb.Workbook.Views) wb.Workbook.Views = [{}];
-    wb.Workbook.Views[0].RTL = true;
-
-    writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, {
-      bookType: dataObject.extension,
-      compression: true,
-      cellStyles: true,
-    });
-    return;
+        const title = document.querySelector('.header__title')?.textContent || 'דוח יעדים';
+        this.excelService.downloadCustomExcel(formattedData, {
+          filename: title.trim(),
+          autoFilter: true,
+        });
+      });
   }
 }
