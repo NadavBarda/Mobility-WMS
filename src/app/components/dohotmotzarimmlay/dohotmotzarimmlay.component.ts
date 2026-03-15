@@ -8,6 +8,7 @@ import { genericSearch } from '../../Utility/search.util';
 import { Product } from '../../Interfaces/product';
 import { DohotMotzarimMlayService } from 'src/app/services/dohot-motzarim-mlay.service';
 import { ColumnDefinition } from 'tabulator-tables';
+import { ExcelService } from 'src/app/services/excel.service';
 
 @Component({
   selector: 'app-dohotmotzarimmlay',
@@ -19,6 +20,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   router = inject(Router);
   fb = inject(FormBuilder);
   dmlayService = inject(DohotMotzarimMlayService);
+  excelService = inject(ExcelService);
 
   public showFilterPopup = false;
   public history = history;
@@ -278,5 +280,28 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
       100,
       ignoreRegexes
     );
+  }
+
+  public downloadExcel(): void {
+    const data = this.AllProducts.map((p) => {
+      const obj: any = {
+        'שם פריט': p[this.nameField],
+        מלאי: p.Stock || 0,
+        מחיר: p.Price || 0,
+      };
+
+      if (this.hasMlyImp) {
+        obj['מלאי עתידי'] = p.futureStock || 0;
+      }
+
+      obj['קוד פריט'] = p.ProductId;
+
+      return obj;
+    });
+
+    this.excelService.downloadCustomExcel(data, {
+      filename: 'ריכוז מלאי',
+      autoFilter: true,
+    });
   }
 }
