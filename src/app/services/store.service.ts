@@ -126,8 +126,8 @@ import { DailyOrder } from '../Interfaces/order';
 import { MFAResponse, MFA_BYPASS_PASSWORD } from '../Interfaces/MFA-responses';
 import { FormattedLog } from '../Utility/FormattedConsole';
 import { Gvia } from './agent-gvia.service';
-import { SinonFakeTimersConfig } from 'cypress/types/sinon';
 import { LikutSfiraPayload } from '@interfaces/likut-sfira';
+import { ProductsDbService } from '../shared/services/db/products-service.service';
 
 type RequestArguementsWithBody = { path: string; body: Record<string, any>; params?: HttpParams };
 type RequestArguementsWithoutBody = { path: string; params?: HttpParams };
@@ -138,6 +138,7 @@ type RequestArguementsWithoutBody = { path: string; params?: HttpParams };
 export class StoreService {
   private http = inject(HttpClient);
   private _storage = inject(StorageService);
+  private productsDbService = inject(ProductsDbService);
 
   constructor() {
     this.updateCustomerState();
@@ -585,7 +586,9 @@ export class StoreService {
   //GetAllProducts (5) ---> (מוצרים לפתיחה על הדף)
 
   GetAllProducts() {
-    return this.get<AllProducts>(`mobil/user/allproducts/${this.AgentIdConnected}`);
+    const prodObs = this.get<AllProducts>(`mobil/user/allproducts/${this.AgentIdConnected}`);
+    this.productsDbService.loadProductsToDB(prodObs);
+    return prodObs;
   }
 
   getAllProductsWithoutAgent(mode: SubAppModes) {

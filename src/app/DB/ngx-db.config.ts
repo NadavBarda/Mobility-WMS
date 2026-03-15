@@ -1,26 +1,27 @@
 import { DBConfig } from 'ngx-indexed-db';
+import { DbStores } from './db-stores.enum';
 
 export const dbConfig: DBConfig = {
   name: 'MobilityDB',
   version: 14,
   objectStoresMeta: [
     {
-      store: 'clientStore',
+      store: DbStores.Clients,
       storeConfig: { keyPath: 'ClientId', autoIncrement: false },
       storeSchema: [],
     },
     {
-      store: 'userStore',
+      store: DbStores.Users,
       storeConfig: { keyPath: 'id', autoIncrement: false },
       storeSchema: [],
     },
     {
-      store: 'clientMivzaStore',
+      store: DbStores.ClientMivzas,
       storeConfig: { keyPath: 'clientId', autoIncrement: false },
       storeSchema: [],
     },
     {
-      store: 'imageStore',
+      store: DbStores.Images,
       storeConfig: { keyPath: 'url', autoIncrement: false },
       storeSchema: [
         { name: 'base64', keypath: 'base64', options: { unique: false } },
@@ -28,7 +29,7 @@ export const dbConfig: DBConfig = {
       ],
     },
     {
-      store: 'productStore',
+      store: DbStores.Products,
       storeConfig: { keyPath: 'ProductId', autoIncrement: false },
       storeSchema: [],
     },

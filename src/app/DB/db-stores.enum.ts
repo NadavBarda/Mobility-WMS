@@ -1,0 +1,7 @@
+export enum DbStores {
+  Clients = 'clientStore',
+  Users = 'userStore',
+  ClientMivzas = 'clientMivzaStore',
+  Images = 'imageStore',
+  Products = 'productStore',
+}

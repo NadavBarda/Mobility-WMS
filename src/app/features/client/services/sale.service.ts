@@ -4,6 +4,7 @@ import { HttpService } from 'src/app/shared/services/http.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { firstValueFrom, Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
+import { DbStores } from 'src/app/DB/db-stores.enum';
 
 export interface MivzaRecord {
   AgentID: string;
@@ -53,8 +54,8 @@ export class SaleService {
   private async storeToIndex(mivzaAll: MivzaRecord[]) {
     const groupedData = this.groupRecordsByClient(mivzaAll);
     try {
-      await firstValueFrom(this.dbService.clear('clientMivzaStore'));
-      await firstValueFrom(this.dbService.bulkAdd('clientMivzaStore', groupedData));
+      await firstValueFrom(this.dbService.clear(DbStores.ClientMivzas));
+      await firstValueFrom(this.dbService.bulkAdd(DbStores.ClientMivzas, groupedData));
     } catch (err) {
       console.error('mivza-all error:', err);
     }
@@ -62,7 +63,7 @@ export class SaleService {
 
   getClientMivzaFromDB(clientId: string): Observable<MivzaRecord[]> {
     return this.dbService
-      .getByKey<{ clientId: string; records: MivzaRecord[] }>('clientMivzaStore', clientId)
+      .getByKey<{ clientId: string; records: MivzaRecord[] }>(DbStores.ClientMivzas, clientId)
       .pipe(
         map((res) => (res ? res.records : [])),
         catchError(() => of([]))

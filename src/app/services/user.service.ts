@@ -14,6 +14,7 @@ import { LoadingService } from './loading.service';
 import { StorageService } from './storage.service';
 import { StoreService } from './store.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { DbStores } from '../DB/db-stores.enum';
 
 export const KNOWN_ADMIN_TYPES = ['management', 'vansale'] as const;
 @Injectable({
@@ -66,7 +67,7 @@ export class UserService {
   }
 
   private loadUserFromDb() {
-    this.dbService.getByKey('userStore', 'user').subscribe((res) => {
+    this.dbService.getByKey(DbStores.Users, 'user').subscribe((res) => {
       if (res && res['data']) {
         this.userSubject.next(res['data']);
       }

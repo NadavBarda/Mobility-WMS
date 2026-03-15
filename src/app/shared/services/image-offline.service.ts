@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { firstValueFrom, of } from 'rxjs';
 import { ESSENTIAL_OFFLINE_IMAGES } from '../../constants/image-assets.constants';
+import { DbStores } from '../../DB/db-stores.enum';
 
 @Injectable({ providedIn: 'root' })
 export class OfflineImageService {
@@ -19,7 +20,7 @@ export class OfflineImageService {
     if (!url) return this.PLACEHOLDER;
 
     try {
-      const cachedImage: any = await firstValueFrom(this.dbService.getByKey('imageStore', url));
+      const cachedImage: any = await firstValueFrom(this.dbService.getByKey(DbStores.Images, url));
 
       if (cachedImage) {
         return cachedImage.base64;
@@ -39,7 +40,7 @@ export class OfflineImageService {
       const base64 = await this.blobToBase64(blob);
 
       this.dbService
-        .add('imageStore', {
+        .add(DbStores.Images, {
           url: url,
           base64: base64,
           timestamp: Date.now(),
@@ -63,7 +64,7 @@ export class OfflineImageService {
 
   async preFetchImages(urls: string[]): Promise<void> {
     for (const url of urls) {
-      const exists = await firstValueFrom(this.dbService.getByKey('imageStore', url));
+      const exists = await firstValueFrom(this.dbService.getByKey(DbStores.Images, url));
       if (!exists && navigator.onLine) {
         await this.downloadAndCache(url);
       }

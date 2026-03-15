@@ -16,6 +16,7 @@ import { LOGO_TO_DISPLAY } from 'src/startup';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { environment } from 'src/environments/environment';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { DbStores } from 'src/app/DB/db-stores.enum';
 
 @Component({
   selector: 'app-login',
@@ -299,7 +300,7 @@ export class LoginComponent implements OnInit {
           this._ss.CustomerInformation = this._ss.CustomerInformation[0];
 
           this.dbService
-            .add('userStore', {
+            .add(DbStores.Users, {
               id: 'user',
               data: this._ss.CustomerInformation,
             })

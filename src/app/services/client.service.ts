@@ -4,13 +4,14 @@ import { LikutService } from './likut.service';
 import { StoreService } from './store.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { lastValueFrom, map } from 'rxjs';
+import { DbStores } from '../DB/db-stores.enum';
 
 type ObligoCheckOptions = {
   client?: AllClients;
   addToCalculation?: number;
 };
 
-const CLIENT_STORE_KEY = 'clientStore';
+const CLIENT_STORE_KEY = DbStores.Clients;
 
 @Injectable({
   providedIn: 'root',
