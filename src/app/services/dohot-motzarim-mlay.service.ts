@@ -1,17 +1,21 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { StoreService } from './store.service';
 import { decompress } from 'lz-string';
 import { Product } from '../Interfaces/product';
-import { firstValueFrom } from 'rxjs';
+import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { StockOriginal } from '@interfaces/SQL-morning-responses';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DohotMotzarimMlayService {
-  public warehouseStock: StockOriginal[] = [];
+  private warehouseStockSubject = new BehaviorSubject<StockOriginal[]>([]);
+  public warehouseStock$ = this.warehouseStockSubject.asObservable();
+  private storeService = inject(StoreService);
 
-  constructor(private storeService: StoreService) {}
+  get warehouseStock(): StockOriginal[] {
+    return this.warehouseStockSubject.value;
+  }
 
   public getStoredProducts(): Product[] | null {
     const raw = localStorage.getItem('AllProducts');
@@ -24,6 +28,14 @@ export class DohotMotzarimMlayService {
       console.error('Failed to parse products from storage:', err);
       return null;
     }
+  }
+
+  public async init(products: Product[]) {
+    const rawData = await this.fetchMlayData();
+    await this.loadWarehouseStock(products);
+    const productMap = this.createProductMap(products);
+    const { hasMlyImp } = this.processStockUpdates(rawData, productMap);
+    return hasMlyImp;
   }
 
   public calculateAverageNameLength(products: Product[]): number {
@@ -46,8 +58,15 @@ export class DohotMotzarimMlayService {
   }
 
   public async fetchMlayData(): Promise<any[]> {
-    const res = await firstValueFrom(this.storeService.RefreshMlayServiceDefault1());
-    return typeof res === 'string' ? [] : res?.recordset || [];
+    try {
+      const res = await firstValueFrom(this.storeService.RefreshMlayServiceDefault1());
+      console.log(res);
+
+      return typeof res === 'string' ? [] : res?.recordset || [];
+    } catch (error) {
+      console.error('Failed to fetch Mlay data:', error);
+      return [];
+    }
   }
 
   public createProductMap(products: Product[]): Record<string, Product> {
@@ -75,29 +94,19 @@ export class DohotMotzarimMlayService {
   }
 
   public async loadWarehouseStock(products: Product[]) {
-    const warehouseStock = await this.fetchWarehouseStock();
-    this.warehouseStock = warehouseStock;
+    let warehouseStock = await this.fetchWarehouseStock();
     const stockOriginal = localStorage.getItem('StockOriginal');
 
     if (stockOriginal) {
-      this.handleSetupOriginalStock(products, stockOriginal);
+      warehouseStock = this.handleSetupOriginalStock(products, stockOriginal) ?? warehouseStock;
     }
-    return warehouseStock;
+    this.warehouseStockSubject.next(warehouseStock);
   }
 
   handleSetupOriginalStock(products: Product[], stockOriginal: string) {
     const productsSet = new Set(products.map((prod) => prod.ProductId.toLowerCase()));
     const stock: StockOriginal[] = JSON.parse(decompress(stockOriginal));
-
-    if (stock.length) {
-      const filteredStock = stock.filter((stock) =>
-        productsSet.has(stock.StockItemCode.toLowerCase())
-      );
-
-      if (filteredStock.length) {
-        this.warehouseStock = filteredStock;
-      }
-    }
+    return stock?.filter((item) => productsSet.has(item.StockItemCode.toLowerCase())) ?? [];
   }
 
   private async fetchWarehouseStock() {
