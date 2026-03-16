@@ -35,9 +35,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   public Loading = false;
   public nameLengthAverage = 0;
   public windowWidth = window.innerWidth;
-  public ItemExtraDetails: any[] = [];
   public hasMlyImp = false;
-  public productToShowInPopup: any[] = [];
   public isMobile = window.innerWidth <= 768;
 
   public mlayPopupProductName: string = '';
@@ -49,12 +47,12 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
   private nameField: keyof Product = 'Product_Name';
-  private canOpenMlayPopup: boolean = false;
 
-  constructor() {
-    this.canOpenMlayPopup =
-      this.storeService.CustomerInformation.GetOriginalStock !== '1' ||
-      (this.storeService.Admin && this.storeService.Admin.toLowerCase().includes('b2b'));
+  private get canOpenMlayPopup(): boolean {
+    const isB2B = this.storeService.Admin && this.storeService.Admin.toLowerCase().includes('b2b');
+    const isGetOriginalStock = this.storeService.CustomerInformation.GetOriginalStock === '1';
+
+    return isGetOriginalStock && !isB2B;
   }
 
   ngOnInit(): void {
@@ -101,10 +99,10 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
     this.Loading = true;
     this.AllProducts = products;
 
+    // check longest product name and clean product names
     this.nameLengthAverage = this.dmlayService.calculateAverageNameLength(this.AllProducts);
     this.dmlayService.cleanProductNames(this.AllProducts);
 
-    this.getItemExtras();
     this.fetchMlayDataAndSort();
   }
 
@@ -112,14 +110,8 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
     this.Loading = true;
 
     try {
-      const rawData = await this.dmlayService.fetchMlayData();
-      await this.dmlayService.loadWarehouseStock(this.AllProducts);
-      const productMap = this.dmlayService.createProductMap(this.AllProducts);
-      const { hasMlyImp } = this.dmlayService.processStockUpdates(rawData, productMap);
-      this.hasMlyImp = hasMlyImp;
-      // Trigger change detection for Tabulator by updating the reference
+      this.hasMlyImp = await this.dmlayService.init(this.AllProducts);
       this.AllProducts = [...this.AllProducts];
-      console.log(this.AllProducts);
     } catch (err) {
       console.error('Error fetching Mlay data:', err);
     } finally {
@@ -136,8 +128,6 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   private initTabulatorColumns(): void {
     this.nameField =
       this.storeService.CustomerInformation?.CustExtra5 === '1' ? 'Product_NameD' : 'Product_Name';
-
-    console.log(this.nameField);
 
     this.tabulatorColumns = [
       {
@@ -226,6 +216,8 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
     this.mlayPopupProductName = product.Product_Name;
     const searchId = product.ProductId.toLowerCase();
 
+    console.log(this.dmlayService.warehouseStock);
+
     this.stockArrayToShow = this.dmlayService.warehouseStock
       .filter((s) => s.StockItemCode.toLowerCase() === searchId)
       .sort((a, b) => {
@@ -237,14 +229,6 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
     if (!this.stockArrayToShow.length) return;
 
     this.shouldStockPopupShow = true;
-  }
-
-  getItemExtras(): void {
-    this.storeService.getItemExtraProducts().subscribe((res: any) => {
-      if (res?.recordset?.length) {
-        this.ItemExtraDetails = res.recordset;
-      }
-    });
   }
 
   public BackToDohot(): void {

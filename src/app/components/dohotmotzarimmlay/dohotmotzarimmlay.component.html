@@ -51,50 +51,6 @@
 </section>
 <!-- end report table markup -->
 
-<!-- start product popup -->
-<div class="popup" *ngIf="productToShowInPopup.length" style="z-index: 556">
-  <div class="overlay"></div>
-  <div class="product-detail-popup popup__content no-padding">
-    <div class="product-detail__wrapper wrapper2">
-      <div class="product-detail__item overflow" style="padding: 0; direction: rtl">
-        <div
-          class="popup__close"
-          (click)="productToShowInPopup = []"
-          style="width: 30px; height: 30px; background-color: black; position: fixed"
-        ></div>
-        <div class="content popup-header client-info">
-          <div class="row">
-            <div class="popup-title client-info__title col">
-              {{ productToShowInPopup[0].product_name }}
-            </div>
-          </div>
-          <div class="client-info__block row">
-            <div class="client-info__number col">{{ productToShowInPopup[0].ProductID }}</div>
-          </div>
-        </div>
-
-        <div class="client-profile__block row" *ngFor="let prod of productToShowInPopup">
-          <div class="client-profile__image image col">
-            <img src="/assets/images/client-profile/comment-icon.svg" alt="image" />
-          </div>
-          <div
-            class="client-profile__title col"
-            style="font-size: 16px; font-weight: 600; line-height: 18px"
-          >
-            {{ prod.HeadLineStr }}
-          </div>
-          <div
-            class="client-profile__value col justify-align-center"
-            style="font-size: 16px; font-weight: 600; line-height: 18px"
-          >
-            {{ prod.DataLineStr }}
-          </div>
-          <div class="client-profile__icon image col"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 <app-stock-popup
   [productName]="mlayPopupProductName"
   [stockArray]="stockArrayToShow"
