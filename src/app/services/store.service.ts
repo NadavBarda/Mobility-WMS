@@ -586,13 +586,17 @@ export class StoreService {
   //GetAllProducts (5) ---> (מוצרים לפתיחה על הדף)
 
   GetAllProducts() {
+    console.log('in getAll');
+
     const prodObs = this.get<AllProducts>(`mobil/user/allproducts/${this.AgentIdConnected}`);
     this.productsDbService.loadProductsToDB(prodObs);
     return prodObs;
   }
 
   getAllProductsWithoutAgent(mode: SubAppModes) {
-    return this.get<AllProductsLikut>(`mobil/${mode}/all-products`);
+    const obs = this.get<AllProductsLikut>(`mobil/${mode}/all-products`);
+    this.productsDbService.loadProductsToDB(obs);
+    return obs;
   }
 
   GetAllProductsandpricesnew() {

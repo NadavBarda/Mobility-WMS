@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, Observable, shareReplay, startWith } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, Observable, shareReplay, startWith } from 'rxjs';
 import SignaturePad from 'signature_pad';
 import { LikutTaskScanHistoryComponent } from '../components/likut-task/likut-task-scan-history/likut-task-scan-history.component';
 import { LikutProductDisplayNewRoute } from '../components/likut-task/likut-task.component';
@@ -44,6 +44,8 @@ import {
   LIKUT_SFIRA_DOCTYPE,
 } from '@utils/constants-doctype';
 import { LikutSfiraPayload } from '@interfaces/likut-sfira';
+import { ProductsService } from './products.service';
+import { ProductsDbService } from '../shared/services/db/products.service';
 
 export const LIKUT_ADMIN_TYPES = [
   'melaket',
@@ -119,6 +121,7 @@ export class LikutService {
   };
 
   canSeeW8: boolean = false;
+  productsService = inject(ProductsDbService);
   constructor() {
     this.handleLikutInit();
   }
@@ -935,33 +938,30 @@ export class LikutService {
       extras: this.likutMekabelOpenedState.extras,
     };
 
-    const products = localStorage.getItem('AllProducts');
-
-    if (!products) {
-      try {
-        await new Promise<void>((resolve, reject) => {
-          this._ss.GetAllProducts().subscribe({
-            next: (res) => {
-              if (typeof res === 'string') {
-                return reject();
-              }
-
-              localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
-
-              resolve();
-            },
-          });
-        });
-      } catch (error) {
-        alert('תקלה בשרת, לא עודכנו מוצרים חדשים');
-      }
-    }
+    await this.initializeProducts();
 
     this.Admin = 'Mekabel';
 
     this.router.navigate(['likut', 'tasks', 'mekabel'], {
       queryParams: { new: true },
     });
+  }
+
+  async initializeProducts(): Promise<void> {
+    console.log('in initializeProducts');
+
+    // const cachedProducts = localStorage.getItem('AllProducts');
+    if (await this.productsService.hasProducts()) return;
+
+    try {
+      const res = await firstValueFrom(this._ss.GetAllProducts());
+      if (typeof res === 'string') throw new Error('Invalid data format');
+
+      // const dataToStore = compress(JSON.stringify(res.recordset));
+      // localStorage.setItem('AllProducts', dataToStore);
+    } catch (error) {
+      alert('תקלה בשרת, לא עודכנו מוצרים חדשים');
+    }
   }
 
   handleGenerateProductDisplayFromAllProducts(input: {
