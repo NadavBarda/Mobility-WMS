@@ -127,7 +127,7 @@ import { MFAResponse, MFA_BYPASS_PASSWORD } from '../Interfaces/MFA-responses';
 import { FormattedLog } from '../Utility/FormattedConsole';
 import { Gvia } from './agent-gvia.service';
 import { LikutSfiraPayload } from '@interfaces/likut-sfira';
-import { ProductsDbService } from '../shared/services/db/products-service.service';
+import { ProductsDbService } from '../shared/services/db/products.service';
 
 type RequestArguementsWithBody = { path: string; body: Record<string, any>; params?: HttpParams };
 type RequestArguementsWithoutBody = { path: string; params?: HttpParams };
