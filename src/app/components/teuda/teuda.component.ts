@@ -69,6 +69,7 @@ import {
 } from 'src/app/services/products.service';
 import { ImageUploadService } from '@services/image-upload.service';
 import { HttpClient } from '@angular/common/http';
+import { ProductsDbService } from '../../shared/services/db/products.service';
 
 type Heara = { text: string; id: number };
 
@@ -105,6 +106,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
   private _mustIncludeProducts = inject(MustIncludeProductsService);
   private _loading = inject(LoadingService);
   private _imageUpload = inject(ImageUploadService);
+  private _productsDb = inject(ProductsDbService);
 
   constructor(private http: HttpClient) {}
 
@@ -1122,8 +1124,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
     this.GeneralFunction();
   }
 
-  handleOpenSpecialDialog(specialID: number) {
-    this.handlePopulateProductHash();
+  async handleOpenSpecialDialog(specialID: number) {
+    await this.handlePopulateProductHash();
 
     const special = this.allSpecials
       .filter(
@@ -1141,17 +1143,19 @@ export class TeudaComponent implements OnInit, OnDestroy {
     });
   }
 
-  handlePopulateProductHash() {
+  async handlePopulateProductHash() {
     if (!Object.getOwnPropertyNames(this.productsHash).length) {
-      const products = localStorage.getItem('AllProducts');
+      // const products = localStorage.getItem('AllProducts');
 
-      if (!products) {
-        localStorage.removeItem('lastupdate');
-        alert('ישנה תקלה, אנא עדכנו נתונים ונסו שנית');
-        this.router.navigate(['home']);
-      }
+      // if (!products) {
+      //   localStorage.removeItem('lastupdate');
+      //   alert('ישנה תקלה, אנא עדכנו נתונים ונסו שנית');
+      //   this.router.navigate(['home']);
+      // }
 
-      this.productsHash = JSON.parse(decompress(products)).reduce((prev, curr) => {
+      const products = (await this._productsDb.getAllProducts()) as Product[];
+
+      this.productsHash = products.reduce((prev, curr) => {
         prev[(curr.ProductId || '').toLowerCase()] = curr;
         return prev;
       }, {});
@@ -2093,7 +2097,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
     if (Object.getOwnPropertyNames(this.specialsInCart).length) {
       const orderWithoutSpecials = this.AllOrder.filter((ord) => typeof ord.SpecialID !== 'number');
 
-      this.handlePopulateProductHash();
+      await this.handlePopulateProductHash();
 
       const specialTranslatedToProduct = Object.values(this.specialsInCart).reduce(
         (prev, { special, quantity }) => {

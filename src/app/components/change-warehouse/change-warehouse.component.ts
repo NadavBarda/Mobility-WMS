@@ -67,6 +67,7 @@ import { getLineIdentifier } from '@components/likut-task/methods';
 import { LikutTaskChooseScanToAddComponent } from '@components/likut-task/likut-task-choose-scan-to-add/likut-task-choose-scan-to-add.component';
 import { LikutTaskManuallyAddScanComponent } from '@components/likut-task/likut-task-manually-add-scan/likut-task-manually-add-scan.component';
 import { ChangeWarehouseTaskService } from 'src/app/features/likut/services/change-warehouse-task.service';
+import { ProductsDbService } from '../../shared/services/db/products.service';
 
 type ProductDisplayBase = { product?: AllProducts; matchesSearch?: boolean };
 
@@ -111,6 +112,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   private _route = inject(ActivatedRoute);
   private audioService = inject(AudioService);
   public changeWarehouseTaskService = inject(ChangeWarehouseTaskService);
+  private _productsDb = inject(ProductsDbService);
 
   private isNavigatingToFinish = false;
 
@@ -334,20 +336,22 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
    * @returns The loaded product array, or null if loading fails.
    */
   private async loadAndVerifyProducts(): Promise<AllProducts[] | '' | null> {
-    let products: any = localStorage.getItem('AllProducts') || '';
-    if (products) {
-      products = JSON.parse(decompress(products)) as Product2[] | '';
-    }
+    // let products: any = localStorage.getItem('AllProducts') || '';
+    // if (products) {
+    //   products = JSON.parse(decompress(products)) as Product2[] | '';
+    // }
 
-    if (!products || !this.Admin) {
-      try {
-        // Try to get from IndexedDB as a fallback
-        const dbProducts = await this._idb.getAllProductsDB();
-        products = dbProducts[0];
-      } catch (error) {
-        return null; // Indicate failure
-      }
-    }
+    // if (!products || !this.Admin) {
+    //   try {
+    //     // Try to get from IndexedDB as a fallback
+    //     const dbProducts = await this._idb.getAllProductsDB();
+    //     products = dbProducts[0];
+    //   } catch (error) {
+    //     return null; // Indicate failure
+    //   }
+    // }
+
+    const products = (await this._productsDb.getAllProducts()) as AllProducts[];
     return products;
   }
 
