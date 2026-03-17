@@ -845,13 +845,16 @@ export class LikutScanService {
     noDot?: boolean;
   }): number | null {
     const { barcode, location, length, dot, noDot } = payload;
+
+    const isNoDot = noDot || dot === 0;
+
     if (!barcode || location == null || !length || dot == null) return 0;
     console.log(location, length, dot, noDot);
 
     const zeroBasedLocation = location - 1;
 
     const quantitySlice = barcode.slice(zeroBasedLocation, zeroBasedLocation + length);
-    if (noDot) {
+    if (isNoDot) {
       return Number(quantitySlice);
     }
 
