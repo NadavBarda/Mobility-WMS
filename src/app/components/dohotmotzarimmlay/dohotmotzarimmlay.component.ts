@@ -89,9 +89,9 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
     this.storeService.CustomerInformation = JSON.parse(decompressed);
   }
 
-  private loadAndProcessProducts(): void {
-    const products = this.dmlayService.getStoredProducts();
-    if (!products) {
+  private async loadAndProcessProducts(): Promise<void> {
+    const products = await this.dmlayService.getStoredProducts();
+    if (!products.length) {
       this.router.navigate(['clients']);
       return;
     }

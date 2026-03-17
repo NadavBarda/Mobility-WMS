@@ -6,11 +6,11 @@ import { ExchangeWarehouseService } from '@services/exchange-warehouse.service';
 import { CommonModule } from '@angular/common';
 import { SecondHeaderComponent } from './second-header/second-header.component';
 import { AddItemPopupComponent } from '@components/add-item-popup/add-item-popup.component';
-import { decompress } from 'lz-string';
 import { FilterProductsPipe } from '@pipes/filter-products.pipe';
 import { Product } from '@interfaces/SQL-morning-responses';
 import { LikutScanService } from '@services/likut-scan.service';
 import { BarcodeService } from '@services/barcode.service';
+import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 
 @Component({
   selector: 'app-warehouse',
@@ -36,21 +36,15 @@ export class WarehouseComponent implements OnInit {
   _barcode = inject(BarcodeService);
   _likutScan = inject(LikutScanService);
   _exchangeWarehouse = inject(ExchangeWarehouseService);
+  productDbService = inject(ProductsDbService);
 
   ngOnInit() {
     this._exchangeWarehouse.init();
     this.getProducts();
   }
 
-  private getProducts() {
-    try {
-      const storedData = localStorage.getItem('AllProducts');
-      if (storedData) {
-        this.products = JSON.parse(decompress(storedData)) as Product[];
-      }
-    } catch (error) {
-      this.products = [];
-    }
+  private async getProducts() {
+    this.products = (await this.productDbService.getAllProducts()) as Product[];
   }
 
   onSearch(query: string) {
@@ -61,17 +55,7 @@ export class WarehouseComponent implements OnInit {
     this.isShown = event;
   }
 
-  protected handleBarcodePopupOpen() {
-    // This logic remains in the component
-  }
-
-  // Todo simplfy all from the func buttom
-
   protected addItemFromPopup(product: Product) {
-    console.log(product);
     this.isShown = false;
-    // const addedItem = this.handleAddNewProductToTaskForMelaket(product);
-    // this.handleAddSelectedProductForMelaket(addedItem);
-    // this.refreshBarcodeDefinitions();
   }
 }

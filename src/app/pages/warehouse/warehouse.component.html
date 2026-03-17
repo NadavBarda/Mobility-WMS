@@ -1,9 +1,6 @@
 <div class="main-wrapper">
   <app-header (search)="onSearch($event)">
-    <button
-      class="header__clear-icon header__barcode-icon"
-      (click)="handleBarcodePopupOpen()"
-    ></button>
+    <button class="header__clear-icon header__barcode-icon"></button>
   </app-header>
 
   <app-second-header (popupEvent)="onPopupEvent($event)"></app-second-header>

@@ -4,6 +4,7 @@ import { decompress } from 'lz-string';
 import { Product } from '../Interfaces/product';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { StockOriginal } from '@interfaces/SQL-morning-responses';
+import { ProductsDbService } from '../shared/services/db/products.service';
 
 @Injectable({
   providedIn: 'root',
@@ -12,22 +13,31 @@ export class DohotMotzarimMlayService {
   private warehouseStockSubject = new BehaviorSubject<StockOriginal[]>([]);
   public warehouseStock$ = this.warehouseStockSubject.asObservable();
   private storeService = inject(StoreService);
+  private productDbService = inject(ProductsDbService);
 
   get warehouseStock(): StockOriginal[] {
     return this.warehouseStockSubject.value;
   }
 
-  public getStoredProducts(): Product[] | null {
-    const raw = localStorage.getItem('AllProducts');
-    if (!raw) return null;
-
+  public async getStoredProducts(): Promise<Product[]> {
     try {
-      const unzipped = decompress(raw);
-      return JSON.parse(unzipped) || [];
-    } catch (err) {
-      console.error('Failed to parse products from storage:', err);
-      return null;
+      const products = await this.productDbService.getAllProducts();
+      return products as Product[];
+    } catch (error) {
+      console.error('Failed to fetch products from storage:', error);
+      return [];
     }
+
+    // const raw = localStorage.getItem('AllProducts');
+    // if (!raw) return null;
+
+    // try {
+    //   const unzipped = decompress(raw);
+    //   return JSON.parse(unzipped) || [];
+    // } catch (err) {
+    //   console.error('Failed to parse products from storage:', err);
+    //   return null;
+    // }
   }
 
   public async init(products: Product[]) {
