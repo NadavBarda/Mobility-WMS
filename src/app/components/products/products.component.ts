@@ -116,6 +116,7 @@ import { MlayRes } from '@interfaces/mlay-res';
 import { OrderFromArmoryPopupComponent } from '../order-from-armory-popup/order-from-armory-popup.component'; // Import the new component
 import { EmailShirionPopupComponent } from '../email-shirion-popup/email-shirion-popup.component';
 import { SaleService } from 'src/app/features/client/services/sale.service';
+import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
 
@@ -148,6 +149,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   private change = inject(ChangeDetectorRef);
   private _products = inject(ProductsService);
   private _sale = inject(SaleService);
+  private productsDbService = inject(ProductsDbService);
 
   get isShrion() {
     return this._ss.DocTypeShrion;
@@ -793,7 +795,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     const { Cm, company } = this._ss.OneClientInfo;
 
     if (this.isRallyanceReclamation) {
-      this.handleRallyanceReclamation();
+      await this.handleRallyanceReclamation();
       return;
     }
 
@@ -10540,21 +10542,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }
   }
 
-  handleRallyanceReclamation() {
+  async handleRallyanceReclamation() {
     if (!this.isRallyanceReclamation) return;
 
     this.hideSingles = this.hidePacks = true;
 
     this.DoctypeName = this._ss.DocTypeName;
-    const products = localStorage.getItem('AllProducts');
+    const products = await this.productsDbService.getAllProducts();
 
     if (!products) {
       alert('יש לעדכן נתונים ');
       history.back();
     }
 
-    this.AllProducts = this.AllProductsSearch = JSON.parse(decompress(products));
-
+    this.AllProducts = this.AllProductsSearch = products;
     this.Mode = this.online = window.navigator.onLine;
 
     this._ss.checkConnection().subscribe({
