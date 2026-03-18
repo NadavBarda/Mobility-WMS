@@ -67,6 +67,7 @@ import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 import { SQLError, SQLResponse } from 'src/app/Interfaces/SQL-interfaces';
 import { HttpClient } from '@angular/common/http';
 import { ClientService } from '@services/client.service';
+import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 
 type ArrayValues = 'agents' | 'clients' | 'productsA' | 'productsB';
 interface Product extends AllProducts {
@@ -75,20 +76,6 @@ interface Product extends AllProducts {
   TeudaBonusQuantity: number;
   TeudaItemNetPrice: number;
 }
-
-// export type Allocation = {
-// 	id: number;
-// 	company: number;
-// 	agent: string;
-// 	productID: string;
-// 	units: number;
-// 	total: number;
-// 	startDate: Date;
-// 	endDate: Date;
-// 	status: '0' | '1' | '2';
-// };
-
-// type numberOrNull = number | null;
 
 @Component({
   selector: 'app-specials',
@@ -106,6 +93,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
   private dialog = inject(MatDialog);
   private http = inject(HttpClient);
   private clientService = inject(ClientService);
+  private productsDbService = inject(ProductsDbService);
 
   constructor() {}
 
@@ -120,12 +108,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
   allProductsSearch$ = new Observable<Product[]>();
 
   allMustIncludeProducts$ = new BehaviorSubject<MustIncludeProductsParsed[]>([]);
-  allMustIncludeProductsDisplay$ = this.allMustIncludeProducts$.pipe(
-    // map(products => {
-    // 	return products;
-    // }),
-    shareReplay(1)
-  );
+  allMustIncludeProductsDisplay$ = this.allMustIncludeProducts$.pipe(shareReplay(1));
 
   isSpecialsMode = location.pathname.includes('specials');
   isMustIncludeProductsMode = location.pathname.includes('must-include');
@@ -400,10 +383,6 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
       this.getMustIncludeProducts();
     }
 
-    // if (this.isAllocationPage) {
-    // 	this.allAllocations$.next(this.allAllocations);
-    // }
-
     this._ss.CompanyNumForDuplicate = null;
 
     window.scrollTo(0, 0);
@@ -469,21 +448,33 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
     // }
     // this.allClients$.next(JSON.parse(decompress(clients)));
   }
-  private populateProducts() {
-    const products = localStorage.getItem('AllProducts');
-    if (!products) {
+  private async populateProducts() {
+    // const products = localStorage.getItem('AllProducts');
+    // if (!products) {
+    //   alert('אנא עדכן נתונים');
+    //   this.router.navigate(['home']);
+    //   return;
+    // }
+    // this.allProducts = JSON.parse(decompress(products));
+
+    const allProductsFromDb = await this.productsDbService.getAllProducts();
+    if (!allProductsFromDb || allProductsFromDb.length === 0) {
       alert('אנא עדכן נתונים');
       this.router.navigate(['home']);
       return;
     }
-    this.allProducts = JSON.parse(decompress(products));
+    this.allProducts = allProductsFromDb as Product[];
+
     const filteredProducts = this.allProducts.filter(
       (product) => product.company === this.companyNum
     );
 
     this.allProducts = filteredProducts;
 
-    if (this.isSpecialsMode) return;
+    if (this.isSpecialsMode) {
+      this.products.updateValueAndValidity();
+      return;
+    }
     this.allProductsA$.next([...filteredProducts]);
     this.allProductsB$.next([...filteredProducts]);
   }
@@ -1284,25 +1275,6 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
         },
       });
   }
-
-  // handleAllocationFormSubmit() {
-  // 	alert('Form submitted successfully');
-  // 	console.log(this.allocationForm.value);
-  // }
-
-  // handleAdvancedSearch() {}
-  // private _filterClients(name: string): AllClients[] {
-  // 	const filterValue = name.toLowerCase();
-
-  // 	return this.allClients.filter(client => client.Client_Name.toLowerCase().includes(filterValue) || client.ClientId.toLowerCase().includes(filterValue)).slice(0, 50);
-  // }
-
-  // private _filterAgents(name: string): Users[] {
-  // 	console.log(name);
-  // 	const filterValue = name.toLowerCase();
-
-  // 	return this.allAgents.filter(ag => ag.UserName.toLowerCase().includes(filterValue) || ag.AgentID.toLowerCase().includes(filterValue)).slice(0, 50);
-  // }
 
   openSpecialDetails(specialID: number) {
     const special = this.allSpecials

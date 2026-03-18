@@ -1,180 +1,189 @@
 import { inject, Injectable } from '@angular/core';
 import { SubAppModes } from '@components/likut-clients/likut-clients.component';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, catchError, of, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, firstValueFrom, map, of, tap, throwError } from 'rxjs';
 import { Product2 } from '../Interfaces/all-products';
-import { AllProducts, AllProductsLikut, DocSpecialProduct, ProductsMinimumQuantity } from '../Interfaces/SQL-morning-responses';
+import {
+  AllProducts,
+  AllProductsLikut,
+  DocSpecialProduct,
+  ProductsMinimumQuantity,
+} from '../Interfaces/SQL-morning-responses';
 import { StoreService } from './store.service';
 
 export type ProductMinimumQuantitySinglesAndPacks = {
-	singles: number;
-	packs: number;
-	singlesBehavior: 'round' | 'onlyInitial' | null;
-	packsBehavior: 'round' | 'onlyInitial' | null;
+  singles: number;
+  packs: number;
+  singlesBehavior: 'round' | 'onlyInitial' | null;
+  packsBehavior: 'round' | 'onlyInitial' | null;
 };
 
 @Injectable({
-	providedIn: 'root',
+  providedIn: 'root',
 })
 export class ProductsService {
-	private _ss = inject(StoreService);
+  private _ss = inject(StoreService);
 
-	productsMinimumQuantity: Record<string, ProductMinimumQuantitySinglesAndPacks> = {};
+  productsMinimumQuantity: Record<string, ProductMinimumQuantitySinglesAndPacks> = {};
 
-	historyPriceDictionary: Record<string, number> = {};
+  historyPriceDictionary: Record<string, number> = {};
 
-	allProducts$ = new BehaviorSubject<AllProducts[] | null>(null);
-	allProductsLikut$ = new BehaviorSubject<AllProductsLikut[] | null>(null);
+  allProducts$ = new BehaviorSubject<AllProducts[] | null>(null);
+  allProductsLikut$ = new BehaviorSubject<AllProductsLikut[] | null>(null);
 
-	constructor() {}
+  constructor() {}
 
-	filterOutOnlyProductsWithHistory(opts: { products: Product2[]; resetQTAswell?: boolean }): Product2[] {
-		const { products, resetQTAswell } = opts;
-		const filterFn = (product: Product2) => product.NumOfTimes > 0 && product.docquantity;
-		if (resetQTAswell) {
-			const finalProducts = [];
-			for (const product of products) {
-				product.qt = 0;
-				if (filterFn(product)) {
-					finalProducts.push(product);
-				}
-			}
-			return finalProducts;
-		}
-		return products.filter(filterFn);
-	}
+  filterOutOnlyProductsWithHistory(opts: {
+    products: Product2[];
+    resetQTAswell?: boolean;
+  }): Product2[] {
+    const { products, resetQTAswell } = opts;
+    const filterFn = (product: Product2) => product.NumOfTimes > 0 && product.docquantity;
+    if (resetQTAswell) {
+      const finalProducts = [];
+      for (const product of products) {
+        product.qt = 0;
+        if (filterFn(product)) {
+          finalProducts.push(product);
+        }
+      }
+      return finalProducts;
+    }
+    return products.filter(filterFn);
+  }
 
-	async getDocSpecialProductsHashMap(filterByDocType: number, isVanSale?: boolean): Promise<Record<string, DocSpecialProduct> | null> {
-		let specialDocProductIDs: DocSpecialProduct[] | null;
-		if (isVanSale) {
-			specialDocProductIDs = await new Promise<DocSpecialProduct[] | null>(resolve => {
-				this._ss
-					.getDocSpecialProducts()
-					.pipe(catchError(() => throwError(() => resolve(null))))
-					.subscribe({
-						next: res => {
-							if (res !== 'ConnectionError' && res !== 'RequestError') {
-								localStorage.setItem('DocSpecialProducts', compress(JSON.stringify(res.recordset)));
-								return resolve(res.recordset);
-							}
+  async getDocSpecialProductsHashMap(
+    filterByDocType: number,
+    isVanSale?: boolean
+  ): Promise<Record<string, DocSpecialProduct> | null> {
+    let specialDocProductIDs: DocSpecialProduct[] | null = null;
 
-							return resolve(null);
-						},
-					});
-			});
-		} else {
-			const ls = localStorage.getItem('DocSpecialProducts');
-			specialDocProductIDs = ls ? JSON.parse(decompress(ls)) : ls;
-		}
+    if (isVanSale) {
+      specialDocProductIDs = await firstValueFrom(
+        this._ss.getDocSpecialProducts().pipe(
+          map((res) => {
+            if (res === 'ConnectionError' || res === 'RequestError' || !res?.recordset) {
+              return null;
+            }
+            localStorage.setItem('DocSpecialProducts', compress(JSON.stringify(res.recordset)));
+            return res.recordset;
+          }),
+          catchError(() => of(null))
+        )
+      );
+    } else {
+      const ls = localStorage.getItem('DocSpecialProducts');
+      try {
+        specialDocProductIDs = ls ? JSON.parse(decompress(ls)) : null;
+      } catch {
+        specialDocProductIDs = null;
+      }
+    }
 
-		if (!specialDocProductIDs) return null;
+    if (!specialDocProductIDs?.length) return null;
+    const filtered = specialDocProductIDs.filter((s) => s.DocType === filterByDocType);
 
-		const filteredWithDoctype = specialDocProductIDs.filter(special => special.DocType === filterByDocType);
+    if (!filtered.length) return null;
 
-		if (!filteredWithDoctype.length) return null;
+    return filtered.reduce((acc, curr) => {
+      acc[curr.ProductID.toLowerCase()] = curr;
+      return acc;
+    }, {} as Record<string, DocSpecialProduct>);
+  }
 
-		return filteredWithDoctype.reduce((prev, curr) => {
-			prev[curr.ProductID.toLowerCase()] = curr;
-			return prev;
-		}, {} as Record<string, DocSpecialProduct>);
-	}
+  async getProductsMinimumQuantity(): Promise<void> {
+    await firstValueFrom(
+      this._ss.getProductsMinimumQuantity().pipe(
+        catchError(() => of({ recordset: [] })),
 
-	async getProductsMinimumQuantity(): Promise<void> {
-		await new Promise<void>(resolve => {
-			this._ss
-				.getProductsMinimumQuantity()
-				.pipe(catchError(() => of({ recordset: [] })))
-				.subscribe({
-					next: res => {
-						let products: ProductsMinimumQuantity[] = [];
-						if (typeof res !== 'string' && res.recordset?.length) {
-							products = res.recordset;
-							localStorage.setItem('ProductsMinimumQuantity', compress(JSON.stringify(products)));
-						} else {
-							const stored = localStorage.getItem('ProductsMinimumQuantity');
-							if (stored) {
-								products = JSON.parse(decompress(stored));
-							}
-						}
+        tap((res) => {
+          let products: ProductsMinimumQuantity[] = [];
 
-						this.calculateProductMinimumQuantities(products);
-						resolve();
-					},
-				});
-		});
-	}
+          if (typeof res !== 'string' && res.recordset?.length) {
+            products = res.recordset;
+            localStorage.setItem('ProductsMinimumQuantity', compress(JSON.stringify(products)));
+          } else {
+            const stored = localStorage.getItem('ProductsMinimumQuantity');
+            if (stored) {
+              products = JSON.parse(decompress(stored));
+            }
+          }
+          this.calculateProductMinimumQuantities(products);
+        })
+      )
+    );
+  }
 
-	calculateProductMinimumQuantities(data: ProductsMinimumQuantity[]) {
-		data = data.filter(d => d.ClientID === this._ss.OneClientInfo.ClientId && d.Company === this._ss.OneClientInfo.company && this._ss.AgentIdConnected === d.AgentID);
-		this.productsMinimumQuantity = data.reduce((prev, curr) => {
-			const id = curr.ProductID.toLowerCase();
-			prev[id] ||= { packsBehavior: null, singlesBehavior: null, packs: 0, singles: 0 };
+  calculateProductMinimumQuantities(data: ProductsMinimumQuantity[]) {
+    data = data.filter(
+      (d) =>
+        d.ClientID === this._ss.OneClientInfo.ClientId &&
+        d.Company === this._ss.OneClientInfo.company &&
+        this._ss.AgentIdConnected === d.AgentID
+    );
+    this.productsMinimumQuantity = data.reduce((prev, curr) => {
+      const id = curr.ProductID.toLowerCase();
+      prev[id] ||= { packsBehavior: null, singlesBehavior: null, packs: 0, singles: 0 };
 
-			if (curr.QuantityType === '0') {
-				prev[id].singles = curr.Quantity;
-				prev[id].singlesBehavior = curr.Behavior === '0' ? 'onlyInitial' : 'round';
-			}
+      if (curr.QuantityType === '0') {
+        prev[id].singles = curr.Quantity;
+        prev[id].singlesBehavior = curr.Behavior === '0' ? 'onlyInitial' : 'round';
+      }
 
-			if (curr.QuantityType === '1') {
-				prev[id].packs = curr.Quantity;
-				prev[id].packsBehavior = curr.Behavior === '0' ? 'onlyInitial' : 'round';
-			}
+      if (curr.QuantityType === '1') {
+        prev[id].packs = curr.Quantity;
+        prev[id].packsBehavior = curr.Behavior === '0' ? 'onlyInitial' : 'round';
+      }
 
-			return prev;
-		}, {} as typeof this.productsMinimumQuantity);
-	}
+      return prev;
+    }, {} as typeof this.productsMinimumQuantity);
+  }
 
-	buildHistoryPriceDictionary(products: Product2[]) {
-		this.historyPriceDictionary = products.reduce((prev, curr) => {
-			if (isFinite(+curr.DocNetPrice)) {
-				prev[curr.ProductId] = +curr.DocNetPrice;
-			}
-			return prev;
-		}, {});
-	}
+  buildHistoryPriceDictionary(products: Product2[]) {
+    this.historyPriceDictionary = products.reduce((prev, curr) => {
+      if (isFinite(+curr.DocNetPrice)) {
+        prev[curr.ProductId] = +curr.DocNetPrice;
+      }
+      return prev;
+    }, {});
+  }
 
-	cleanup() {
-		this.historyPriceDictionary = {};
-	}
+  cleanup() {
+    this.historyPriceDictionary = {};
+  }
 
-	async getProducts(): Promise<AllProducts[]> {
-		if (this.allProducts$.value?.length) return Promise.resolve(this.allProducts$.value);
+  async getProducts(): Promise<AllProducts[]> {
+    // 1. Check cache synchronously
+    const currentProducts = this.allProducts$.value;
+    if (currentProducts?.length) return currentProducts;
 
-		return new Promise<AllProducts[]>((resolve, reject) => {
-			this._ss
-				.GetAllProducts()
-				.pipe(catchError(() => throwError(() => reject())))
-				.subscribe({
-					next: res => {
-						if (typeof res === 'string') {
-							return reject();
-						}
+    return firstValueFrom(
+      this._ss.GetAllProducts().pipe(
+        map((res) => {
+          if (typeof res === 'string' || !res?.recordset) {
+            throw new Error('Invalid products response');
+          }
+          return res.recordset;
+        }),
+        tap((recordset) => this.allProducts$.next(recordset))
+      )
+    );
+  }
 
-						this.allProducts$.next(res.recordset);
+  async getProductsWithoutAgent(mode: SubAppModes): Promise<AllProductsLikut[]> {
+    const cachedData = this.allProductsLikut$.value;
+    if (cachedData?.length) return cachedData;
 
-						resolve(res.recordset);
-					},
-				});
-		});
-	}
-	async getProductsWithoutAgent(mode: SubAppModes): Promise<AllProductsLikut[]> {
-		if (this.allProductsLikut$.value?.length) return Promise.resolve(this.allProductsLikut$.value);
-
-		return new Promise<AllProductsLikut[]>((resolve, reject) => {
-			this._ss
-				.getAllProductsWithoutAgent(mode)
-				.pipe(catchError(() => throwError(() => reject())))
-				.subscribe({
-					next: res => {
-						if (typeof res === 'string') {
-							return reject();
-						}
-
-						this.allProductsLikut$.next(res.recordset);
-
-						resolve(res.recordset);
-					},
-				});
-		});
-	}
+    return firstValueFrom(
+      this._ss.getAllProductsWithoutAgent(mode).pipe(
+        map((res) => {
+          if (typeof res === 'string' || !res?.recordset) {
+            throw new Error('Invalid response format');
+          }
+          return res.recordset;
+        }),
+        tap((recordset) => this.allProductsLikut$.next(recordset))
+      )
+    );
+  }
 }
