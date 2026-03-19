@@ -578,9 +578,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
   async handleSettingUpItemExtraArrays() {
     if (!this.AllProducts || !this.AllProducts.length) {
-      // this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-      // this.AllProducts = JSON.parse(this.AllProducts);
-      this.AllProducts = await this.productsDbService.getAllProducts();
+      this.AllProducts = await this.productsDbService.ensureProductsLoaded(this.router, this._ss);
     }
 
     const itemExtraObject: { [key: string]: Set<string> } = {};

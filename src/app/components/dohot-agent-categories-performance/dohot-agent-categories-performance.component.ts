@@ -152,15 +152,11 @@ export class DohotAgentCategoriesPerformanceComponent implements OnInit, OnDestr
   }
 
   private async loadProducts() {
-    const products = await this.productsDbService.getAllProducts();
-    if (products.length > 0) {
-      this.AllProducts = products;
-      this.AllProductsSearch = this.AllProducts;
-      this._ss.AllProductsFromLocalStorage = products;
-      this._ss.createAllProductsDictionary();
-    } else {
-      this.router.navigate(['clients']);
-    }
+    const products = await this.productsDbService.ensureProductsLoaded(this.router, this._ss, [
+      'clients',
+    ]);
+    this.AllProducts = products;
+    this.AllProductsSearch = this.AllProducts;
   }
 
   ngOnDestroy(): void {

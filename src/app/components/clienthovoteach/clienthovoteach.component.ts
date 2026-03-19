@@ -194,22 +194,10 @@ export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   private async loadProducts() {
-    if (!this._ss.AllProductsFromLocalStorage) {
-      const products = await this.productsDbService.getAllProducts();
-
-      if (products.length === 0) {
-        this.router.navigate(['clients']);
-        return;
-      }
-
-      const productsAsList = products as Product[];
-      this.allProducts$.next(productsAsList);
-      this._ss.AllProductsFromLocalStorage = productsAsList;
-      this._ss.createAllProductsDictionary();
-    } else {
-      this.allProducts$.next(this._ss.AllProductsFromLocalStorage);
-    }
-
+    const products = await this.productsDbService.ensureProductsLoaded(this.router, this._ss, [
+      'clients',
+    ]);
+    this.allProducts$.next(products as Product[]);
     this.markProductsWithItemPicName();
   }
 

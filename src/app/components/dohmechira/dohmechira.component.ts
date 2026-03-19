@@ -30,6 +30,7 @@ export class DohmechiraComponent implements OnInit {
   private _dohmechiraService = inject(DohmechiraService);
   private _clientService = inject(ClientService);
   private _productsDbService = inject(ProductsDbService);
+  router = inject(Router);
 
   constructor() {}
 
@@ -90,12 +91,8 @@ export class DohmechiraComponent implements OnInit {
       this._ss.AgentIdConnected = localStorage.getItem('AgentId');
     }
 
-    const products = await this._productsDbService.getAllProducts();
-    this._ss.AllProductsFromLocalStorage = products;
-    this._ss.createAllProductsDictionary();
-
-    // this.AllProductsSearch = decompress(localStorage.getItem('AllProducts'));
-    // this.AllProductsSearch = JSON.parse(this.AllProductsSearch);
+    const products = await this._productsDbService.ensureProductsLoaded(this.router, this._ss);
+    this.AllProductsSearch = products;
 
     const clientRes = await firstValueFrom(this._clientService.getAllClientsFromDB());
     console.log(clientRes);

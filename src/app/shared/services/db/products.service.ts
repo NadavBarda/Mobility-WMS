@@ -1,10 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { AllProducts, AllProductsLikut } from '@interfaces/SQL-morning-responses';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { DbStores } from '../../../DB/db-stores.enum';
-import { Observable } from 'rxjs';
 import { ResponseFromExpress } from '@interfaces/SQL-interfaces';
+import { Router } from '@angular/router';
+import { StoreService } from 'src/app/services/store.service';
 
 type ProductsTypes = AllProducts | AllProductsLikut;
 
@@ -79,5 +80,22 @@ export class ProductsDbService {
       console.error('Error counting products:', error);
       return false;
     }
+  }
+
+  public async ensureProductsLoaded(
+    router: Router,
+    store: StoreService,
+    navigatePath?: string[]
+  ): Promise<ProductsTypes[]> {
+    const products = await this.getAllProducts();
+    if (products.length > 0) {
+      store.AllProductsFromLocalStorage = products as AllProducts[];
+      store.createAllProductsDictionary();
+      return products;
+    } else if (navigatePath) {
+      router.navigate(navigatePath);
+      return [];
+    }
+    return products;
   }
 }

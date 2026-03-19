@@ -107,36 +107,25 @@ export class DohotComponent extends BaseComponent implements OnInit {
   }
 
   private async fetchProducts() {
-    // if (localStorage.getItem('AllProducts') !== null) return;
     const hasProducts = await this.productsDbService.hasProducts();
     if (hasProducts) return;
 
     this.Loading = true;
-    setTimeout(() => {
+    setTimeout(async () => {
       this.Status = '...מוריד נתונים';
 
-      this._ss.GetAllProducts().subscribe({
-        next: (res) => {
-          if (res === 'ConnectionError' || res === 'RequestError') {
-            alert('ישנה תקלת תקשורת, אנא נסו שנית  מאוחר יותר');
-            this._router.navigate(['home'], { replaceUrl: true });
-          }
-
-          this.AllProducts = res;
-          this.AllProducts = this.AllProducts.recordset;
-
-          // localStorage.setItem('AllProducts', compress(JSON.stringify(this.AllProducts)));
-          localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
-          this.Status = '...מבצע שמירה מקומית';
-          setTimeout(() => {
-            this.Loading = false;
-          }, 4000);
-        },
-        error: () => {
-          alert('ישנה תקלת תקשורת, אנא נסו שנית  מאוחר יותר');
-          this._router.navigate(['home'], { replaceUrl: true });
-        },
-      });
+      try {
+        await this.productsDbService.loadProductsToDB(this._ss.GetAllProducts());
+        localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
+        this.Status = '...מבצע שמירה מקומית';
+        setTimeout(() => {
+          this.Loading = false;
+        }, 4000);
+      } catch (error) {
+        console.error('Error fetching products:', error);
+        alert('ישנה תקלת תקשורת, אנא נסו שנית  מאוחר יותר');
+        this._router.navigate(['home'], { replaceUrl: true });
+      }
     }, 500);
   }
 
