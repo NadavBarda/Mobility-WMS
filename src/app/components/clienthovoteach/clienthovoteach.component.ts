@@ -6,230 +6,269 @@ import { Location } from '@angular/common';
 import { TextService } from 'src/app/services/text.service';
 import { EmailRadioValues } from '../teuda/teuda.component';
 import { UserService } from 'src/app/services/user.service';
-import { BehaviorSubject, Observable, Subject, combineLatest, map, startWith, takeUntil, take } from 'rxjs';
+import {
+  BehaviorSubject,
+  Observable,
+  Subject,
+  combineLatest,
+  map,
+  startWith,
+  takeUntil,
+  take,
+} from 'rxjs';
 import { SeeOneHov } from 'src/app/Interfaces/SQL-reports-responses';
 import { SearchInputComponent } from '../search-input/search-input.component';
 import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
 import { Product } from 'src/app/Interfaces/product';
 import { decompress } from 'lz-string';
+import { AllClients } from '@interfaces/SQL-morning-responses';
+import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 
 type SeeOneHovWithItemPic = SeeOneHov & { ItemPicName?: string };
 
 @Component({
-	selector: 'app-clienthovoteach',
-	templateUrl: './clienthovoteach.component.html',
-	styleUrls: ['./clienthovoteach.component.scss'],
+  selector: 'app-clienthovoteach',
+  templateUrl: './clienthovoteach.component.html',
+  styleUrls: ['./clienthovoteach.component.scss'],
 })
 export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestroy {
-	_ss = inject(StoreService);
-	_text = inject(TextService);
-	_user = inject(UserService);
-	private router = inject(Router);
-	private fb = inject(FormBuilder);
-	constructor() {}
+  _ss = inject(StoreService);
+  _text = inject(TextService);
+  _user = inject(UserService);
+  private router = inject(Router);
+  private fb = inject(FormBuilder);
+  private productsDbService = inject(ProductsDbService);
 
-	@ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
+  @ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
 
-	public form: FormGroup;
-	public EachClientEachHov;
-	EachClientEachHov$ = new BehaviorSubject<SeeOneHovWithItemPic[]>([]);
-	searchInputValue = new BehaviorSubject<string>('');
-	EachClientEachHovDisplay$ = this.EachClientEachHov$.asObservable();
+  public form: FormGroup;
+  public EachClientEachHov;
+  EachClientEachHov$ = new BehaviorSubject<SeeOneHovWithItemPic[]>([]);
+  searchInputValue = new BehaviorSubject<string>('');
+  EachClientEachHovDisplay$ = this.EachClientEachHov$.asObservable();
 
-	OneClientInfo;
+  OneClientInfo: AllClients;
 
-	addressToDisplay =
-		this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
-			? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
-			: this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || '';
-	// If both undefined for some reason
+  addressToDisplay =
+    this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
+      ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
+      : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || '';
+  // If both undefined for some reason
 
-	doesPDFExistInServer = false;
-	pdfFolderLookup = this._ss.CustomerInformation.PDFDirectory;
-	pdfFilepath;
+  doesPDFExistInServer = false;
+  pdfFolderLookup = this._ss.CustomerInformation.PDFDirectory;
+  pdfFilepath: string;
 
-	history = history;
+  history = history;
 
-	isEmailPickPopupOpen = false;
+  isEmailPickPopupOpen = false;
 
-	clientHasEmail = false;
+  clientHasEmail = false;
 
-	windowWidth = window.innerWidth;
+  windowWidth = window.innerWidth;
 
-	emailRadios = new FormControl<EmailRadioValues>('client');
-	emailInput = new FormControl('', [Validators.required, Validators.email]);
+  emailRadios = new FormControl<EmailRadioValues>('client');
+  emailInput = new FormControl('', [Validators.required, Validators.email]);
 
-	showItemInPack = true;
+  showItemInPack = true;
 
-	public Admin;
+  public Admin: string;
+  loadingEmailSend = false;
+  emailSentSuccessfully = false;
+  destroy$ = new Subject<void>();
 
-	allProducts$ = new BehaviorSubject<Product[]>([]);
-	allProductsRecord$ = this.allProducts$.pipe(
-		map(products =>
-			this._ss.AllProductsFromLocalStorageDictionaryByProductID
-				? this._ss.AllProductsFromLocalStorageDictionaryByProductID
-				: products.reduce((acc, product) => ({ ...acc, [product.ProductId]: product }), {}),
-		),
-	);
+  allProducts$ = new BehaviorSubject<Product[]>([]);
+  allProductsRecord$ = this.allProducts$.pipe(
+    map((products) =>
+      this._ss.AllProductsFromLocalStorageDictionaryByProductID
+        ? this._ss.AllProductsFromLocalStorageDictionaryByProductID
+        : products.reduce((acc, product) => ({ ...acc, [product.ProductId]: product }), {})
+    )
+  );
 
-	destroy$ = new Subject<void>();
+  ngOnInit(): void {
+    this.initializeState();
+    this.setupEmailDefaults();
+    this.checkPermissions();
+    this.applyBusinessRules();
+    this.loadProducts();
+    this.checkPdfAvailability();
+    this.buildForm();
 
-	ngOnInit(): void {
-		this.EachClientEachHov = this._ss.EachClientEachHov;
-		this.EachClientEachHov$.next(structuredClone(this.EachClientEachHov));
-		this.OneClientInfo = this._ss.OneClientInfo;
-		this.determineIfClientHasEmail();
+    window.scrollTo(0, 0);
 
-		if (!this.clientHasEmail) {
-			this.emailRadios.setValue('custom');
-		}
+    if (this.OneClientInfo === null) {
+      this.router.navigate(['clients']);
+    }
+  }
 
-		if (!this._ss.AllProductsFromLocalStorage) {
-			const allProducts = localStorage.getItem('AllProducts');
+  private initializeState(): void {
+    this.EachClientEachHov = this._ss.EachClientEachHov;
+    this.EachClientEachHov$.next(structuredClone(this.EachClientEachHov));
+    this.OneClientInfo = this._ss.OneClientInfo;
+  }
 
-			if (allProducts === null) {
-				this.router.navigate(['clients']);
-				return;
-			}
+  private setupEmailDefaults(): void {
+    this.determineIfClientHasEmail();
+    if (!this.clientHasEmail) {
+      this.emailRadios.setValue('custom');
+    }
+  }
 
-			const parsed = JSON.parse(decompress(allProducts) ?? '[]');
-			this.allProducts$.next(parsed);
-			this._ss.AllProductsFromLocalStorage = parsed;
-			this._ss.createAllProductsDictionary();
-		} else {
-			this.allProducts$.next(this._ss.AllProductsFromLocalStorage);
-		}
+  private checkPermissions(): void {
+    const admin = localStorage.getItem('Admin');
+    if (admin !== null) {
+      this.Admin = admin;
+    }
+  }
 
-		this.markProductsWithItemPicName();
+  private applyBusinessRules(): void {
+    if (this._ss.CustNum === '10152.1') {
+      this._ss.SeeArizot = false;
+    }
+    this.showItemInPack = this._ss.CustomerInformation.HideQuantityInPack !== '1';
+  }
 
-		window.scrollTo(0, 0);
+  private checkPdfAvailability(): void {
+    const canSendEmail = this._ss.CustomerInformation.CanSendEmail;
+    if (canSendEmail && canSendEmail.includes('4')) {
+      this._ss
+        .checkIfPDFExistInServer(this.pdfFolderLookup, this.EachClientEachHov?.[0]?.DocPicName)
+        .subscribe({
+          next: (value: any) => {
+            this.doesPDFExistInServer = true;
+            this.pdfFilepath = this.formatStringWithEncodedSlashes(value.pdf);
+          },
+        });
+    }
+  }
 
-		if (localStorage.getItem('Admin') !== null) {
-			this.Admin = localStorage.getItem('Admin');
-		}
+  private buildForm() {
+    this.form = this.fb.group({
+      Client_Name: ['', Validators.required],
+      Product_Name: ['', Validators.required],
+      Amount: ['', Validators.required],
+      Arizot: ['', Validators.required],
+      OrderBy: ['', Validators.required],
+      OrderByProducts: ['', Validators.required],
+      HearaForOrder: ['', Validators.required],
+      Anaha: ['', Validators.required],
+      Ahozim: ['', Validators.required],
+      TotalPrecentAllOrderSum: ['', Validators.required],
+      OrderType: ['', Validators.required],
+      OrderTypeBack: ['', Validators.required],
+      HearaForOrderProduct: ['', Validators.required],
+      AspakaDateForOrder: ['', Validators.required],
+      bonus: ['', Validators.required],
+      MahlakotType: ['', Validators.required],
+    });
+  }
 
-		if (this._ss.CustNum === '10152.1') {
-			this._ss.SeeArizot = false;
-		}
+  ngAfterViewInit(): void {
+    if (!this.searchInputComponent) return;
+    this.EachClientEachHovDisplay$ = combineLatest([
+      this.EachClientEachHov$,
+      this.searchInputComponent.valueChanges.pipe(startWith('')),
+      this.allProductsRecord$,
+    ]).pipe(
+      map(([hovot, searchValue, allProductsRecord]) => {
+        if (!searchValue) return hovot;
 
-		if (this._ss.OneClientInfo === null) {
-			this.router.navigate(['clients']);
-		}
+        hovot = genericSearchingFunctionWithoutNullChecks(searchValue, hovot, [
+          'DocItemName',
+          'DocItemCode',
+        ]);
 
-		this.showItemInPack = this._ss.CustomerInformation.HideQuantityInPack !== '1';
+        for (const product of hovot) {
+          product.ItemPicName ||= allProductsRecord[product.DocItemCode]?.ItemPicName;
+        }
 
-		console.log({ OneClientInfoDebt: this._ss.OneClientInfoDebt });
-		console.log({ EachClientEachHov: this.EachClientEachHov });
+        return hovot;
+      })
+    );
+  }
 
-		if (this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('4')) {
-			this._ss.checkIfPDFExistInServer(this.pdfFolderLookup, this.EachClientEachHov?.[0]?.DocPicName).subscribe({
-				next: (value: any) => {
-					this.doesPDFExistInServer = true;
-					this.pdfFilepath = this.formatStringWithEncodedSlashes(value.pdf);
-				},
-			});
-		}
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 
-		this.form = this.fb.group({
-			Client_Name: ['', Validators.required],
-			Product_Name: ['', Validators.required],
-			Amount: ['', Validators.required],
-			Arizot: ['', Validators.required],
-			OrderBy: ['', Validators.required],
-			OrderByProducts: ['', Validators.required],
-			HearaForOrder: ['', Validators.required],
-			Anaha: ['', Validators.required],
-			Ahozim: ['', Validators.required],
-			TotalPrecentAllOrderSum: ['', Validators.required],
-			OrderType: ['', Validators.required],
-			OrderTypeBack: ['', Validators.required],
-			HearaForOrderProduct: ['', Validators.required],
-			AspakaDateForOrder: ['', Validators.required],
-			bonus: ['', Validators.required],
-			MahlakotType: ['', Validators.required],
-		});
+  private async loadProducts() {
+    if (!this._ss.AllProductsFromLocalStorage) {
+      const products = await this.productsDbService.getAllProducts();
 
-		// console.log({hovot:this._ss.OneClientInfoDebt});
-	}
+      if (products.length === 0) {
+        this.router.navigate(['clients']);
+        return;
+      }
 
-	ngAfterViewInit(): void {
-		if (!this.searchInputComponent) return;
-		this.EachClientEachHovDisplay$ = combineLatest([this.EachClientEachHov$, this.searchInputComponent.valueChanges.pipe(startWith('')), this.allProductsRecord$]).pipe(
-			map(([hovot, searchValue, allProductsRecord]) => {
-				if (!searchValue) return hovot;
+      const productsAsList = products as Product[];
+      this.allProducts$.next(productsAsList);
+      this._ss.AllProductsFromLocalStorage = productsAsList;
+      this._ss.createAllProductsDictionary();
+    } else {
+      this.allProducts$.next(this._ss.AllProductsFromLocalStorage);
+    }
 
-				hovot = genericSearchingFunctionWithoutNullChecks(searchValue, hovot, ['DocItemName', 'DocItemCode']);
+    this.markProductsWithItemPicName();
+  }
 
-				for (const product of hovot) {
-					product.ItemPicName ||= allProductsRecord[product.DocItemCode]?.ItemPicName;
-				}
+  public BackToClientHovot() {
+    // this.router.navigate(['clienthovot'])
+    history.back();
+  }
 
-				return hovot;
-			}),
-		);
-	}
+  formatStringWithEncodedSlashes(str: string) {
+    return str.replace(/\//g, '%2F').replace(/\\/g, '%5C');
+  }
 
-	ngOnDestroy(): void {
-		this.destroy$.next();
-		this.destroy$.complete();
-	}
+  handleClosePopup() {
+    this.isEmailPickPopupOpen = this.emailSentSuccessfully = false;
+  }
 
-	public BackToClientHovot() {
-		// this.router.navigate(['clienthovot'])
-		history.back();
-	}
+  determineIfClientHasEmail() {
+    this.clientHasEmail =
+      !this.OneClientInfo || Boolean(this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail);
+  }
 
-	formatStringWithEncodedSlashes(str: string) {
-		return str.replace(/\//g, '%2F').replace(/\\/g, '%5C');
-	}
+  handleSubmitEmail() {
+    this.loadingEmailSend = true;
+    let email = '';
 
-	handleClosePopup() {
-		this.isEmailPickPopupOpen = this.emailSentSuccessfully = false;
-	}
+    switch (this.emailRadios.value) {
+      case 'client':
+        email = this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail;
+        break;
+      case 'user':
+        email = this._user.agentEmail$.value;
+        break;
+      case 'custom':
+        email = this.emailInput.value;
+        break;
 
-	determineIfClientHasEmail() {
-		this.clientHasEmail = !this.OneClientInfo || Boolean(this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail);
-	}
+      default:
+        break;
+    }
 
-	loadingEmailSend = false;
-	emailSentSuccessfully = false;
+    this._ss
+      .sendPDFThroughEmail(email, this.pdfFilepath, this.EachClientEachHov[0].DocDocNum)
+      .subscribe({
+        next: (res) => {
+          this.loadingEmailSend = false;
+          this.emailSentSuccessfully = true;
+        },
+        error: (err) => {
+          alert('ישנה תקלת תקשורת, אנא נסה שנית או מאוחר יותר.');
+          this.loadingEmailSend = false;
+        },
+      });
+  }
 
-	handleSubmitEmail() {
-		this.loadingEmailSend = true;
-		let email = '';
-
-		switch (this.emailRadios.value) {
-			case 'client':
-				email = this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail;
-				break;
-			case 'user':
-				email = this._user.agentEmail$.value;
-				break;
-			case 'custom':
-				email = this.emailInput.value;
-				break;
-
-			default:
-				break;
-		}
-
-		this._ss.sendPDFThroughEmail(email, this.pdfFilepath, this.EachClientEachHov[0].DocDocNum).subscribe({
-			next: res => {
-				this.loadingEmailSend = false;
-				this.emailSentSuccessfully = true;
-			},
-			error: err => {
-				alert('ישנה תקלת תקשורת, אנא נסה שנית או מאוחר יותר.');
-				this.loadingEmailSend = false;
-			},
-		});
-	}
-
-	markProductsWithItemPicName() {
-		this.allProductsRecord$.pipe(take(1)).subscribe(allProductsRecord => {
-			for (const product of this.EachClientEachHov$.value) {
-				product.ItemPicName ||= allProductsRecord[product.DocItemCode]?.ItemPicName;
-			}
-		});
-	}
+  markProductsWithItemPicName() {
+    this.allProductsRecord$.pipe(take(1)).subscribe((allProductsRecord) => {
+      for (const product of this.EachClientEachHov$.value) {
+        product.ItemPicName ||= allProductsRecord[product.DocItemCode]?.ItemPicName;
+      }
+    });
+  }
 }
