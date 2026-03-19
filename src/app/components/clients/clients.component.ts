@@ -77,6 +77,7 @@ import { TeudaServiceCallComponent } from '@components/teuda-service-call/teuda-
 import { MapComponent } from 'src/app/shared/components/map/map.component';
 import { MapDialogComponent } from 'src/app/shared/components/map-dialog/map-dialog.component';
 import { RadiusDialogComponent } from 'src/app/shared/components/radius-dialog/radius-dialog.component';
+import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 
 export const TEUDA_TYPES = [
   DEFAULT_VIRTUAL_DOCTYPE.toString(),
@@ -123,7 +124,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
   private _products = inject(ProductsService);
 
   private saleService = inject(SaleService);
-  private _ngxIdb = inject(NgxIndexedDBService);
+  private _productsDbService = inject(ProductsDbService);
 
   constructor() {}
 
@@ -379,12 +380,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
         this._ss.Mehironim = JSON.parse(decompress(ls4));
       }
 
-      const ls5 = localStorage.getItem('AllProducts');
+      const products = await this._productsDbService.getAllProducts();
+      this._ss.AllProductsFromLocalStorage = products;
+      this._ss.createAllProductsDictionary();
 
-      if (ls5 !== null) {
-        this._ss.AllProductsFromLocalStorage = JSON.parse(decompress(ls5));
-        this._ss.createAllProductsDictionary();
-      }
+      // const ls5 = localStorage.getItem('AllProducts');
+      // if (ls5 !== null) {
+      //   this._ss.AllProductsFromLocalStorage = JSON.parse(decompress(ls5));
+      //   this._ss.createAllProductsDictionary();
+      // }
     }
 
     if ('AllDocTypesSave' in localStorage) {

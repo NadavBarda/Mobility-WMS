@@ -9,6 +9,7 @@ import { UserService } from 'src/app/services/user.service';
 import { environment } from 'src/environments/environment';
 import { MismachimService } from 'src/app/services/mismachim.service';
 import { DohotService } from '@services/dohot.service';
+import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 
 type Icons = keyof typeof icons;
 
@@ -22,6 +23,7 @@ export class DohotComponent extends BaseComponent implements OnInit {
   private _router = inject(Router);
   private _mismachim = inject(MismachimService);
   private dohotService = inject(DohotService);
+  private productsDbService = inject(ProductsDbService);
   constructor() {
     super();
   }
@@ -101,35 +103,41 @@ export class DohotComponent extends BaseComponent implements OnInit {
 
     window.scrollTo(0, 0);
 
-    if (localStorage.getItem('AllProducts') === null) {
-      this.Loading = true;
-      setTimeout(() => {
-        this.Status = '...מוריד נתונים';
+    this.fetchProducts();
+  }
 
-        this._ss.GetAllProducts().subscribe({
-          next: (res) => {
-            if (res === 'ConnectionError' || res === 'RequestError') {
-              alert('ישנה תקלת תקשורת, אנא נסו שנית  מאוחר יותר');
-              this._router.navigate(['home'], { replaceUrl: true });
-            }
+  private async fetchProducts() {
+    // if (localStorage.getItem('AllProducts') !== null) return;
+    const hasProducts = await this.productsDbService.hasProducts();
+    if (hasProducts) return;
 
-            this.AllProducts = res;
-            this.AllProducts = this.AllProducts.recordset;
+    this.Loading = true;
+    setTimeout(() => {
+      this.Status = '...מוריד נתונים';
 
-            localStorage.setItem('AllProducts', compress(JSON.stringify(this.AllProducts)));
-            localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
-            this.Status = '...מבצע שמירה מקומית';
-            setTimeout(() => {
-              this.Loading = false;
-            }, 4000);
-          },
-          error: () => {
+      this._ss.GetAllProducts().subscribe({
+        next: (res) => {
+          if (res === 'ConnectionError' || res === 'RequestError') {
             alert('ישנה תקלת תקשורת, אנא נסו שנית  מאוחר יותר');
             this._router.navigate(['home'], { replaceUrl: true });
-          },
-        });
-      }, 500);
-    }
+          }
+
+          this.AllProducts = res;
+          this.AllProducts = this.AllProducts.recordset;
+
+          // localStorage.setItem('AllProducts', compress(JSON.stringify(this.AllProducts)));
+          localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
+          this.Status = '...מבצע שמירה מקומית';
+          setTimeout(() => {
+            this.Loading = false;
+          }, 4000);
+        },
+        error: () => {
+          alert('ישנה תקלת תקשורת, אנא נסו שנית  מאוחר יותר');
+          this._router.navigate(['home'], { replaceUrl: true });
+        },
+      });
+    }, 500);
   }
 
   async handleNavigation(route: 'debts' | 'branches' | 'dashboard' | 'mismachim') {

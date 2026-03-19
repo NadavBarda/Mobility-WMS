@@ -16,6 +16,7 @@ import { TextService } from 'src/app/services/text.service';
 import { DohmechiraService } from 'src/app/services/dohmechira.service';
 import { ClientService } from 'src/app/services/client.service';
 import { firstValueFrom } from 'rxjs';
+import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 
 @Component({
   selector: 'app-dohmechira',
@@ -28,6 +29,7 @@ export class DohmechiraComponent implements OnInit {
   private _fb = inject(FormBuilder);
   private _dohmechiraService = inject(DohmechiraService);
   private _clientService = inject(ClientService);
+  private _productsDbService = inject(ProductsDbService);
 
   constructor() {}
 
@@ -88,8 +90,12 @@ export class DohmechiraComponent implements OnInit {
       this._ss.AgentIdConnected = localStorage.getItem('AgentId');
     }
 
-    this.AllProductsSearch = decompress(localStorage.getItem('AllProducts'));
-    this.AllProductsSearch = JSON.parse(this.AllProductsSearch);
+    const products = await this._productsDbService.getAllProducts();
+    this._ss.AllProductsFromLocalStorage = products;
+    this._ss.createAllProductsDictionary();
+
+    // this.AllProductsSearch = decompress(localStorage.getItem('AllProducts'));
+    // this.AllProductsSearch = JSON.parse(this.AllProductsSearch);
 
     const clientRes = await firstValueFrom(this._clientService.getAllClientsFromDB());
     console.log(clientRes);
