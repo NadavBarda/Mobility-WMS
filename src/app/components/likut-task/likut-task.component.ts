@@ -54,7 +54,7 @@ import {
   LikutBarcodeScanItem,
   MustFillEiturDict,
 } from '@interfaces/likut';
-import { AllProducts } from '@interfaces/SQL-morning-responses';
+import { AllProducts, AllProductsLikut } from '@interfaces/SQL-morning-responses';
 import {
   TruckDistributionSubOpened,
   TruckDistributionSubSQL,
@@ -116,6 +116,7 @@ export type LikutMekabelDisplay = {
 
 import { AudioService } from '@services/audio.service';
 import { LikutSaveService } from '../../features/likut/services/likut-save.service';
+import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 
 @Component({
   selector: 'app-likut-task',
@@ -128,6 +129,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
   private _online = inject(OnlineStatusService);
   private _audio = inject(AudioService);
   private _likutSave = inject(LikutSaveService);
+  private productDbService = inject(ProductsDbService);
   constructor(
     public _ss: StoreService,
     private _router: Router,
@@ -568,8 +570,12 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
   totalQ;
   async ngOnInit() {
-    let products: any = localStorage.getItem('AllProducts') || '';
-    products = JSON.parse(decompress(products)) as Product2[] | '';
+    // let products: any = localStorage.getItem('AllProducts') || '';
+    // products = JSON.parse(decompress(products)) as Product2[] | '';
+
+    let products: AllProducts[] | AllProductsLikut[] = [];
+
+    products = (await this.productDbService.getAllProducts()) as AllProducts[];
 
     if (!products || !this.Admin) {
       try {
@@ -577,13 +583,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
           throw '';
         }
 
-        products = await this._idb.getAllProductsDB();
+        const res = await this._idb.getAllProductsDB();
 
-        if (!products?.length) {
+        if (!res?.length) {
           throw '';
         }
 
-        products = products[0];
+        products = res[0];
       } catch (error) {
         localStorage.setItem('Updating', 'true');
 
@@ -651,10 +657,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
     this.handleForgetOriginalStock();
 
-    await this.handleBuildStockRecord(products);
+    await this.handleBuildStockRecord(products as AllProducts[]);
 
     if (this.isNewTask || this.canAddNewItemsAsMelaket) {
-      this.allProductsForAddNewProductPopup = products;
+      this.allProductsForAddNewProductPopup = products as AllProducts[];
     }
 
     if (this.isTruckDistribution) {

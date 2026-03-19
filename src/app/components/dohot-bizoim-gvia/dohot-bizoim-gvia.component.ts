@@ -141,9 +141,10 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
         this.router.navigate(['login']);
       }
     }
+    const rawProducts = localStorage.getItem('AllProducts');
 
-    if (localStorage.getItem('AllProducts') !== null) {
-      this.AllProducts = decompress(localStorage.getItem('AllProducts'));
+    if (rawProducts !== null) {
+      this.AllProducts = decompress(rawProducts);
       this.AllProducts = JSON.parse(this.AllProducts);
       this.AllProductsSearch = this.AllProducts;
     } else {

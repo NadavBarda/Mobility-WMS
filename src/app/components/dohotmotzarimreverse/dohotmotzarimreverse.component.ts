@@ -8,6 +8,7 @@ import { BehaviorSubject, firstValueFrom, from, of, Subject } from 'rxjs';
 import { catchError, map, retry, tap } from 'rxjs/operators';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { ClientService } from '@services/client.service';
+import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 
 @Component({
   selector: 'app-dohotmotzarimreverse',
@@ -17,6 +18,7 @@ import { ClientService } from '@services/client.service';
 export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, OnDestroy {
   dbService = inject(NgxIndexedDBService);
   clientService = inject(ClientService);
+  productDbService = inject(ProductsDbService);
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
   public form = this._fb.group({
@@ -112,8 +114,10 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, 
   async oldMethodWithoutTDashDocSub() {
     console.log('oldMethodWithoutTDashDocSub');
 
-    this.AllProductsSearch = decompress(localStorage.getItem('AllProducts'));
-    this.AllProductsSearch = JSON.parse(this.AllProductsSearch);
+    // this.AllProductsSearch = decompress(localStorage.getItem('AllProducts'));
+    // this.AllProductsSearch = JSON.parse(this.AllProductsSearch);
+
+    this.AllProductsSearch = await this.productDbService.getAllProducts();
 
     for (let x = 0; x < this.AllProductsSearch.length; x++) {
       this.AllProductsSearch[x].NumOfTimes = 0;

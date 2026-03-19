@@ -89,6 +89,7 @@ import {
   DEFAULT_IDLE_TIME,
   UserActivityService,
 } from 'src/app/shared/services/user-activity.service';
+import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath | 'likut-mekabel';
@@ -110,6 +111,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
   private _likutScan = inject(LikutScanService);
   private _barcode = inject(BarcodeService);
   private _bottomPopup = inject(BottomPopupService);
+  private productDbService = inject(ProductsDbService);
   constructor(
     public _ss: StoreService,
     public _fb: FormBuilder,
@@ -304,13 +306,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
     if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId'))
       this._router.navigate(['login']);
 
-    if (localStorage.getItem('Updating') === null) {
-      const ls5 = localStorage.getItem('AllProducts');
-
-      if (ls5 !== null) {
-        this._ss.AllProductsFromLocalStorage = JSON.parse(decompress(ls5));
-      }
-    }
+    await this.loadProducts();
 
     const updateTasks = interval(1000 * 60 * 5);
 
@@ -690,6 +686,18 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
         await this.updateTruckDistributionTasks({ buildAllClients: true });
       }
     }
+  }
+
+  private async loadProducts() {
+    if (localStorage.getItem('Updating') !== null) return;
+
+    // const ls5 = localStorage.getItem('AllProducts');
+
+    // if (ls5 !== null) {
+    //   this._ss.AllProductsFromLocalStorage = JSON.parse(decompress(ls5));
+    // }
+
+    this._ss.AllProductsFromLocalStorage = await this.productDbService.getAllProducts();
   }
 
   ngOnDestroy(): void {
