@@ -4746,10 +4746,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
     }
   }
 
-  handleSettingUpItemExtraArrays() {
+  async handleSettingUpItemExtraArrays() {
     if (!this.AllProducts || !this.AllProducts.length) {
-      this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-      this.AllProducts = JSON.parse(this.AllProducts);
+      // this.AllProducts = decompress(localStorage.getItem('AllProducts'));
+      // this.AllProducts = JSON.parse(this.AllProducts);
+      const products = await this._productsDbService.ensureProductsLoaded(this.router, this._ss, [
+        'home',
+      ]);
+      this.AllProducts = products;
     }
 
     const itemExtraObject: { [key: string]: Set<string> } = {};
@@ -5600,20 +5604,20 @@ export class ClientsComponent implements OnInit, OnDestroy {
     }
   }
 
-  handlePopulateProductHash() {
+  async handlePopulateProductHash() {
     if (!Object.getOwnPropertyNames(this.productsHash).length) {
-      const products = localStorage.getItem('AllProducts');
-
-      if (!products) {
-        localStorage.removeItem('lastupdate');
-        alert('ישנה תקלה, אנא עדכנו נתונים ונסו שנית');
-        this.router.navigate(['home']);
-      }
-
-      this.productsHash = JSON.parse(decompress(products)).reduce((prev, curr) => {
-        prev[(curr.ProductId || '').toLowerCase()] = curr;
-        return prev;
-      }, {});
+      // const products = localStorage.getItem('AllProducts');
+      // if (!products) {
+      //   localStorage.removeItem('lastupdate');
+      //   alert('ישנה תקלה, אנא עדכנו נתונים ונסו שנית');
+      //   this.router.navigate(['home']);
+      // }
+      // this.productsHash = JSON.parse(decompress(products)).reduce((prev, curr) => {
+      //   prev[(curr.ProductId || '').toLowerCase()] = curr;
+      //   return prev;
+      // }, {});
+      await this._productsDbService.ensureProductsLoaded(this.router, this._ss, ['home']);
+      this.productsHash = this._ss.AllProductsFromLocalStorageDictionaryByProductID;
     }
   }
 

@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, Input, OnInit, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
+import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 import { Router } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { MismachimService } from 'src/app/services/mismachim.service';
@@ -46,7 +47,8 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
     public _mismachim: MismachimService,
     public _text: TextService,
     public _user: UserService,
-    public _device: DeviceInfoService
+    public _device: DeviceInfoService,
+    private productsDbService: ProductsDbService
   ) {}
 
   public EachClientEachOrder: MismachimEachWithItemPicName[] = [];
@@ -120,21 +122,7 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
     this.Client_Name ||= this._ss.OneClientInfo?.Client_Name || '';
     this.Client_Id ||= this._ss.OneClientInfo?.ClientId || '';
 
-    if (!this._ss.AllProductsFromLocalStorage) {
-      const allProducts = localStorage.getItem('AllProducts');
-
-      if (allProducts === null) {
-        this.router.navigate(['clients']);
-        return;
-      }
-
-      const parsed = JSON.parse(decompress(allProducts) ?? '[]');
-      this.allProducts$.next(parsed);
-      this._ss.AllProductsFromLocalStorage = parsed;
-      this._ss.createAllProductsDictionary();
-    } else {
-      this.allProducts$.next(this._ss.AllProductsFromLocalStorage);
-    }
+    this.loadAllProducts();
 
     this.showItemInPack = this._ss.CustomerInformation.HideQuantityInPack !== '1';
 
@@ -146,6 +134,30 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
     }
 
     this.getEachClientEachOrder();
+  }
+
+  private async loadAllProducts() {
+    // if (this._ss.AllProductsFromLocalStorage) {
+    //   this.allProducts$.next(this._ss.AllProductsFromLocalStorage);
+    //   return;
+    // }
+
+    // const allProducts = localStorage.getItem('AllProducts');
+
+    // if (allProducts === null) {
+    //   this.router.navigate(['clients']);
+    //   return;
+    // }
+
+    // const parsed = JSON.parse(decompress(allProducts) ?? '[]');
+    // this.allProducts$.next(parsed);
+    // this._ss.AllProductsFromLocalStorage = parsed;
+    // this._ss.createAllProductsDictionary();
+
+    const products = await this.productsDbService.ensureProductsLoaded(this.router, this._ss, [
+      'clients',
+    ]);
+    this.allProducts$.next(products as Product[]);
   }
 
   ngAfterViewInit(): void {

@@ -570,14 +570,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
   totalQ;
   async ngOnInit() {
-    // let products: any = localStorage.getItem('AllProducts') || '';
-    // products = JSON.parse(decompress(products)) as Product2[] | '';
+    let products: any[] = [];
 
-    let products: AllProducts[] | AllProductsLikut[] = [];
+    products = await this.productDbService.ensureProductsLoaded(this._router, this._ss, ['home']);
 
-    products = (await this.productDbService.getAllProducts()) as AllProducts[];
-
-    if (!products || !this.Admin) {
+    if (!products || !products.length || !this.Admin) {
       try {
         if (!this.isTruckDistribution) {
           throw '';

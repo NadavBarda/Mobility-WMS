@@ -60,6 +60,7 @@ import { StoreService } from '@services/store.service';
 import { TextService } from '@services/text.service';
 import { UtilService } from '@services/util.service';
 import { MAX_DISCOUNT, MAX_PRODUCT_PRICE } from 'src/app/Utility/constants-products';
+import { ProductsDbService } from '../../shared/services/db/products.service';
 import { AudioService } from '@services/audio.service';
 import {
   formatNumberToMaxPrecision,
@@ -103,6 +104,7 @@ export type LikutMekabelDisplay = {
 })
 export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
   _likutScan = inject(LikutScanService);
+  private _productsDb = inject(ProductsDbService);
   private _audio = inject(AudioService);
   constructor(
     public _ss: StoreService,
@@ -114,8 +116,6 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
     private _bottomPopup: BottomPopupService,
     private _change: ChangeDetectorRef,
     public _text: TextService,
-    // private _util: UtilService,
-    // private _idb: IndexedDBService,
     private _acr: ActivatedRoute,
     private _barcode: BarcodeService
   ) {}
@@ -415,31 +415,25 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
   ]).pipe(map((args) => args.find(Boolean) || 0));
 
   async ngOnInit() {
-    let products: any = localStorage.getItem('AllProducts') || '';
+    // let products: any = localStorage.getItem('AllProducts') || '';
 
-    products = JSON.parse(decompress(products)) as Product2[] | '';
+    // products = JSON.parse(decompress(products)) as Product2[] | '';
 
-    if (!products || !this.Admin) {
-      // try {
-      // 	if (!this.isTruckDistribution) {
-      // 		throw '';
-      // 	}
+    // if (!products || !this.Admin) {
+    //   localStorage.setItem('Updating', 'true');
 
-      // 	products = await this._idb.getAllProductsDB();
+    //   localStorage.removeItem('refresh');
+    //   alert(this._text.store.missingStoredData);
+    //   this._router.navigate(['home'], { replaceUrl: true });
+    //   return;
+    // }
 
-      // 	if (!products?.length) {
-      // 		throw '';
-      // 	}
-
-      // 	products = products[0];
-      // } catch (error) {
-      localStorage.setItem('Updating', 'true');
-
-      localStorage.removeItem('refresh');
-      alert(this._text.store.missingStoredData);
+    const products = (await this._productsDb.ensureProductsLoaded(this._router, this._ss, [
+      'home',
+    ])) as any[];
+    if (!products.length || !this.Admin) {
       this._router.navigate(['home'], { replaceUrl: true });
       return;
-      // }
     }
 
     this.windowVisibilityObservable$ = fromEvent(window, 'visibilitychange');

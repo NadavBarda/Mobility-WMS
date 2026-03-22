@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Location } from '@angular/common';
 import { decompress } from 'lz-string';
+import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 import { Users } from 'src/app/Interfaces/users';
 import {
   Subject,
@@ -34,7 +35,8 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
     public _fb: FormBuilder,
     public _location: Location,
     private _util: UtilService,
-    private _clients: ClientService
+    private _clients: ClientService,
+    private productsDbService: ProductsDbService
   ) {}
 
   toogleInput = false;
@@ -141,14 +143,20 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
         this.router.navigate(['login']);
       }
     }
-    const rawProducts = localStorage.getItem('AllProducts');
-
-    if (rawProducts !== null) {
-      this.AllProducts = decompress(rawProducts);
-      this.AllProducts = JSON.parse(this.AllProducts);
+    // const rawProducts = localStorage.getItem('AllProducts');
+    // if (rawProducts !== null) {
+    //   this.AllProducts = decompress(rawProducts);
+    //   this.AllProducts = JSON.parse(this.AllProducts);
+    //   this.AllProductsSearch = this.AllProducts;
+    // } else {
+    //   this.router.navigate(['clients']);
+    // }
+    const products = await this.productsDbService.ensureProductsLoaded(this.router, this._ss, [
+      'clients',
+    ]);
+    if (products.length) {
+      this.AllProducts = products;
       this.AllProductsSearch = this.AllProducts;
-    } else {
-      this.router.navigate(['clients']);
     }
 
     this.allClients = await firstValueFrom(this._clients.getAllClientsFromDB());

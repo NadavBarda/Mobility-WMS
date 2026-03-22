@@ -697,7 +697,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
     //   this._ss.AllProductsFromLocalStorage = JSON.parse(decompress(ls5));
     // }
 
-    this._ss.AllProductsFromLocalStorage = await this.productDbService.getAllProducts();
+    // this._ss.AllProductsFromLocalStorage = await this.productDbService.getAllProducts();
+
+    await this.productDbService.ensureProductsLoaded(this._router, this._ss, ['home']);
   }
 
   ngOnDestroy(): void {

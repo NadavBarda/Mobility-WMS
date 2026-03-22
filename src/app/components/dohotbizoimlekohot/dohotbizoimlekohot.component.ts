@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { compress, decompress } from 'lz-string';
+import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 import {
   BehaviorSubject,
   from,
@@ -26,7 +27,8 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
     public _ss: StoreService,
     public router: Router,
     public _fb: FormBuilder,
-    @Inject(DOCUMENT) private document: Document
+    @Inject(DOCUMENT) private document: Document,
+    private productsDbService: ProductsDbService
   ) {}
 
   toogleInput = false;
@@ -89,7 +91,7 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
 
   hasYaad = false;
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
     if (this._ss.CustomerInformation === null) {
       if (localStorage.getItem('CustomerInformation') !== null) {
@@ -177,14 +179,20 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
       this.router.navigate(['login']);
     }
 
-    const rawProducts = localStorage.getItem('AllProducts');
-
-    if (rawProducts !== null) {
-      this.AllProducts = decompress(rawProducts);
-      this.AllProducts = JSON.parse(this.AllProducts);
+    // const rawProducts = localStorage.getItem('AllProducts');
+    // if (rawProducts !== null) {
+    //   this.AllProducts = decompress(rawProducts);
+    //   this.AllProducts = JSON.parse(this.AllProducts);
+    //   this.AllProductsSearch = this.AllProducts;
+    // } else {
+    //   this.router.navigate(['clients']);
+    // }
+    const products = await this.productsDbService.ensureProductsLoaded(this.router, this._ss, [
+      'clients',
+    ]);
+    if (products.length) {
+      this.AllProducts = products;
       this.AllProductsSearch = this.AllProducts;
-    } else {
-      this.router.navigate(['clients']);
     }
 
     this.refreshBizoimSubjects();

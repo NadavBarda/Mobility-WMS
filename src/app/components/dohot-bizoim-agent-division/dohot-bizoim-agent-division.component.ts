@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject } from 'rxjs';
+import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 
 @Component({
   selector: 'app-dohot-bizoim-agent-division',
@@ -11,7 +12,12 @@ import { Subject, BehaviorSubject } from 'rxjs';
   styleUrls: ['./dohot-bizoim-agent-division.component.scss'],
 })
 export class DohotBizoimAgentDivisionComponent implements OnInit, OnDestroy {
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+  constructor(
+    public _ss: StoreService,
+    public router: Router,
+    public _fb: FormBuilder,
+    private productsDbService: ProductsDbService
+  ) {}
 
   toogleInput = false;
   showFilterPopup = false;
@@ -37,7 +43,7 @@ export class DohotBizoimAgentDivisionComponent implements OnInit, OnDestroy {
   bizoimTotal$: BehaviorSubject<number>;
   bizoimAverage$: BehaviorSubject<number>;
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
     if (this._ss.CustomerInformation === null) {
       if (localStorage.getItem('CustomerInformation') !== null) {
@@ -87,14 +93,20 @@ export class DohotBizoimAgentDivisionComponent implements OnInit, OnDestroy {
       );
     });
 
-    const rawProducts = localStorage.getItem('AllProducts');
-
-    if (rawProducts !== null) {
-      this.AllProducts = decompress(rawProducts);
-      this.AllProducts = JSON.parse(this.AllProducts);
+    // const rawProducts = localStorage.getItem('AllProducts');
+    // if (rawProducts !== null) {
+    //   this.AllProducts = decompress(rawProducts);
+    //   this.AllProducts = JSON.parse(this.AllProducts);
+    //   this.AllProductsSearch = this.AllProducts;
+    // } else {
+    //   this.router.navigate(['clients']);
+    // }
+    const products = await this.productsDbService.ensureProductsLoaded(this.router, this._ss, [
+      'clients',
+    ]);
+    if (products.length) {
+      this.AllProducts = products;
       this.AllProductsSearch = this.AllProducts;
-    } else {
-      this.router.navigate(['clients']);
     }
   }
 
