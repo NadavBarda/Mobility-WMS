@@ -1,6 +1,6 @@
 import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { FormBuilder, FormControl, Validators } from '@angular/forms';
+import { FormBuilder, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { NgUpdateService } from 'src/app/services/ng-update.service';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
@@ -8,7 +8,7 @@ import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
 import { LikutService, LIKUT_ADMIN_TYPES } from 'src/app/services/likut.service';
 import { MatSelectChange } from '@angular/material/select';
-import { AdminTypes, Users } from 'src/app/Interfaces/users';
+import { AdminTypes } from 'src/app/Interfaces/users';
 import {
   TruckLoadingService,
   TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES,
@@ -29,6 +29,7 @@ import {
   takeUntil,
   throwError,
   timeout,
+  lastValueFrom,
 } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
 import { TruckLoadingNavigation } from 'src/app/Interfaces/truck-loading';
@@ -104,7 +105,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
   private _loading = inject(LoadingService);
   private fb = inject(FormBuilder);
   private _storage = inject(StorageService);
-  private _IDB = inject(IndexedDBService);
   private _style = inject(AppStyleService);
   private dialog = inject(MatDialog);
   private _cc = inject(CreditCardService);
@@ -113,7 +113,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
   private _dohotBizoimSales = inject(DohotBizoimSalesService);
   private _products = inject(ProductsService);
   private _clients = inject(ClientService);
-  private _ngxIdb = inject(NgxIndexedDBService);
 
   constructor() {
     super();
@@ -360,10 +359,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
     if (!this._ss.isLocalhost) {
       this._update.checkNewVersion();
       await this._update.isNewUpdateActivated();
-
-      // if (this._update.isNewUpdateActivated()) {
-      // 	return location.reload();
-      // }
     }
 
     this.willNeedToUpdate = this.resolveWhetherWillNeedToUpdate();
@@ -618,28 +613,24 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
   }
 
   async updateCustomerInformation() {
-    return await new Promise<void>((resolve) => {
-      this._ss
-        .GetCustInfo({ CustomerNumber: this._ss.CustomerInformation.CustNum, bypassMFA: true })
-        .subscribe({
-          next: (res: any) => {
-            const custinfo = res.recordset;
+    try {
+      const res: any = await lastValueFrom(
+        this._ss.GetCustInfo({
+          CustomerNumber: this._ss.CustomerInformation.CustNum,
+          bypassMFA: true,
+        })
+      );
 
-            if (!custinfo?.length) {
-              alert('לא נמצאו פרטי לקוח, אנא התחבר מחדש');
-              this.deleteAndReload();
-              return;
-            }
+      const customer = res?.recordset?.[0];
 
-            this._ss.CustomerInformation = custinfo[0];
-            this._storage.storeLocalDBUpdate('CustomerInformation', this._ss.CustomerInformation);
-            resolve();
-          },
-          error: (err) => {
-            resolve();
-          },
-        });
-    });
+      if (!customer) {
+        alert('לא נמצאו פרטי לקוח, אנא התחבר מחדש');
+        return this.deleteAndReload();
+      }
+
+      this._ss.CustomerInformation = customer;
+      this._storage.storeLocalDBUpdate('CustomerInformation', customer);
+    } catch (err) {}
   }
 
   async getUserInfo() {
@@ -819,19 +810,9 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
     this._ss
       .GetCustInfo({ CustomerNumber: this._ss.CustomerInformation.CustNum, bypassMFA: true })
-      .subscribe(
-        (res) => {
+      .subscribe({
+        next: (res) => {
           this.Loading = false;
-
-          // TODO Bring back this logic after testing
-          // if (typeof res === 'string') {
-          // 	this.Loading = false;
-          // 	alert('ישנה תקלה בשרת');
-          // 	return;
-          // }
-
-          // this._ss.CustomerInformation = res.recordset;
-
           this._ss.CustomerInformation = res;
           this._ss.CustomerInformation = this._ss.CustomerInformation.recordset;
 
@@ -842,11 +823,11 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
             this.refreshAllParameters();
           }
         },
-        (err) => {
+        error: (err) => {
           this.Loading = false;
           alert('ישנה תקלה בשרת');
-        }
-      );
+        },
+      });
   }
 
   HasMultiplleCompanysPop = false;
@@ -1199,30 +1180,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
     this.dialog.open(LanguageChangeComponent);
   }
 
-  // downloadImage(src,filename){
-  //   const image = new Image();
-  //   image.crossOrigin = 'Anonymous';
-
-  //   image.onload = function(){
-
-  //     const canvas = document.createElement('canvas'),
-  //     context = canvas.getContext('2d');
-
-  //     canvas.height = this['naturalHeight'];
-  //     canvas.width = this['naturalWidth'];
-  //     context.drawImage((this as HTMLImageElement), 0, 0);
-  //     const dataURL = canvas.toDataURL('image/jpeg'),
-  //           a = document.createElement('a')
-  //     a.href = dataURL
-  //     a.download = filename+'.jpg'
-  //     document.body.appendChild(a)
-  //     a.click()
-  //     document.body.removeChild(a)
-  //  };
-
-  //  image.src = src;
-  // }
-
   @ViewChild('clickToLogoutElement', { static: true }) clickToLogoutElement: ElementRef;
 
   private setupClickTracker() {
@@ -1352,7 +1309,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
   }
 
   openScanPopup() {
-    const dialogRef = this._dialog.open(ScanDialogComponent, {
+    this._dialog.open(ScanDialogComponent, {
       width: '400px',
     });
   }
