@@ -343,8 +343,6 @@ export function genericSearchingFunctionWithoutNullChecks<T, K extends keyof T>(
       finalArray.push(arrayToSearch[i]);
     }
   }
-  console.log('finalArray ' + finalArray);
-
   return finalArray.slice(0, sliceLength);
 }
 
