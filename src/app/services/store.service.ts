@@ -2702,7 +2702,17 @@ export class StoreService {
   createAllProductsDictionary() {
     this.AllProductsFromLocalStorageDictionaryByProductID = this.AllProductsFromLocalStorage.reduce(
       (acc, curr: Product2) => {
-        acc[curr.ProductId] = curr;
+        const activeCompany =
+          this.OneClientInfo?.company || this.CompanyNum || this.AdminCompanyChosen || 1;
+        const currComp = curr.company || (curr as any).ItemCompany || 1;
+
+        if (acc[curr.ProductId]) {
+          if (currComp === activeCompany) {
+            acc[curr.ProductId] = curr;
+          }
+        } else {
+          acc[curr.ProductId] = curr;
+        }
         return acc;
       },
       {}

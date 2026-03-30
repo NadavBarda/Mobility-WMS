@@ -33,30 +33,7 @@ export class ProductsDbService {
 
   public async saveProductsToDB(productsResponse: ProductsTypes[]) {
     try {
-      const start = performance.now();
-      const rawCount = productsResponse.length;
-      console.log(`[DB-Sync] Received ${rawCount} items from server.`);
-
-      // 1. Deduplicate the incoming data
-      const uniqueProducts: ProductsTypes[] = [];
-      const seenIds = new Set<string>();
-      const duplicates: string[] = [];
-
-      for (const p of productsResponse) {
-        if (!p.ProductId) continue;
-        const id = p.ProductId.toString();
-        if (seenIds.has(id)) {
-          duplicates.push(id);
-          continue;
-        }
-        seenIds.add(id);
-        uniqueProducts.push(p);
-      }
-
-      const dataToSave = uniqueProducts;
-      const uniqueCount = dataToSave.length;
-      const chunkSize = 500;
-      const totalChunks = Math.ceil(uniqueCount / chunkSize);
+      const { uniqueProducts, duplicates } = this.deduplicateProducts(productsResponse);
 
       if (duplicates.length > 0) {
         console.warn(
@@ -64,66 +41,83 @@ export class ProductsDbService {
         );
       }
 
-      console.log(
-        `[DB-Sync] Final Plan: Saving ${uniqueCount} unique products in ${totalChunks} chunks.`
-      );
-
-      // 2. Clear the store first
-      await firstValueFrom(
-        this.dbService.clear(DbStores.Products).pipe(
-          timeout(20000),
-          catchError((err) => {
-            console.error('[DB-Sync] Failed to clear Products store:', err);
-            return throwError(() => err);
-          })
-        )
-      );
-
-      // 3. Loop through the array and add in batches
-      for (let i = 0; i < uniqueCount; i += chunkSize) {
-        const currentChunkIndex = Math.floor(i / chunkSize) + 1;
-        const chunk = dataToSave.slice(i, i + chunkSize);
-
-        console.log(
-          `[DB-Sync] Progress: Saving chunk ${currentChunkIndex} of ${totalChunks}... (Items ${
-            i + 1
-          } to ${Math.min(i + chunkSize, uniqueCount)})`
-        );
-
-        await firstValueFrom(
-          this.dbService.bulkAdd(DbStores.Products, chunk).pipe(
-            timeout(40000), // Safety timeout
-            catchError((err) => {
-              console.error(`[DB-Sync] Error in chunk ${currentChunkIndex}:`, err);
-              return throwError(() => err);
-            })
-          )
-        );
-
-        console.log(`[DB-Sync] Progress: Saved chunk ${currentChunkIndex} of ${totalChunks}`);
-      }
-
-      const duration = ((performance.now() - start) / 1000).toFixed(2);
-      console.log(
-        `[DB-Sync] Success: All ${uniqueCount} products saved to IndexedDB in ${duration}s.`
-      );
+      await this.clearProductsStore();
+      await this.saveProductsInBatches(uniqueProducts);
     } catch (error) {
       console.error('[DB-Sync] Fatal error during products save:', error);
     }
   }
 
-  public async printProductsWithoutId(productsResponse: ProductsTypes[]) {
+  private deduplicateProducts(productsResponse: ProductsTypes[]): {
+    uniqueProducts: ProductsTypes[];
+    duplicates: string[];
+  } {
+    const uniqueProducts: ProductsTypes[] = [];
+    const seenIds = new Set<string>();
+    const duplicates: string[] = [];
+
+    const noCompanySymbol = '000';
+
+    for (const p of productsResponse) {
+      if (!p.ProductId) continue;
+      const compId = (p as any).company || (p as any).ItemCompany || noCompanySymbol;
+      const uniqueId = `${compId}_${p.ProductId}`;
+
+      if (seenIds.has(uniqueId)) {
+        duplicates.push(uniqueId);
+        continue;
+      }
+      seenIds.add(uniqueId);
+      (p as any).UniqueId = uniqueId;
+      uniqueProducts.push(p);
+    }
+
+    return { uniqueProducts, duplicates };
+  }
+
+  private async clearProductsStore(): Promise<void> {
+    await firstValueFrom(
+      this.dbService.clear(DbStores.Products).pipe(
+        timeout(20000),
+        catchError((err) => {
+          console.error('[DB-Sync] Failed to clear Products store:', err);
+          return throwError(() => err);
+        })
+      )
+    );
+  }
+
+  private async saveProductsInBatches(dataToSave: ProductsTypes[]): Promise<void> {
+    const chunkSize = 500;
+    const uniqueCount = dataToSave.length;
+
+    for (let i = 0; i < uniqueCount; i += chunkSize) {
+      const currentChunkIndex = Math.floor(i / chunkSize) + 1;
+      const chunk = dataToSave.slice(i, i + chunkSize);
+
+      await firstValueFrom(
+        this.dbService.bulkAdd(DbStores.Products, chunk).pipe(
+          timeout(40000),
+          catchError((err) => {
+            console.error(`[DB-Sync] Error in chunk ${currentChunkIndex}:`, err);
+            return throwError(() => err);
+          })
+        )
+      );
+    }
+  }
+
+  public printProductsWithoutId(productsResponse: ProductsTypes[]) {
     try {
       const problematicProducts = productsResponse.filter((p) => !p.ProductId);
       if (problematicProducts.length > 0) {
         console.table(problematicProducts);
-      } else {
-        console.log('No products found missing ProductId');
       }
     } catch (error) {
       console.error('Error loading products to DB:', error);
     }
   }
+
   public async getAllProducts() {
     let res: ProductsTypes[] = [];
     try {
@@ -134,10 +128,10 @@ export class ProductsDbService {
     return res;
   }
 
-  public async getProductById(productId: string) {
+  public async getProductById(uniqueId: string) {
     let res: ProductsTypes | null = null;
     try {
-      res = await firstValueFrom(this.dbService.getByKey(DbStores.Products, productId));
+      res = await firstValueFrom(this.dbService.getByKey(DbStores.Products, uniqueId));
     } catch (error) {
       console.error('Error fetching product by ID from DB:', error);
     }
