@@ -464,6 +464,9 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
           }
         );
       } else {
+        this._clients.getAllClientsFromDB().subscribe((res) => {
+          this.AllClients = res;
+        });
         this.ShowOptions = true;
         this.willNeedToUpdate = false;
       }
@@ -990,11 +993,19 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
     this.Loading = true;
     if (this._ss.CustomerInformation.RefreshClients === '1') {
       await this.handleGetAllClients();
+    } else if (!this.AllClients || this.AllClients.length === 0) {
+      // Robust fallback: if component memory is empty, try to grab from IndexDB
+      const dbClients = await firstValueFrom(this._clients.getAllClientsFromDB());
+      if (dbClients && dbClients.length > 0) {
+        this.AllClients = dbClients;
+      }
     }
 
-    for (let x = 0; x < this.AllClients.length; x++) {
-      if (this.AllClients[x].company === Company) {
-        this._ss.AllClientsTwoCompanys.push(this.AllClients[x]);
+    if (this.AllClients && this.AllClients.length > 0) {
+      for (let x = 0; x < this.AllClients.length; x++) {
+        if (this.AllClients[x].company === Company) {
+          this._ss.AllClientsTwoCompanys.push(this.AllClients[x]);
+        }
       }
     }
 

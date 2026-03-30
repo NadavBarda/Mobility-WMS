@@ -16,6 +16,7 @@ import {
   takeUntil,
   throwError,
   firstValueFrom,
+  lastValueFrom,
 } from 'rxjs';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { ReceiptsService } from 'src/app/services/receipts.service';
@@ -380,7 +381,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
         this._ss.Mehironim = JSON.parse(decompress(ls4));
       }
 
-      await this._productsDbService.ensureProductsLoaded(this.router, this._ss, ['home']);
+      await this._productsDbService.ensureProductsLoaded(this.router, this._ss);
       this.AllProducts = this._ss.AllProductsFromLocalStorage;
       this.AllProductsSearch = this.AllProducts;
     }
@@ -658,7 +659,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     if (this.Updating !== 'false') {
       await this.updateAllLocalStorage();
-      return;
     }
     this._alert.handleAlertLogic(msgTypeTypes.afterUpdateLocal);
 
@@ -4891,6 +4891,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     this.Loading = true;
 
+    if (this.AllClientsSearch?.length) {
+      await this._client.setClientsInDB(this.AllClientsSearch);
+    }
+
     this.Status = 'מעדכן מוצרים...';
 
     let getAllMGroups = false;
@@ -4903,44 +4907,45 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     //TODO Block can be refactored into loop with promise factory...
 
+    // ... inside your method
+
     try {
-      await new Promise<void>((resolve, reject) => {
-        this._ss
-          .GetAllProducts()
-          .pipe(catchError(() => throwError(() => reject())))
-          .subscribe({
-            next: (res) => {
-              if (typeof res === 'string') {
-                return reject();
-              }
+      // 1. Convert Observable to Promise for easier async/await handling
+      const res = await lastValueFrom(this._ss.GetAllProducts());
 
-              const keys = Object.keys(res.recordset[0]);
+      // 2. Validation: Ensure we have a valid object and not an error string
+      if (typeof res === 'string' || !res?.recordset?.[0]) {
+        throw new Error('Invalid response format');
+      }
 
-              getAllMGroups = keys.includes('MGroup');
+      // 3. Process Data
+      const recordset = res.recordset;
+      const keys = Object.keys(recordset[0]);
 
-              localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
-              localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
-              localStorage.setItem('refresh', JSON.stringify(this.Date.toISOString()));
+      getAllMGroups = keys.includes('MGroup');
 
-              resolve();
-            },
-          });
-      });
+      // 4. Persistence
+      console.log('before saveProductsToDB');
+
+      await this._productsDbService.saveProductsToDB(recordset);
+
+      console.log('after saveProductsToDB');
+
+      const now = this.Date.toISOString();
+      localStorage.setItem('lastupdate', JSON.stringify(now));
+      localStorage.setItem('refresh', JSON.stringify(now));
+
+      console.log('Products updated successfully:', recordset);
     } catch (error) {
+      // 5. Error Handling & Navigation
       alert('תקלה בשרת, לא עודכנו מוצרים חדשים');
 
       if (this._ss.isMovingToDohot) {
-        let route = 'dohot';
-
-        if (this._b2b.isB2BAgent$.value) {
-          route += '-b2b';
-        }
-
-        this.router.navigate([route], { replaceUrl: true });
-        return;
+        const suffix = this._b2b.isB2BAgent$.value ? '-b2b' : '';
+        this.router.navigate([`dohot${suffix}`], { replaceUrl: true });
+      } else {
+        window.location.reload();
       }
-
-      window.location.reload();
     }
 
     this.Status = 'מעדכן סוגי תעודות...';
