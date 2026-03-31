@@ -48,10 +48,7 @@ export class ProductsDbService {
     }
   }
 
-  private deduplicateProducts(productsResponse: ProductsTypes[]): {
-    uniqueProducts: ProductsTypes[];
-    duplicates: string[];
-  } {
+  private deduplicateProducts(productsResponse: ProductsTypes[]) {
     const uniqueProducts: ProductsTypes[] = [];
     const seenIds = new Set<string>();
     const duplicates: string[] = [];

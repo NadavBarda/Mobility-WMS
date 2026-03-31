@@ -586,8 +586,6 @@ export class StoreService {
   //GetAllProducts (5) ---> (מוצרים לפתיחה על הדף)
 
   GetAllProducts() {
-    console.log('in getAll');
-
     const prodObs = this.get<AllProducts>(`mobil/user/allproducts/${this.AgentIdConnected}`);
     this.productsDbService.loadProductsToDB(prodObs);
     return prodObs;

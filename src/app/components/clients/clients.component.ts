@@ -445,17 +445,18 @@ export class ClientsComponent implements OnInit, OnDestroy {
     }
 
     if (localStorage.getItem('lastupdate') === null) {
+      console.log('lastupdate is null');
+
       this.router.navigate(['home']);
       return;
     }
-
-    console.log('after ls check', performance.now());
 
     this.Datetwo = JSON.parse(localStorage.getItem('lastupdate'));
     this.datedate = this.Date.toString().slice(0, 10);
     this.datetime = this.Date.toString().slice(11, 20);
 
     if (this.Datetwo?.toString().slice(0, 10) !== this.Date.toISOString().toString().slice(0, 10)) {
+      console.log('lastupdate is not equal to today');
       this.router.navigate(['home']);
       return;
     }
@@ -492,6 +493,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
     this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
     const clientData = await firstValueFrom(this._client.getAllClientsFromDB());
+    console.log('ClientsComponent: Clients loaded from DB. Length:', clientData?.length);
 
     if (!clientData) {
       alert('אנא עדכן נתונים');
@@ -516,11 +518,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
     }
 
     if (this.HasMultipleCompanys === '2') {
+      console.log(this._ss.AllClientsTwoCompanys.length);
       if (this._ss.AllClientsTwoCompanys.length === 0) {
+        console.log('AllClientsTwoCompanys is empty');
         this.router.navigate(['home']);
         return;
       }
 
+      console.log(
+        'ClientsComponent: Populating from StoreService.AllClientsTwoCompanys. Length:',
+        this._ss.AllClientsTwoCompanys?.length
+      );
       this.AllClientsSearch = this._ss.AllClientsTwoCompanys;
 
       this.AllClientsSearch = this.handleFilterSuppliers(this.AllClientsSearch);
@@ -539,6 +547,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
       this.AllClientsSearch === 'undefined' ||
       this.AllClientsSearch === null
     ) {
+      console.log('AllClientsSearch is undefined or null');
       this.router.navigate(['home']);
       return;
     }
@@ -4891,10 +4900,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     this.Loading = true;
 
-    if (this.AllClientsSearch?.length) {
-      await this._client.setClientsInDB(this.AllClientsSearch);
-    }
-
     this.Status = 'מעדכן מוצרים...';
 
     let getAllMGroups = false;
@@ -4924,18 +4929,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
       getAllMGroups = keys.includes('MGroup');
 
-      // 4. Persistence
-      console.log('before saveProductsToDB');
-
       await this._productsDbService.saveProductsToDB(recordset);
-
-      console.log('after saveProductsToDB');
 
       const now = this.Date.toISOString();
       localStorage.setItem('lastupdate', JSON.stringify(now));
       localStorage.setItem('refresh', JSON.stringify(now));
-
-      console.log('Products updated successfully:', recordset);
     } catch (error) {
       // 5. Error Handling & Navigation
       alert('תקלה בשרת, לא עודכנו מוצרים חדשים');

@@ -338,6 +338,10 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
     if (this._storage.getAndParseFromStorage('AllClients', { onlyCheckIfExist: true })) {
       this.AllClients = this._storage.getAndParseFromStorage('AllClients');
+      console.log(
+        'HomeComponent: AllClients loaded from storage. Length:',
+        this.AllClients?.length
+      );
       this.determineWhetherShouldShowSuppliersButton();
     }
 
@@ -402,11 +406,14 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
         await this.getUserInfo();
       }
 
-      if (
-        this.Date.toString().slice(0, 10) !== this.DateUpdate.toISOString().toString().slice(0, 10)
-      ) {
-        // this.ShowOptions = false;
+      const isNewDay =
+        this.Date.toString().slice(0, 10) !== this.DateUpdate.toISOString().toString().slice(0, 10);
+      const isMultiCompany = this.HasMultipleCompanys === '2';
+      const hasExistingClients = this.AllClients && this.AllClients.length > 0;
 
+      if (isNewDay && !(isMultiCompany && hasExistingClients)) {
+        // this.ShowOptions = false;
+        console.log('Daily sync triggered in OnInit');
         this._ss.GetGroups().subscribe(
           (res) => {
             this.GroupName = res;
@@ -420,15 +427,34 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
             this._storage.storeLocalDBUpdate('GroupName', this.GroupName, { compressLZ: false });
 
             this._clients.getAllClientMethod().subscribe(
-              (res) => {
-                this.AllClients = res;
-                this.AllClients = this.AllClients.recordset;
-                this.determineWhetherShouldShowSuppliersButton();
-
-                if (!this.AllClients || res === 'RequestError' || res === 'ConnectionError') {
+              (res: any) => {
+                if (res === 'RequestError' || res === 'ConnectionError' || !res) {
                   this.refreshLastUpdateLocalstorageAndAlertUserAfterFail('clients');
                   return;
                 }
+
+                const refreshedClients = res.recordset || res;
+                console.log(
+                  'HomeComponent: Received clients from server sync. Length:',
+                  refreshedClients?.length
+                );
+
+                // Final safety check: Don't overwrite if the new list is much smaller than the old one
+                // in a multi-company setup, as it might be a partial fetch.
+                if (
+                  isMultiCompany &&
+                  hasExistingClients &&
+                  refreshedClients.length < this.AllClients.length / 2
+                ) {
+                  console.warn(
+                    'Sync avoided: Server returned significantly fewer clients than current list. Possibly a partial fetch.'
+                  );
+                  this.ShowOptions = true;
+                  return;
+                }
+
+                this.AllClients = refreshedClients;
+                this.determineWhetherShouldShowSuppliersButton();
 
                 if (this._ss.CustomerInformation.CustomVAT) {
                   FormattedLog.log({
@@ -464,8 +490,14 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
           }
         );
       } else {
+        console.log('Using cached client data. NewDay:', isNewDay, 'MultiCompany:', isMultiCompany);
         this._clients.getAllClientsFromDB().subscribe((res) => {
           this.AllClients = res;
+          console.log(
+            'HomeComponent: AllClients loaded from IndexedDB. Length:',
+            this.AllClients?.length
+          );
+          this.determineWhetherShouldShowSuppliersButton();
         });
         this.ShowOptions = true;
         this.willNeedToUpdate = false;
@@ -991,14 +1023,24 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
     this._ss.AllClientsTwoCompanys = [];
 
     this.Loading = true;
-    if (this._ss.CustomerInformation.RefreshClients === '1') {
-      await this.handleGetAllClients();
-    } else if (!this.AllClients || this.AllClients.length === 0) {
-      // Robust fallback: if component memory is empty, try to grab from IndexDB
-      const dbClients = await firstValueFrom(this._clients.getAllClientsFromDB());
-      if (dbClients && dbClients.length > 0) {
-        this.AllClients = dbClients;
+    console.log(this._ss.CustomerInformation.RefreshClients);
+
+    if (!this.AllClients || this.AllClients.length === 0) {
+      if (this._ss.CustomerInformation.RefreshClients === '1') {
+        console.log('Fetching all clients due to RefreshClients=1');
+        await this.handleGetAllClients();
+      } else {
+        console.log('Loading clients from IndexedDB');
+        const dbClients = await firstValueFrom(this._clients.getAllClientsFromDB());
+        if (dbClients && dbClients.length > 0) {
+          this.AllClients = dbClients;
+        } else {
+          console.log('Fallback to fetching all clients');
+          await this.handleGetAllClients();
+        }
       }
+    } else {
+      console.log('Skipping client reload, AllClients already has data:', this.AllClients.length);
     }
 
     if (this.AllClients && this.AllClients.length > 0) {
