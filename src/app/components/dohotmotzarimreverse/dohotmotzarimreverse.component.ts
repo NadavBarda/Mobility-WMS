@@ -137,10 +137,10 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, 
 
     if (!this.AllClientsSearch.length) {
       this._ss.GetAllClients().subscribe({
-        next: (res: any) => {
+        next: async (res: any) => {
           if (res && res !== 'RequestError' && res !== 'ConnectionError') {
             this.AllClientsSearch = res.recordset;
-            this.clientService.setClientsInDB(res.recordset);
+            await this.clientService.setClientsInDB(res.recordset);
             // localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClientsSearch)));
           } else {
             alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');

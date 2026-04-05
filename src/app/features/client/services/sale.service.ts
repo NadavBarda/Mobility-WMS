@@ -3,7 +3,7 @@ import { StoreService } from '@services/store.service';
 import { HttpService } from 'src/app/shared/services/http.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { firstValueFrom, Observable, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { catchError, map, timeout } from 'rxjs/operators';
 import { DbStores } from 'src/app/DB/db-stores.enum';
 
 export interface MivzaRecord {
@@ -54,8 +54,12 @@ export class SaleService {
   private async storeToIndex(mivzaAll: MivzaRecord[]) {
     const groupedData = this.groupRecordsByClient(mivzaAll);
     try {
-      await firstValueFrom(this.dbService.clear(DbStores.ClientMivzas));
-      await firstValueFrom(this.dbService.bulkAdd(DbStores.ClientMivzas, groupedData));
+      await firstValueFrom(this.dbService.clear(DbStores.ClientMivzas).pipe(timeout(20000)));
+      if (groupedData.length > 0) {
+        await firstValueFrom(
+          this.dbService.bulkAdd(DbStores.ClientMivzas, groupedData).pipe(timeout(20000))
+        );
+      }
     } catch (err) {
       console.error('mivza-all error:', err);
     }

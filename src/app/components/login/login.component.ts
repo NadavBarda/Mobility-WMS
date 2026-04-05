@@ -17,6 +17,7 @@ import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { environment } from 'src/environments/environment';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { DbStores } from 'src/app/DB/db-stores.enum';
+import { lastValueFrom, timeout } from 'rxjs';
 
 @Component({
   selector: 'app-login',
@@ -269,7 +270,7 @@ export class LoginComponent implements OnInit {
         bypassMFA,
       })
       .subscribe(
-        (res) => {
+        async (res) => {
           let overrideRes;
 
           if (typeof res === 'string') {
@@ -299,12 +300,18 @@ export class LoginComponent implements OnInit {
 
           this._ss.CustomerInformation = this._ss.CustomerInformation[0];
 
-          this.dbService
-            .add(DbStores.Users, {
-              id: 'user',
-              data: this._ss.CustomerInformation,
-            })
-            .subscribe();
+          try {
+            await lastValueFrom(
+              this.dbService
+                .update(DbStores.Users, {
+                  id: 'user',
+                  data: this._ss.CustomerInformation,
+                })
+                .pipe(timeout(20000))
+            );
+          } catch (dbError) {
+            console.error('Error saving user info to IndexedDB:', dbError);
+          }
 
           this._ss.loginService(agentIdInput.trim(), passwordInput.trim()).subscribe(
             async (res) => {

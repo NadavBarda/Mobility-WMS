@@ -427,7 +427,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
             this._storage.storeLocalDBUpdate('GroupName', this.GroupName, { compressLZ: false });
 
             this._clients.getAllClientMethod().subscribe(
-              (res: any) => {
+              async (res: any) => {
                 if (res === 'RequestError' || res === 'ConnectionError' || !res) {
                   this.refreshLastUpdateLocalstorageAndAlertUserAfterFail('clients');
                   return;
@@ -473,7 +473,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
                 this.deleteLocalstorageAfterFetchingAllClients();
                 // Delete existing clients from IndexDB and add new ones
-                this._clients.setClientsInDB(this.AllClients);
+                await this._clients.setClientsInDB(this.AllClients);
                 this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
                 this.refreshLastUpdate();
                 setTimeout(() => {
@@ -516,7 +516,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
           this._storage.storeLocalDBUpdate('GroupName', this.GroupName, { compressLZ: false });
 
           this._clients.getAllClientMethod().subscribe({
-            next: (res: any) => {
+            next: async (res: any) => {
               this.AllClients = res.recordset;
 
               this.determineWhetherShouldShowSuppliersButton();
@@ -542,7 +542,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
               this.deleteLocalstorageAfterFetchingAllClients();
 
               // Delete existing clients from IndexDB and add new ones
-              this._clients.setClientsInDB(this.AllClients);
+              await this._clients.setClientsInDB(this.AllClients);
               this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
               this.refreshLastUpdate();
 
@@ -697,7 +697,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
   async handleGetAllClients() {
     return new Promise<void>((resolve) => {
       this._clients.getAllClientMethod().subscribe({
-        next: (res) => {
+        next: async (res) => {
           if (res && res !== 'RequestError' && res !== 'ConnectionError') {
             if (!res.recordset?.length) {
               alert('לא התקבלו לקוחות');
@@ -720,7 +720,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
             this.AllClients = res.recordset;
             this.determineWhetherShouldShowSuppliersButton();
             // Delete existing clients from IndexDB and add new ones
-            this._clients.setClientsInDB(this.AllClients);
+            await this._clients.setClientsInDB(this.AllClients);
             this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
 
             setTimeout(() => {

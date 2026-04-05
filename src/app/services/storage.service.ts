@@ -5,6 +5,7 @@ import { LoginUser } from '../Interfaces/users';
 import { IndexedDBService } from './indexed-db.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { lastValueFrom } from 'rxjs';
+import { DbStores } from '../DB/db-stores.enum';
 
 export const DB_KEYS = [
   'AllClients',
@@ -118,51 +119,24 @@ export class StorageService {
 
   private async clearAllIndexedDBData() {
     try {
-      await this.clearAllStores('Mobility');
-      await this.clearAllStores('MobilityDB');
-    } catch (error) {
-      console.log(error);
-    }
-  }
+      // Clear Mobility (Dexie managed)
+      await this._IDB.deleteAllImages();
+      await this._IDB.deleteTruckDistributionDB();
+      await this._IDB.deleteAllProductsDB();
+      await this._IDB.deleteAllTruckDistributionTasks();
 
-  private clearAllStores(dbName: string): Promise<void> {
-    return new Promise((resolve, reject) => {
-      const request = window.indexedDB.open(dbName);
-
-      request.onerror = (event) => {
-        console.error(`Error opening DB ${dbName}:`, event);
-        resolve(); // Resolve anyway to proceed with logout
-      };
-
-      request.onsuccess = (event: any) => {
-        const db: IDBDatabase = event.target.result;
-        const storeNames = Array.from(db.objectStoreNames);
-
-        if (storeNames.length === 0) {
-          db.close();
-          resolve();
-          return;
+      // Clear MobilityDB (ngx-indexed-db managed)
+      const stores = Object.values(DbStores);
+      for (const store of stores) {
+        try {
+          await lastValueFrom(this._ngxIDB.clear(store));
+        } catch (e) {
+          // Store might not exist, that's fine
         }
-
-        const transaction = db.transaction(storeNames, 'readwrite');
-
-        transaction.onerror = (event) => {
-          console.error(`Error clearing DB ${dbName}:`, event);
-          resolve(); // Resolve anyway
-        };
-
-        storeNames.forEach((storeName) => {
-          const store = transaction.objectStore(storeName);
-          store.clear();
-        });
-
-        transaction.oncomplete = () => {
-          console.log(`All stores in ${dbName} cleared successfully.`);
-          db.close();
-          resolve();
-        };
-      };
-    });
+      }
+    } catch (error) {
+      console.error('Error clearing IndexedDB data:', error);
+    }
   }
 
   async storeUserParameters(data: {

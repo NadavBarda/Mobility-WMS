@@ -85,9 +85,9 @@ export class AppComponent implements OnInit {
         this._ss.CustomerInformation.UpdateLogic === '2' ||
         this._ss.CustomerInformation.UpdateLogic === '3'
       ) {
-        this._ss.GetAllClients().subscribe((res) => {
+        this._ss.GetAllClients().subscribe(async (res) => {
           if (typeof res === 'string') return;
-          this.clientService.setClientsInDB(res.recordset);
+          await this.clientService.setClientsInDB(res.recordset);
           localStorage.setItem('AllClients', compress(JSON.stringify(res.recordset)));
         });
       }
