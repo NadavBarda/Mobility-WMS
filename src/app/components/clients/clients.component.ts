@@ -4974,22 +4974,18 @@ export class ClientsComponent implements OnInit, OnDestroy {
             },
           });
       });
-      await new Promise<void>((resolve) => {
-        this._ss
-          .GetAllDoctypesDefinitions()
-          .pipe(catchError(() => throwError(() => resolve())))
-          .subscribe({
-            next: (res) => {
-              if (typeof res === 'string' || !res.recordset) return resolve();
+      try {
+        const res = await firstValueFrom(this._ss.GetAllDoctypesDefinitions());
 
-              this._doctype.doctypesDefinitions = res.recordset;
+        if (typeof res === 'string' || !res?.recordset) {
+          return;
+        }
 
-              localStorage.setItem('DocTypesDefinitions', compress(JSON.stringify(res.recordset)));
-
-              resolve();
-            },
-          });
-      });
+        this._doctype.doctypesDefinitions = res.recordset;
+        localStorage.setItem('DocTypesDefinitions', compress(JSON.stringify(res.recordset)));
+      } catch (error) {
+        console.error('Failed to load doctype definitions', error);
+      }
 
       if (getAllMGroups) {
         this.Status = 'מעדכן תת-מחלקות וקבוצות';

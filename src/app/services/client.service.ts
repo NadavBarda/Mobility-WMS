@@ -47,11 +47,32 @@ export class ClientService {
   }
 
   async setClientsInDB(clients: Client[]) {
+    const idToClientMap = new Map<string, Client>();
+    let totalDup = 0;
+    const noCompanySymbol = '000';
+    for (const client of clients) {
+      const compId = client.company || noCompanySymbol;
+      const uniqueId = `${compId}_${client.ClientId}`;
+      (client as any).UniqueId = uniqueId;
+
+      if (idToClientMap.has(uniqueId)) {
+        console.log('duplicate client uniqueId', uniqueId);
+        totalDup++;
+      }
+      idToClientMap.set(uniqueId, client);
+    }
+    const clientsToStore = Array.from(idToClientMap.values());
+    console.log('totalDup', totalDup);
+    console.log('total clients', clients.length);
+    console.log('total clientsToStore', clientsToStore.length);
+
     try {
       await lastValueFrom(this.dbService.clear(CLIENT_STORE_KEY));
-      await lastValueFrom(this.dbService.bulkAdd(CLIENT_STORE_KEY, clients));
+      await lastValueFrom(this.dbService.bulkAdd(CLIENT_STORE_KEY, clientsToStore));
       return true;
     } catch (error) {
+      console.log(error);
+
       return false;
     }
   }
@@ -60,7 +81,11 @@ export class ClientService {
     return this.dbService.getAll<Client>(CLIENT_STORE_KEY);
   }
 
-  getClientFromDB(id: string) {
+  getClientFromDB(id: string, company?: number | string) {
+    if (company !== undefined) {
+      return this.dbService.getByKey<Client>(CLIENT_STORE_KEY, `${company}_${id}`);
+    }
+    // Fallback if it's already a UniqueId or if company is not provided
     return this.dbService.getByKey<Client>(CLIENT_STORE_KEY, id);
   }
 }

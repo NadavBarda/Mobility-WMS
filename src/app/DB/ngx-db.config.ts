@@ -3,11 +3,11 @@ import { DbStores } from './db-stores.enum';
 
 export const dbConfig: DBConfig = {
   name: 'MobilityDB',
-  version: 15,
+  version: 16,
   objectStoresMeta: [
     {
       store: DbStores.Clients,
-      storeConfig: { keyPath: 'ClientId', autoIncrement: false },
+      storeConfig: { keyPath: 'UniqueId', autoIncrement: false },
       storeSchema: [],
     },
     {
@@ -17,7 +17,7 @@ export const dbConfig: DBConfig = {
     },
     {
       store: DbStores.ClientMivzas,
-      storeConfig: { keyPath: 'clientId', autoIncrement: false },
+      storeConfig: { keyPath: 'UniqueId', autoIncrement: false },
       storeSchema: [],
     },
     {

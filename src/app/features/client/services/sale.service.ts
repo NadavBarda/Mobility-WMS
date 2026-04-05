@@ -61,9 +61,13 @@ export class SaleService {
     }
   }
 
-  getClientMivzaFromDB(clientId: string): Observable<MivzaRecord[]> {
+  getClientMivzaFromDB(idOrUniqueId: string, company?: number | string): Observable<MivzaRecord[]> {
+    const key = company !== undefined ? `${company}_${idOrUniqueId}` : idOrUniqueId;
     return this.dbService
-      .getByKey<{ clientId: string; records: MivzaRecord[] }>(DbStores.ClientMivzas, clientId)
+      .getByKey<{ UniqueId: string; clientId: string; records: MivzaRecord[] }>(
+        DbStores.ClientMivzas,
+        key
+      )
       .pipe(
         map((res) => (res ? res.records : [])),
         catchError(() => of([]))
@@ -74,12 +78,18 @@ export class SaleService {
     const map = new Map<string, MivzaRecord[]>();
 
     records.forEach((rec) => {
-      const list = map.get(rec.ClientID) || [];
+      const compId = rec.company || '000';
+      const uniqueId = `${compId}_${rec.ClientID}`;
+      const list = map.get(uniqueId) || [];
       list.push(rec);
-      map.set(rec.ClientID, list);
+      map.set(uniqueId, list);
     });
 
-    return Array.from(map, ([clientId, records]) => ({ clientId, records }));
+    return Array.from(map, ([uniqueId, records]) => ({
+      UniqueId: uniqueId,
+      clientId: records[0].ClientID,
+      records,
+    }));
   }
 
   public loadSale(res: MivzaRecord[]) {

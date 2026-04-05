@@ -35,8 +35,10 @@ export class DohotService {
   // }
 
   public async initClientFromDB() {
+    const activeCompany =
+      this.storeService.OneClientInfo?.company || this.storeService.CompanyNum || 1;
     return await firstValueFrom(
-      this.clientService.getClientFromDB(this.storeService.AgentIdConnected)
+      this.clientService.getClientFromDB(this.storeService.AgentIdConnected, activeCompany)
     );
   }
 }

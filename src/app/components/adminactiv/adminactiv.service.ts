@@ -52,13 +52,17 @@ export class AdminactivService {
   processVisits(visits: Active[]): Observable<ProcessedVisits> {
     return this.clientService.getAllClientsFromDB().pipe(
       map((dbClients) => {
-        const dbClientsMap = new Map(dbClients.map((c) => [c.ClientId, c]));
+        const dbClientsMap = new Map(
+          dbClients.map((c) => [(c as any).UniqueId || `${c.company || '000'}_${c.ClientId}`, c])
+        );
         const agentsMap = new Map<string, string>();
         const datesSet = new Set<string>();
         const namesMap = new Map<string, string>();
 
         visits.forEach((client) => {
-          const match = dbClientsMap.get(client.ClientID);
+          const compId = client.company || '000';
+          const uniqueId = `${compId}_${client.ClientID}`;
+          const match = dbClientsMap.get(uniqueId);
           if (match) {
             if (match.Ldt) client.Ldt = match.Ldt;
             client.Client_Name = client.ClientName || match.Client_Name || '';
