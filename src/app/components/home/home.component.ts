@@ -338,10 +338,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
     if (this._storage.getAndParseFromStorage('AllClients', { onlyCheckIfExist: true })) {
       this.AllClients = this._storage.getAndParseFromStorage('AllClients');
-      console.log(
-        'HomeComponent: AllClients loaded from storage. Length:',
-        this.AllClients?.length
-      );
       this.determineWhetherShouldShowSuppliersButton();
     }
 
@@ -490,13 +486,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
           }
         );
       } else {
-        console.log('Using cached client data. NewDay:', isNewDay, 'MultiCompany:', isMultiCompany);
         this._clients.getAllClientsFromDB().subscribe((res) => {
           this.AllClients = res;
-          console.log(
-            'HomeComponent: AllClients loaded from IndexedDB. Length:',
-            this.AllClients?.length
-          );
           this.determineWhetherShouldShowSuppliersButton();
         });
         this.ShowOptions = true;

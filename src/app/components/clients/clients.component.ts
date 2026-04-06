@@ -303,15 +303,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
   readonly arrowDown = icons['arrow-down'];
 
   async ngOnInit() {
-    if (
-      !this._storage.getAndParseFromStorage('AllClients', {
-        onlyCheckIfExist: true,
-      })
-    ) {
-      alert('אנא עדכן נתונים');
-      this.router.navigate(['home']);
-      return;
-    }
+    // TODO: remove this
+    // if (
+    //   !this._storage.getAndParseFromStorage('AllClients', {
+    //     onlyCheckIfExist: true,
+    //   })
+    // ) {
+    //   alert('אנא עדכן נתונים');
+    //   this.router.navigate(['home']);
+    //   return;
+    // }
 
     if (this._ss.CompanyNum === null) {
       this._ss.CompanyNum = 1;

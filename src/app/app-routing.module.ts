@@ -81,6 +81,8 @@ import { PlannedVsUnplannedComponent } from './components/planned-vs-unplanned/p
 import { KanbanAssignmentComponent } from './components/kanban-assignment/kanban-assignment.component';
 import { MapDistributionComponent } from './components/map-distribution/map-distribution.component';
 import { CanLeavePageCustomGuard } from './Guards/can-leave-page-custom.guard';
+import { DataExistsGuard } from './Guards/data-exists.guard';
+import { DbStores } from './DB/db-stores.enum';
 import { ReclamationTasksComponent } from './components/reclamation-tasks/reclamation-tasks.component';
 import { ReclamationFinishComponent } from './components/reclamation-finish/reclamation-finish.component';
 import { RALLYANCE_RECLAMATION_APP_PATH } from './services/reclamation.service';
@@ -231,6 +233,8 @@ const routes: Routes = [
   {
     path: 'clients',
     title: `${HOST} - Clients`,
+    canActivate: [DataExistsGuard],
+    data: { expectedStores: [DbStores.Clients] },
     children: [
       { path: '', component: ClientsComponent },
       { path: 'suppliers', title: `${HOST} - Supplier Clients`, component: ClientsComponent },
@@ -491,7 +495,8 @@ const routes: Routes = [
   {
     path: 'products',
     component: ProductsComponent,
-    canActivate: [CanEnterPageGuard],
+    canActivate: [CanEnterPageGuard, DataExistsGuard],
+    data: { expectedStores: [DbStores.Products] },
     title: `${HOST} - Products`,
   },
 

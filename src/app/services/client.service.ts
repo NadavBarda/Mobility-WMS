@@ -3,7 +3,7 @@ import { AllClients, Client } from '../Interfaces/SQL-morning-responses';
 import { LikutService } from './likut.service';
 import { StoreService } from './store.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
-import { lastValueFrom, map, timeout } from 'rxjs';
+import { lastValueFrom, timeout } from 'rxjs';
 import { DbStores } from '../DB/db-stores.enum';
 
 type ObligoCheckOptions = {
@@ -12,6 +12,7 @@ type ObligoCheckOptions = {
 };
 
 const CLIENT_STORE_KEY = DbStores.Clients;
+const NO_COMPANY_SYMBOL = '000';
 
 @Injectable({
   providedIn: 'root',
@@ -19,7 +20,7 @@ const CLIENT_STORE_KEY = DbStores.Clients;
 export class ClientService {
   private _ss = inject(StoreService);
   private _likut = inject(LikutService);
-  dbService = inject(NgxIndexedDBService);
+  private dbService = inject(NgxIndexedDBService);
 
   canPassObligoCheck(
     options: ObligoCheckOptions = { client: this._ss.OneClientInfo, addToCalculation: 0 }
@@ -27,16 +28,17 @@ export class ClientService {
     const client = options.client ?? this._ss.OneClientInfo;
     const addToCalculation = options.addToCalculation ?? 0;
 
-    const shouldUseAlternativeObligoCalculation = client && 'UsedObligo' in client;
     if (!client) return false;
 
-    return (
-      client.BCO === 0 ||
-      (shouldUseAlternativeObligoCalculation ? +client.UsedObligo : +client.COD + +client.COC) +
-        addToCalculation +
-        (+client.AddObligo || 0) <
-        client.CMC
-    );
+    if (client.BCO === 0) return true;
+
+    const usedAmount =
+      'UsedObligo' in client ? Number(client.UsedObligo) : Number(client.COD) + Number(client.COC);
+
+    const additionalObligo = Number(client.AddObligo) || 0;
+    const totalObligo = usedAmount + additionalObligo + addToCalculation;
+
+    return totalObligo < client.CMC;
   }
 
   getAllClientMethod() {
@@ -48,25 +50,19 @@ export class ClientService {
 
   async setClientsInDB(clients: Client[]) {
     const idToClientMap = new Map<string, Client>();
-    let totalDup = 0;
-    const noCompanySymbol = '000';
     for (const client of clients) {
       if (!client.ClientId) continue;
 
-      const compId = client.company || noCompanySymbol;
+      const compId = client.company || NO_COMPANY_SYMBOL;
       const uniqueId = `${compId}_${client.ClientId}`;
       (client as any).UniqueId = uniqueId;
 
       if (idToClientMap.has(uniqueId)) {
         console.warn('duplicate client uniqueId', uniqueId);
-        totalDup++;
       }
       idToClientMap.set(uniqueId, client);
     }
     const clientsToStore = Array.from(idToClientMap.values());
-    console.log('totalDup', totalDup);
-    console.log('total clients', clients.length);
-    console.log('total clientsToStore', clientsToStore.length);
 
     try {
       await lastValueFrom(this.dbService.clear(CLIENT_STORE_KEY).pipe(timeout(20000)));
@@ -87,10 +83,7 @@ export class ClientService {
   }
 
   getClientFromDB(id: string, company?: number | string) {
-    if (company !== undefined) {
-      return this.dbService.getByKey<Client>(CLIENT_STORE_KEY, `${company}_${id}`);
-    }
-    // Fallback if it's already a UniqueId or if company is not provided
-    return this.dbService.getByKey<Client>(CLIENT_STORE_KEY, id);
+    const uniqueId = `${company || NO_COMPANY_SYMBOL}_${id}`;
+    return this.dbService.getByKey<Client>(CLIENT_STORE_KEY, uniqueId);
   }
 }
