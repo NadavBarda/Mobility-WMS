@@ -160,6 +160,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
           unmatchedQuantities: teuda.quantitiesMatch !== QuantitiesMatchDict.match,
         }));
       }
+      console.log(allTeudotNewRoute);
+
       if (!filters.length) return allTeudotNewRoute;
       return allTeudotNewRoute.filter(
         (teuda) => filters.filter((filter) => teuda.filter?.includes(filter)).length
@@ -1313,7 +1315,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
           address = innerValues[0].Address,
           city = innerValues[0].City,
           status = innerValues[0].LikutStatus,
+          idclient = innerValues[0].Client_Id,
           quantitiesMatch = innerValues[0].QuantitiesMatch;
+
         let totalRow = 0,
           totalTeudot = 0;
 
@@ -1324,6 +1328,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
         const finalValues: LikutDisplayMain = {
           clientid,
+          idclient,
           totalRow,
           totalTeudot,
           teudot,

@@ -238,7 +238,8 @@ type LikutFromLikutMain = {
   addedProducts?: boolean;
 };
 
-export type LikutDisplayMain = LikutDisplayBase & LikutFromLikutMain & { CC?: string };
+export type LikutDisplayMain = LikutDisplayBase &
+  LikutFromLikutMain & { CC?: string } & { idclient?: string };
 
 export const LIKUT_ROUTES = [
   'clients',

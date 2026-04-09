@@ -196,7 +196,11 @@
                   >
                     <div class="shop__card-title">
                       <div class="shop__card-title-text">
-                        {{ ac.clientName + (ac.clientid ? " - " + ac.clientid : "") }}
+                        {{
+                          ac.clientName +
+                            (ac.clientid !== ac.idclient ? " (" + ac.idclient + ") " : "") +
+                            (ac.clientid ? " - " + ac.clientid : "")
+                        }}
                       </div>
                     </div>
                     <div class="shop__card-info">
