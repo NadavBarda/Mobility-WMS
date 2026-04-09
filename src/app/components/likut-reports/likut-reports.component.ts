@@ -74,6 +74,7 @@ type LikutDisplayNewRoute = {
   TeudaSupplyDate: string;
   TuedaErpDocNum?: string;
   AreaName?: string;
+  Color?: string;
 };
 
 type NewStatusFromNull = 'activate' | 'cancel';
@@ -90,7 +91,6 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
   _text = inject(TextService);
   _util = inject(UtilService);
   _truckDistribution = inject(TruckDistributionService);
-  private _clientService = inject(ClientService);
 
   private router = inject(Router);
   private fb = inject(FormBuilder);
@@ -920,6 +920,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
         QuantitiesMatch,
         TuedaErpDocNum,
         AreaName,
+        Color,
       } = innerValues;
 
       agentsSet.add(User_Name);
@@ -943,6 +944,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
         TeudaSupplyDate: string;
         TuedaErpDocNum: string;
         AreaName?: string;
+        Color?: string;
       } = {
         Client_Id,
         LikutStatus,
@@ -956,6 +958,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
         TeudaCreateDate,
         TeudaSupplyDate,
         TuedaErpDocNum: TuedaErpDocNum || '',
+        Color,
       };
 
       if (AreaName) {
@@ -1070,6 +1073,9 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
           p[c.TeudaNum] = c;
           return p;
         }, {});
+
+      console.log(values);
+
       this.teudotDisplayNewRoute$.next(
         this.isNoStatus
           ? values

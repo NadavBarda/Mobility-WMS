@@ -15,6 +15,7 @@ import {
   BehaviorSubject,
   catchError,
   combineLatest,
+  firstValueFrom,
   interval,
   map,
   of,
@@ -90,6 +91,7 @@ import {
   UserActivityService,
 } from 'src/app/shared/services/user-activity.service';
 import { ProductsDbService } from 'src/app/shared/services/db/products.service';
+import { HttpService } from 'src/app/shared/services/http.service';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath | 'likut-mekabel';
@@ -128,7 +130,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
     private dialog: MatDialog,
     public _receipts: ReceiptsService,
     private _cc: CreditCardService,
-    private _userActivity: UserActivityService
+    private _userActivity: UserActivityService,
+    private httpService: HttpService
   ) {}
 
   form = this._fb.nonNullable.group({
@@ -1808,14 +1811,21 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
   }
 
   async handleLikutNewRoutesClicked(task: LikutDisplayMain) {
+    console.log(task);
+    if (
+      (task.status === '2' && this._likut.isMelaketAgent) ||
+      (task.status === '3' && this._likut.isCheckerAgent)
+    ) {
+      return;
+    }
+
     try {
-      console.log(task);
-      if (
-        (task.status === '2' && this._likut.isMelaketAgent) ||
-        (task.status === '3' && this._likut.isCheckerAgent)
-      ) {
+      const isBlocked = await this.checkIfBlockedToOpenTask(task);
+
+      if (isBlocked) {
         return;
       }
+
       if (!this.isDevelopment) {
         const likutRespose = await this.checkIfLikutNewRoutesCompleted(task);
 
@@ -1843,6 +1853,26 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
       this._likut.resetLikutState();
       alert(this._text.store.taskConnectionError);
     }
+  }
+
+  async checkIfBlockedToOpenTask(task: LikutDisplayMain) {
+    const { Client_Id } = Object.values(task.teudot)[0];
+
+    try {
+      const res = (await firstValueFrom(
+        this.httpService.get(`/mobil/likut/LikutBlockClient/${Client_Id}`)
+      )) as any;
+      const isBlocked = res.recordset.length > 0;
+
+      if (isBlocked) {
+        this._alert.customAlert('הלקוח חסום');
+        return true;
+      }
+    } catch (error) {
+      return false;
+    }
+
+    return false;
   }
 
   async handleTruckDistributionClicked(task: TruckDistributionTaskDisplayExtended) {
