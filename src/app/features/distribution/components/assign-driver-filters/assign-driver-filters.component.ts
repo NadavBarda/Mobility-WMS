@@ -30,7 +30,10 @@ import { DeliveryLine } from 'src/app/Interfaces/truck-distribution';
 export class AssignDriverFiltersComponent {
   @Input() public filtersForm!: FormGroup;
   @Input() public deliveryLines: DeliveryLine[] | null = null;
+  @Input() public hasSelection: boolean | null = false;
+  @Input() public driverButtonLabel: string | null = 'בחר נהג';
   @Output() public refreshData = new EventEmitter<void>();
+  @Output() public assignDriver = new EventEmitter<void>();
 
   public isFiltersShown = true;
 
@@ -45,5 +48,9 @@ export class AssignDriverFiltersComponent {
 
   handleRefreshData() {
     this.refreshData.emit();
+  }
+
+  handleAssignDriver() {
+    this.assignDriver.emit();
   }
 }

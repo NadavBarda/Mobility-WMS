@@ -2,7 +2,15 @@ import { ColumnDefinition } from 'tabulator-tables';
 import { formatToIsraelDate } from '@utils/date_functions/SQL_ISO_adapter';
 
 export const ASSIGN_DRIVER_COLUMNS: ColumnDefinition[] = [
-  { title: 'מסמך', field: 'DocNum', headerSort: false, width: '14%' },
+  {
+    title: 'מסמך',
+    field: 'DocNum',
+    headerSort: false,
+    width: '14%',
+    cssClass: 'clickable-doc-num',
+    formatter: (cell: any) =>
+      `<a style="color: #38d88b; cursor: pointer; text-decoration: underline;">${cell.getValue()}</a>`,
+  },
   { title: "מס' לקוח", field: 'ClientID', headerSort: false, width: '14%' },
   {
     title: 'תאריך',

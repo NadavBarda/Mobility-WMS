@@ -28,6 +28,7 @@ export class TabulatorTableComponent implements OnChanges, AfterViewInit, OnDest
     'fitColumns';
   @Input() selectable: boolean | number = false;
   @Output() rowSelectionChanged = new EventEmitter<any[]>();
+  @Output() cellClicked = new EventEmitter<{ field: string; rowData: any }>();
 
   // Direct access to the DIV
   @ViewChild('tableDiv') tableDiv!: ElementRef;
@@ -85,6 +86,10 @@ export class TabulatorTableComponent implements OnChanges, AfterViewInit, OnDest
 
     this.tabulatorInstance.on('rowSelectionChanged', (data: any[]) => {
       this.rowSelectionChanged.emit(data);
+    });
+
+    this.tabulatorInstance.on('cellClick', (e, cell) => {
+      this.cellClicked.emit({ field: cell.getField(), rowData: cell.getRow().getData() });
     });
   }
 
