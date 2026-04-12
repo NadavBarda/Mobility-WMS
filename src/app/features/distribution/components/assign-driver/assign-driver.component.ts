@@ -11,8 +11,10 @@ import { TruckDistributionMainSQL } from '@interfaces/truck-distribution';
 import { AssignDriverHeaderComponent } from '../assign-driver-header/assign-driver-header.component';
 import { AssignDriverDialogComponent } from '../assign-driver-dialog/assign-driver-dialog.component';
 import { AssignDriverFiltersComponent } from '../assign-driver-filters/assign-driver-filters.component';
-import { Subject } from 'rxjs';
+import { Subject, BehaviorSubject } from 'rxjs';
 import { map, startWith, takeUntil } from 'rxjs/operators';
+import { CanvasPopupComponent } from 'src/app/components/canvas-popup/canvas-popup.component';
+import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 
 @Component({
   selector: 'app-assign-driver',
@@ -25,6 +27,7 @@ import { map, startWith, takeUntil } from 'rxjs/operators';
     AssignDriverHeaderComponent,
     AssignDriverFiltersComponent,
     MatFormFieldModule,
+    CanvasPopupComponent,
   ],
   templateUrl: './assign-driver.component.html',
   styleUrls: ['./assign-driver.component.scss'],
@@ -33,6 +36,7 @@ import { map, startWith, takeUntil } from 'rxjs/operators';
 export class AssignDriverComponent implements OnInit, OnDestroy {
   private assignDriverService = inject(AssignDriverService);
   private dialog = inject(MatDialog);
+  private truckDistributionService = inject(TruckDistributionService);
   private destroy$ = new Subject<void>();
 
   readonly columnNames = ASSIGN_DRIVER_COLUMNS;
@@ -46,6 +50,9 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
       end: new FormControl<Date | null>(null),
     }),
   });
+
+  shouldShowPDFPopup$ = new BehaviorSubject<boolean>(false);
+  pdfSRC$ = new BehaviorSubject<string>('');
 
   // Service Data
   loading$ = this.assignDriverService.loading$;
@@ -86,6 +93,31 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
   onRowSelectionChanged(selectedRows: TruckDistributionMainSQL[]): void {
     const ids = selectedRows.map((row) => row.DocID.toString());
     this.assignDriverService.setSelectedDocIds(ids);
+  }
+
+  onCellClicked(data: { field: string; rowData: any }): void {
+    if (data.field === 'DocNum') {
+      this.openPDFPopup(data.rowData);
+    }
+  }
+
+  openPDFPopup(teuda: TruckDistributionMainSQL) {
+    console.log(teuda);
+
+    if (!teuda.OrgPDF) {
+      alert('לא נמצא קובץ PDF');
+      return;
+    }
+
+    this.shouldShowPDFPopup$.next(true);
+    this.pdfSRC$.next(
+      this.truckDistributionService.resolvePDFLink({ filename: teuda.OrgPDF, mode: 'OrgPDF' })
+    );
+  }
+
+  closePDFPopup() {
+    this.shouldShowPDFPopup$.next(false);
+    this.pdfSRC$.next('');
   }
 
   openAssignDriverDialog(): void {

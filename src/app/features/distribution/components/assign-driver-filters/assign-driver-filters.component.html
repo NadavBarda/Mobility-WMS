@@ -41,6 +41,9 @@
       <mat-icon>clear_all</mat-icon>
       נקה סינון
     </button>
+    <button mat-raised-button color="primary" *ngIf="hasSelection" (click)="handleAssignDriver()">
+      שיוך לנהג ({{ driverButtonLabel }})
+    </button>
     <button mat-stroked-button color="primary" class="refresh-btn" (click)="handleRefreshData()">
       <mat-icon class="toggle-icon">refresh</mat-icon>
       עדכן נתונים
