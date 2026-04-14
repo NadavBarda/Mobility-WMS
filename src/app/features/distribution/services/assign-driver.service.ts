@@ -218,6 +218,34 @@ export class AssignDriverService {
     });
   }
 
+  updatePODDate(docId: string, newDate: string) {
+    const formattedDate = new Date(newDate).toISOString();
+
+    const body = {
+      DocID: docId,
+      PODDate: formattedDate,
+      line: { DocID: docId, PODDate: formattedDate },
+      lines: [{ DocID: docId, PODDate: formattedDate }],
+    };
+
+    const url = `${this.baseUrl}/update-poddate`;
+
+    this.httpService.patch<void>(url, body).subscribe({
+      next: () => {
+        this.refreshAssignments();
+        this.bottomPopupService.show('תאריך עודכן בהצלחה', {
+          options: { duration: 2000 },
+        });
+      },
+      error: (err) => {
+        console.error('Failed to update date', err);
+        this.bottomPopupService.show('שגיאה בעדכון תאריך', {
+          options: { duration: 2000 },
+        });
+      },
+    });
+  }
+
   // --- Error Handling ---
 
   private handleError<T>(
