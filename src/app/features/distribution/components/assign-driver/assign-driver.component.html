@@ -23,6 +23,7 @@
         [tableData]="(filteredAssignments$ | async) || []"
         [columnNames]="columnNames"
         [selectable]="true"
+        [rowFormatter]="rowFormatter"
         (rowSelectionChanged)="onRowSelectionChanged($event)"
         (cellClicked)="onCellClicked($event)"
       ></app-tabulator-table>

@@ -17,6 +17,8 @@ import { CanvasPopupComponent } from 'src/app/components/canvas-popup/canvas-pop
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { DateEditDialogComponent } from '../date-edit-dialog/date-edit-dialog.component';
 
+import { assignDriverRowFormatter } from './assign-driver.utils';
+
 @Component({
   selector: 'app-assign-driver',
   standalone: true,
@@ -61,6 +63,8 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
   selectedDriver$ = this.assignDriverService.selectedDriver$;
   selectedDocIds$ = this.assignDriverService.selectedDocIds$;
   deliveryLines$ = this.assignDriverService.deliveryLines$;
+
+  rowFormatter = assignDriverRowFormatter;
 
   // Derived State
   filteredAssignments$ = this.assignDriverService.filteredAssignments$;

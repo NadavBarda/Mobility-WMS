@@ -135,7 +135,11 @@
     .tabulator-row {
       border-bottom: 1px solid #eee !important;
       &:hover {
-        background-color: #f8f9fa !important;
+        background-color: color-mix(
+          in srgb,
+          var(--row-bg-color, #ebebeb) 80%,
+          rgb(93, 93, 93)
+        ) !important;
       }
     }
   }
