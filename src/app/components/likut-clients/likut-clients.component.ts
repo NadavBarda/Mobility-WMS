@@ -1870,6 +1870,24 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
     return false;
   }
 
+  isTaskLocked(index: number): boolean {
+    if (this._ss.CustomerInformation?.LoadingAndDistribution_MustFollowOrder !== '1') {
+      return false;
+    }
+
+    const allTasks = this.allTruckDistributionTeudotDisplay$.value;
+    if (!allTasks || allTasks.length === 0) return false;
+
+    // A task is locked if there is any task before it that is still in status '0' (New)
+    for (let i = 0; i < index; i++) {
+      if (allTasks[i].status === '0') {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   async handleTruckDistributionClicked(task: TruckDistributionTaskDisplayExtended) {
     if (task.typeofDoc === '1') {
       //popup receipt
@@ -1882,6 +1900,13 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
       ]
     )
       return;
+
+    const allTasks = this.allTruckDistributionTeudotDisplay$.value;
+    const taskIndex = allTasks.indexOf(task);
+    if (this.isTaskLocked(taskIndex)) {
+      this._bottomPopup.show('יש לבצע את במשימות לפי הסדר. אנא התחל מהלקוח הבא בתור.');
+      return;
+    }
 
     try {
       const docnums = Object.keys(task.teudot);
