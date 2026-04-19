@@ -13,8 +13,19 @@ export const ASSIGN_DRIVER_COLUMNS: ColumnDefinition[] = [
   },
   { title: "מס' לקוח", field: 'ClientID', headerSort: false, width: '14%' },
   {
-    title: 'תאריך',
+    title: 'ת.אספקה',
     field: 'PODDate',
+    headerSort: false,
+    width: '14%',
+    cssClass: 'clickable-doc-num',
+    formatter: (cell: any) =>
+      `<a style="color: #38d88b; cursor: pointer; text-decoration: underline;">${
+        cell.getValue() ? formatToIsraelDate(cell.getValue()) : 'עדכן'
+      }</a>`,
+  },
+  {
+    title: 'תאריך',
+    field: 'LoadDate',
     headerSort: false,
     width: '14%',
     formatter: (cell: any) => formatToIsraelDate(cell.getValue()),

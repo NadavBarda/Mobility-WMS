@@ -23,7 +23,7 @@
         [tableData]="(filteredAssignments$ | async) || []"
         [columnNames]="columnNames"
         [selectable]="true"
-        [height]="'750px'"
+        [rowFormatter]="rowFormatter"
         (rowSelectionChanged)="onRowSelectionChanged($event)"
         (cellClicked)="onCellClicked($event)"
       ></app-tabulator-table>
@@ -32,11 +32,7 @@
 
   <div class="popup" *ngIf="shouldShowPDFPopup$ | async" style="z-index: 1999">
     <div class="overlay" style="z-index: 0" (click)="closePDFPopup()"></div>
-    <div
-      class="popup__close"
-      (click)="closePDFPopup()"
-      style="width: 30px; height: 30px; background-color: black; top: 1rem; left: 1rem"
-    ></div>
+    <div class="popup_close" (click)="closePDFPopup()"></div>
     <div class="pdf-wrapper">
       <app-canvas-popup [pdfSRCInput$]="pdfSRC$" [useSignature]="false"></app-canvas-popup>
     </div>

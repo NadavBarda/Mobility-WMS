@@ -432,6 +432,7 @@ export type CustomerInformation = {
   VisitMultipleReasons: string;
   SortProductGroups: string;
   LoadingAndDistribution_PODPDFOptions: string;
+  LoadingAndDistribution_MustFollowOrder?: string;
   HasRallyanceReclamation: string;
   HideSendAll: string;
   SortByStock: string;

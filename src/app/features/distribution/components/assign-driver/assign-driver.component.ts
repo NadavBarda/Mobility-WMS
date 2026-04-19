@@ -15,6 +15,9 @@ import { Subject, BehaviorSubject } from 'rxjs';
 import { map, startWith, takeUntil } from 'rxjs/operators';
 import { CanvasPopupComponent } from 'src/app/components/canvas-popup/canvas-popup.component';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
+import { DateEditDialogComponent } from '../date-edit-dialog/date-edit-dialog.component';
+
+import { assignDriverRowFormatter } from './assign-driver.utils';
 
 @Component({
   selector: 'app-assign-driver',
@@ -61,6 +64,8 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
   selectedDocIds$ = this.assignDriverService.selectedDocIds$;
   deliveryLines$ = this.assignDriverService.deliveryLines$;
 
+  rowFormatter = assignDriverRowFormatter;
+
   // Derived State
   filteredAssignments$ = this.assignDriverService.filteredAssignments$;
 
@@ -69,7 +74,12 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
   );
 
   ngOnInit(): void {
-    // Sync form changes to service
+    this.initialFilter();
+    this.assignDriverService.init();
+  }
+
+  // Sync form changes to service
+  initialFilter() {
     this.filtersForm.valueChanges
       .pipe(startWith(this.filtersForm.value), takeUntil(this.destroy$))
       .subscribe((values) => {
@@ -79,9 +89,6 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
           dateRange: values.dateRange as any,
         });
       });
-
-    // Initial data fetch
-    this.assignDriverService.init();
   }
 
   ngOnDestroy(): void {
@@ -99,6 +106,26 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
     if (data.field === 'DocNum') {
       this.openPDFPopup(data.rowData);
     }
+    if (data.field === 'PODDate') {
+      this.openDateEditDialog(data.rowData);
+    }
+  }
+
+  openDateEditDialog(rowData: TruckDistributionMainSQL) {
+    const dialogRef = this.dialog.open(DateEditDialogComponent, {
+      data: { date: rowData.PODDate ? rowData.PODDate.substring(0, 10) : '' },
+      width: '300px',
+      direction: 'rtl',
+    });
+
+    dialogRef
+      .afterClosed()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((newDate: string | undefined) => {
+        if (newDate !== undefined) {
+          this.assignDriverService.updatePODDate(rowData.DocID, newDate);
+        }
+      });
   }
 
   openPDFPopup(teuda: TruckDistributionMainSQL) {

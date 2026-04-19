@@ -10,7 +10,10 @@
       (selectionChange)="onSelectionChange(driversList.selectedOptions.selected)"
     >
       <mat-list-option *ngFor="let driver of drivers$ | async" [value]="driver">
-        {{ driver.UserName }}
+        <div class="driver-option">
+          <span class="driver-name">{{ driver.UserName }}</span>
+          <span class="driver-id">({{ driver.AgentID }})</span>
+        </div>
       </mat-list-option>
     </mat-selection-list>
   </div>
