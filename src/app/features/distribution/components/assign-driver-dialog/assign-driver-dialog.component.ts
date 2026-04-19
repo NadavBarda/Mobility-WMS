@@ -23,6 +23,20 @@ import { TruckDistributionUsers } from '@interfaces/truck-distribution';
         color: #666;
         font-size: 14px;
       }
+      .driver-option {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+      }
+      .driver-name {
+        font-weight: 500;
+      }
+      .driver-id {
+        color: #888;
+        font-size: 13px;
+        font-family: monospace;
+      }
     `,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

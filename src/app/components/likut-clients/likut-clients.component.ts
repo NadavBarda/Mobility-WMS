@@ -1879,9 +1879,16 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
     if (!allTasks || allTasks.length === 0) return false;
 
     // A task is locked if there is any task before it that is still in status '0' (New)
+    // AND that task is not saved locally (in progress)
+    const savedOrders = this.savedOrders$.value;
     for (let i = 0; i < index; i++) {
-      if (allTasks[i].status === '0') {
-        return true;
+      const task = allTasks[i];
+      if (task.status === '0') {
+        const storageKey =
+          task.clientid + task.status + task.address + task.date + (task.groupB || '');
+        if (!savedOrders[storageKey]) {
+          return true;
+        }
       }
     }
 
