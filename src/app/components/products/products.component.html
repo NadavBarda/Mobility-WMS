@@ -793,17 +793,12 @@
 											(click)="showHideProductDetailPopup(false)"
 											class="product-detail__item-image image"
 											style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
-											*ngIf="!imageGallery.length; else multipleImagesScrollBlock"
+											*ngIf="!imageGallery.length || imageGallery.length === 1; else multipleImagesScrollBlock"
 										>
-											<!-- <div
-										class="product-detail__item-image image"
-										(click)="showHideProductDetailPopup(false)"
-											style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
-										> -->
 											<ng-container *ngIf="!shouldSeeItemExtra4And3">
 												<img *ngIf="shouldSeeBadatzLogo && (ap | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 											</ng-container>
-											<img [src]="ap | getImageNameFrom | custImage" class="ItemPic" appFallbackSrc alt="photo" crossorigin style="height: 100%; object-fit: contain; margin: auto" />
+											<img [src]="ap | getImageNameFrom | custImage" class="ItemPic" appFallbackSrc alt="nadav" crossorigin style="height: 100%; object-fit: contain; margin: auto" />
 										</div>
 									</ng-container>
 
@@ -1384,7 +1379,7 @@
 										<ng-container *ngIf="!shouldSeeItemExtra4And3">
 											<img *ngIf="shouldSeeBadatzLogo && (ap | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 										</ng-container>
-										<img [src]="ap | getImageNameFrom | custImage" class="ItemPic" appFallbackSrc alt="photo" crossorigin style="height: 100%; object-fit: contain; margin: auto" />
+										<img [src]="ap | getImageNameFrom | custImage" class="ItemPic" appFallbackSrc alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 									</div>
 
 									<div class="product-detail__item-price-row" *ngIf="_ss.CustomerInformation.ProductDescription === '1' && ap.ItemExtra2">
@@ -3149,7 +3144,7 @@
 								[ngStyle]="{
 									padding: ShowProduct === '1' ? '0' : null,
 									'min-height': !isAlternativeShowProduct ? '' : 'unset',
-									'height.px': !isAlternativeShowProduct ? 310 : 180
+									'height.px': !isAlternativeShowProduct ? 550 : 220
 								}"
 							>
 								<div
@@ -3229,7 +3224,7 @@
 								<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && SeeBarcode !== '2' && showProductRemarkExtraInMediumOrSmallView" style="width: 99%; margin: auto; text-align: center">
 									{{ product.RE }}
 								</div>
-								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
+								<h2 class="order-product__item-title" style="height: 40px; font-size: 14px; padding-top: 10px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
 									<!-- Product_Name -->
 									{{ (product | addItemExtraToName : ProductName_AddItemExtra).toString().slice(0, maxProductNameMobile) }}
 
@@ -3515,6 +3510,101 @@
 										</div>
 									</ng-container>
 								</div>
+
+								<div class="order-product__item-info-count order-product__item-info-count_big small-counter-under-768" style="margin-top: 20px">
+									<ng-container *ngIf="_ss.SeeArizot && !hidePacks && !product.hidePacks">
+										<div class="order-product__item-info-count-box" style="position: relative; right: 20px">
+											<button
+												class="order-product__item-info-count-button order-product__item-info-count-button_add"
+												(click)="ArizotPlus(product)"
+												style="position: relative; left: 10px"
+											></button>
+											<div
+												class="order-product__item-info-count-input"
+												(click)="MoveToProductCard(product, 2)"
+												*ngIf="product.qt === 0 || product.qt === 2"
+												[ngClass]="{ active: product.TeudaPackQuantity }"
+												style="font-weight: 600; font-size: 18px"
+											>
+												{{ product.TeudaPackQuantity }}
+											</div>
+											<div class="order-product__item-info-count-input" *ngIf="product.qt === 1 || product.qt === 3" style="font-weight: 600; font-size: 18px; color: red">
+												{{ product.TeudaPackQuantity }}
+											</div>
+											<button class="order-product__item-info-count-button" (click)="ArizotMinus(product)" style="position: relative; right: 10px"></button>
+										</div>
+										<div class="order-product__item-info-count badatz-inline-under768-general0-logo" *ngIf="shouldSeeBadatzLogo">
+											<ng-container *ngIf="shouldSeeItemExtra4And3; else normalBadatzImage">
+												<img *ngIf="product.ItemExtra4" [src]="_ss.CustomerInformation.CustServer + '/assets/' + product.ItemExtra4 + '.jpg'" class="b2bei-img" />
+											</ng-container>
+											<ng-template #normalBadatzImage>
+												<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+											</ng-template>
+										</div>
+									</ng-container>
+									<app-stock-flag
+										[product]="product"
+										[Stock]="showTranslatedStock ? product.Stock / product.ItemPack : product.Stock"
+										[Admin]="Admin"
+										class="order-product__item-count order-product__item-count_margin bigger-font"
+										(click)="openSelectMlay(productsPerRowSmallUnder768 * idx + +i)"
+										[ShowMlay]="ShowMlay[productsPerRowSmallUnder768 * idx + +i]"
+										*ngIf="product.IsMainProduct !== 1 && canSeeStock && !hideSingles && !isB2BLeasing && !isMoveStockInline"
+									></app-stock-flag>
+								</div>
+
+								<div class="order-product__item-info-count order-product__item-info-count_big small-counter-under-768" dir="ltr" *ngIf="!shouldSeeBadatzLogo">
+									<!-- //TODO see if ngif can be on main div or ruins layout -->
+									<ng-container *ngIf="!hideSingles && !product.hideSingles">
+										<h3
+											class="order-product__item-info-count-title text-center"
+											*ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButtonBig"
+										>
+											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : singleQuantityText }}
+											<span *ngIf="hasWeightTypeUnitsBehaviors && product.weightMode === 'singles'">({{ product.TeudaQuantity * product.Weight | number : '1.0-2' }})</span>
+										</h3>
+										<ng-template #productPopupWeightToggleButtonBig>
+											<h3 class="order-product__item-info-count-title text-center" (click)="toggleProductBetweenWeightAndSingles(product)">
+												<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
+													{{ product.weightMode === 'singles' ? singleQuantityText : 'משקל' }}
+													<span *ngIf="product.weightMode === 'singles'">({{ product.TeudaQuantity * product.Weight | number : '1.0-2' }})</span>
+												</span>
+											</h3>
+										</ng-template>
+
+										<div class="order-product__item-info-count-box" style="position: relative; left: 20px">
+											<button
+												class="order-product__item-info-count-button order-product__item-info-count-button_add"
+												(click)="YehidotPlus(product)"
+												style="position: relative; right: 10px"
+											></button>
+
+											<div
+												class="order-product__item-info-count-input"
+												(click)="MoveToProductCard(product, 1)"
+												*ngIf="product.qt === 0 || product.qt === 3"
+												[ngClass]="{ active: product.TeudaQuantity }"
+												style="font-weight: 600; font-size: 18px"
+											>
+												{{ product.TeudaQuantity }}
+											</div>
+											<div class="order-product__item-info-count-input" *ngIf="product.qt === 1 || product.qt === 2" style="font-weight: 600; font-size: 18px; color: red">
+												{{ product.TeudaQuantity }}
+											</div>
+
+											<button class="order-product__item-info-count-button" (click)="YehidotMinus(product)" style="position: relative; left: 10px"></button>
+										</div>
+									</ng-container>
+									<app-stock-flag
+										[product]="product"
+										[Stock]="showTranslatedStock ? product.Stock / product.ItemPack : product.Stock"
+										[Admin]="Admin"
+										class="order-product__item-count order-product__item-count_margin bigger-font"
+										(click)="openSelectMlay(productsPerRowSmallUnder768 * idx + +i)"
+										[ShowMlay]="ShowMlay[productsPerRowSmallUnder768 * idx + +i]"
+										*ngIf="product.IsMainProduct !== 1 && canSeeStock && hideSingles && !isB2BLeasing"
+									></app-stock-flag>
+								</div>
 							</div>
 						</div>
 					</div>
@@ -3522,7 +3612,7 @@
 
 				<!-- 402 is the right number for device emulator scroll on pc -->
 				<cdk-virtual-scroll-viewport
-					itemSize="{{ 402 }}"
+					itemSize="{{ 452 }}"
 					class="example-viewport"
 					*ngIf="productType === setProductSmallView() && windowWidth >= 768"
 					[style]="filterSortActive ? 'top:301px' : ''"
@@ -3607,7 +3697,7 @@
 									<ng-container *ngIf="!shouldSeeItemExtra4And3">
 										<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 									</ng-container>
-									<img [src]="product | getImageNameFrom | custImage" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto" />
+									<img [src]="product | getImageNameFrom | custImage" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto; height: 100px" />
 								</div>
 								<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(product, 0)" appSetCardStyle size="small" type="image">
 									<img [src]="logo" class="ItemPic" crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />

@@ -12,18 +12,10 @@ export class FallbacksrcDirective {
 	fallbackSrc = LOGO_TO_DISPLAY;
 
 	constructor(private _ss: StoreService, private renderer: Renderer2, private el: ElementRef<HTMLImageElement>) {
-		if (!_ss.CustomerInformation) {
-			const ls = localStorage.getItem('CustomerInformation');
-			console.log({ ls });
-			if (ls) {
-				_ss.CustomerInformation = JSON.parse(decompress(ls));
-			}
-		}
-
-		if (this._ss.CustomerInformation.DisplayLogo === '1') {
+		if (this._ss.CustomerInformation?.DisplayLogo === '1') {
 			this.fallbackSrc = `${this._ss.CustomerInformation.CustImageDomain}/companylogo.jpg`;
 		}
-		if (this._ss.CustomerInformation.DisplayLogo?.length > 2) {
+		if (this._ss.CustomerInformation?.DisplayLogo?.length > 2) {
 			this.fallbackSrc = `${this._ss.CustomerInformation.CustImageDomain}/${this._ss.CustomerInformation.DisplayLogo}`;
 		}
 	}

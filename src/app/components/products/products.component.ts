@@ -475,7 +475,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	readonly isMoveStockInline = this.windowWidth > 500 && this._ss.CustomerInformation.ShowInlineProduct === '3';
 	isAlternativeColors = false;
 	readonly isAlternativeShowProduct = this._ss.CustomerInformation.ShowProduct && ['7', '8', '9', '10'].includes(this._ss.CustomerInformation.ShowProduct);
-	readonly smallViewItemSize = this.isAlternativeShowProduct ? 200 : 330;
+	get smallViewItemSize() {
+		return !this.isAlternativeShowProduct ? 550 : 220;
+	}
 	readonly inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? (this.alternativeInlineView ? 158 : 251.99) * 1.2 : 257 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 	readonly inlineUnder768Size = this.alternativeInlineView ? 150 : 288;
 	readonly inlineConcentratedPopupSize = 124;
@@ -9173,30 +9175,27 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	async refreshAvailableImages(filename: string) {
-		this.imageGallery = [];
-		let imageGallery = new Array(4).fill(0).map((_, i) => `${this._ss.CustomerInformation.CustImageDomain}/${filename}-${i + 1}.jpg`);
+		const domain = this._ss.CustomerInformation.CustImageDomain;
 
-		const imagePromises = imageGallery.map((url, i) => {
-			return new Promise<void>(resolve => {
+		// 1. Generate the 4 potential URLs
+		const urls = Array.from({ length: 4 }, (_, i) => `${domain}/${filename}-${i + 1}.jpg`);
+
+		// 2. Map URLs to a check function that returns the URL if valid, or null if not
+		const imagePromises = urls.map(url => {
+			return new Promise<string | null>(resolve => {
 				const img = new Image();
-				img.onload = () => {
-					this.imageGallery[i] = url;
-					resolve();
-				};
-				img.onerror = () => {
-					this.imageGallery[i] = '';
-					resolve();
-				};
-				img.onabort = () => {
-					this.imageGallery[i] = '';
-					resolve();
-				};
+				img.onload = () => resolve(url);
+				img.onerror = () => resolve(null);
+				img.onabort = () => resolve(null);
 				img.src = url;
 			});
 		});
 
-		await Promise.allSettled(imagePromises);
-		this.imageGallery = this.imageGallery.filter(Boolean);
+		// 3. Wait for all checks to finish
+		const results = await Promise.all(imagePromises);
+
+		// 4. Update the component state once with the successful results
+		this.imageGallery = results.filter((url): url is string => url !== null);
 	}
 
 	handleDocTypeShrionIsShrion() {
