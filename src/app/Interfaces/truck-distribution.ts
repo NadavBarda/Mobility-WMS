@@ -47,6 +47,7 @@ export type TruckDistributionMainSQL = {
   Company?: number;
   Color?: string;
   TypeofDoc?: string;
+  ExtraSum?: number;
 };
 
 export type TruckDistributionNotFulfilled = {
@@ -222,6 +223,7 @@ export type TruckDistributionTaskDisplayWithAssignment = TruckDistributionTaskDi
   Extra4?: string;
   Extra5?: string;
   remark?: string;
+  ExtraSum?: number;
 };
 
 export const TRUCK_DISTRIBUTION_ROUTES = [

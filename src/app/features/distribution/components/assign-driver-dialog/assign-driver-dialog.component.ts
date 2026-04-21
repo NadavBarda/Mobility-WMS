@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatListModule } from '@angular/material/list';
 import { AssignDriverService } from '../../services/assign-driver.service';
@@ -50,8 +50,7 @@ export class AssignDriverDialogComponent {
   selectedCount = this.assignDriverService.getSelectedCount();
 
   onSelectionChange(options: any): void {
-    this.selectedDrivers = options.map((o: any) => o.value);
-    this.assignDriverService.setSelectedDriver(this.selectedDrivers[0]);
+    this.assignDriverService.setSelectedDriver(options[0].value);
   }
 
   confirm(): void {

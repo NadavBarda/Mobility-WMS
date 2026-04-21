@@ -68,17 +68,18 @@
                 >{{ this.EachClientEachOrder[0]?.DocDocNum }} #</span
               >
             </div>
+
             <div class="client-details__item-row row">
-              <span class="client-details__item-title">תאריך אספקה:</span>
-              <span class="client-details__item-text client-details__item-text_bold"></span>
-              <span class="client-details__item-text">{{
-                this.EachClientEachOrder[0]?.DocSupplyDate | date : "dd-MM-yyyy"
+              <span class="client-details__item-title">תאריך מסמך:</span>
+              <span class="client-details__item-text client-details__item-text_bold" dir="rtl">{{
+                this.EachClientEachOrder[0]?.DocCreateDate | date : "dd-MM-yyyy"
               }}</span>
             </div>
             <div class="client-details__item-row row">
-              <span class="client-details__item-title">תאריך הזמנה:</span>
-              <span class="client-details__item-text client-details__item-text_bold" dir="rtl">{{
-                this.EachClientEachOrder[0]?.DocCreateDate | date : "dd-MM-yyyy"
+              <span class="client-details__item-title">תאריך פרעון:</span>
+              <span class="client-details__item-text client-details__item-text_bold"></span>
+              <span class="client-details__item-text">{{
+                this.EachClientEachOrder[0]?.DocSupplyDate | date : "dd-MM-yyyy"
               }}</span>
             </div>
             <div class="client-details__item-row client-details__item-row_margin row">

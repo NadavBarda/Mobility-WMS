@@ -67,22 +67,7 @@
                 >{{ this.EachClientEachHov[0].DocDocNum }}#</span
               >
             </div>
-            <div class="client-details__item-row row">
-              <span class="client-details__item-title" style="font-size: 17px; font-weight: 550"
-                >תאריך אספקה/פרעון</span
-              >
-              <span
-                class="client-details__item-text client-details__item-text_bold"
-                dir="rtl"
-                style="font-size: 17px; font-weight: 550"
-                >{{ this.EachClientEachHov[0].DocSupplyDate.toString().slice(8, 10) }}-{{
-                  this.EachClientEachHov[0].DocSupplyDate.toString().slice(5, 7)
-                }}-{{ this.EachClientEachHov[0].DocSupplyDate.toString().slice(0, 4) }}</span
-              >
-              <span class="client-details__item-text" style="font-size: 17px; font-weight: 550"
-                >7:00-19:00</span
-              >
-            </div>
+
             <div class="client-details__item-row row">
               <span class="client-details__item-title" style="font-size: 17px; font-weight: 550"
                 >תאריך תעודה:</span
@@ -96,6 +81,21 @@
                 }}-{{ this.EachClientEachHov[0].DocCreateDate.toString().slice(0, 4) }}</span
               >
             </div>
+
+            <div class="client-details__item-row row">
+              <span class="client-details__item-title" style="font-size: 17px; font-weight: 550"
+                >תאריך פרעון</span
+              >
+              <span
+                class="client-details__item-text client-details__item-text_bold"
+                dir="rtl"
+                style="font-size: 17px; font-weight: 550"
+                >{{ this.EachClientEachHov[0].DocSupplyDate.toString().slice(8, 10) }}-{{
+                  this.EachClientEachHov[0].DocSupplyDate.toString().slice(5, 7)
+                }}-{{ this.EachClientEachHov[0].DocSupplyDate.toString().slice(0, 4) }}</span
+              >
+            </div>
+
             <div class="client-details__item-row row">
               <span class="client-details__item-title" style="font-size: 17px; font-weight: 550"
                 >כתובת:</span

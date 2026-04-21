@@ -142,6 +142,14 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
     []
   );
 
+  getExtraSum(agent: {
+    tasks: TruckDistributionTaskDisplayWithAssignment[];
+    name: string;
+    agentID: string;
+  }) {
+    return agent.tasks.reduce((acc, task) => acc + task.ExtraSum, 0);
+  }
+
   destroy$ = new Subject<void>();
 
   agents = {
@@ -1106,6 +1114,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
         const { LineNum, OpenedBy, AssignTo } = innerValues[0];
 
         const finalValues: TruckDistributionTaskDisplayWithAssignment = {
+          ExtraSum: innerValues[0].ExtraSum,
           clientid,
           teudot: teudotObject,
           clientName,
@@ -1134,6 +1143,8 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 
     values.sort((a, b) => a.LineNum - b.LineNum);
     if (!values.length) return;
+    console.log(values[0]);
+
     this.allTruckDistributionTeudotDisplay$.next(values);
     console.log(this.allTruckDistributionTeudotDisplay$.value);
     return;
