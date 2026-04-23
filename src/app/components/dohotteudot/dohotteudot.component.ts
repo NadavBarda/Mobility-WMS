@@ -493,7 +493,6 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
     }
   }
 
-  @ViewChild('teudotTableNames') rightSideOfTeudaProducts: ElementRef<HTMLTableCellElement>;
   shouldColorRedAndBolden = false;
 
   public TeudaClicked(DocDocNum, DocDocType, Company) {
@@ -508,9 +507,6 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
         this.selectedTeudaToOpenPopup = this.TeudotEach[0];
         this.shouldColorRedAndBolden =
           this.TeudotEach[0]?.DocDocType == '3' || this.TeudotEach[0].DocDocType == '5';
-        setTimeout(() => {
-          this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
-        }, 10);
 
         if (this._ss.CustomerInformation.DisplayWithVat === '1') {
           this.TeudotEach = this.TeudotEach.map((td) => ({
