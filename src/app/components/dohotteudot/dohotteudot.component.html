@@ -411,12 +411,13 @@
 <div class="popup" *ngIf="LoadingSeeTeuda || SeeTeudaLoaded" style="z-index: 555">
   <div class="overlay" (click)="onClosePopup()"></div>
 
-  <div class="product-detail-popup popup__content">
+  <div class="product-detail-popup popup__content full-screen">
+    <div class="popup__close" (click)="onClosePopup()"></div>
     <div class="product-detail__wrapper">
       <app-mismachimeach
         [mismachim]="TeudotEach"
         *ngIf="SeeTeudaLoaded"
-        style="height: 90vh; display: block"
+        style="height: 100vh; display: block"
       ></app-mismachimeach>
       <div class="product-detail__wrapper__already-sent" *ngIf="LoadingSeeTeuda">
         טוען תעודה, אנא המתינו...

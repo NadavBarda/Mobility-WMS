@@ -46,11 +46,12 @@ export class AssignDriverDialogComponent {
   private assignDriverService = inject(AssignDriverService);
 
   drivers$ = this.assignDriverService.drivers$;
-  selectedDrivers: TruckDistributionUsers[] = [];
+  selectedDriver$ = this.assignDriverService.selectedDriver$;
   selectedCount = this.assignDriverService.getSelectedCount();
 
   onSelectionChange(options: any): void {
-    this.assignDriverService.setSelectedDriver(options[0].value);
+    const driver = options[0]?.value || null;
+    this.assignDriverService.setSelectedDriver(driver);
   }
 
   confirm(): void {
@@ -58,6 +59,7 @@ export class AssignDriverDialogComponent {
   }
 
   cancel(): void {
+    this.assignDriverService.setSelectedDriver(null);
     this.dialogRef.close(false);
   }
 }

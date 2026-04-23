@@ -23,7 +23,7 @@
   <button
     mat-raised-button
     color="primary"
-    [disabled]="selectedDrivers.length !== 1"
+    [disabled]="!(selectedDriver$ | async)"
     (click)="confirm()"
   >
     אישור
