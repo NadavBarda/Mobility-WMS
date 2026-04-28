@@ -457,7 +457,6 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
           console.log({ agent });
 
           flattened.push({
-            PicName: picRecord[agent] || null,
             agent,
             status: status as typeof visistsPlannedVsUnplannedStatuses[number],
             totalOf,

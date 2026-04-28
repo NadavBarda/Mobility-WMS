@@ -7,7 +7,6 @@ import {
 } from '../Interfaces/SQL-reports-responses';
 
 export type PlannedVsUnplannedStatistics = {
-  PicName: string | null;
   agent: string;
   status: typeof visistsPlannedVsUnplannedStatuses[number];
   totalOf: number;

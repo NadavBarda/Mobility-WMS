@@ -80,7 +80,6 @@
             <th class="report-table__table-head-quantity">סטטוס</th>
             <th class="report-table__table-head-quantity" style="width: 80px">סה"כ תנועות</th>
             <th class="report-table__table-head-quantity" style="width: 100px">סכום</th>
-            <th class="report-table__table-head-quantity" style="width: 50px">תמונה</th>
           </tr>
         </thead>
         <tbody class="report-table__table-body">
@@ -92,33 +91,6 @@
             <td class="report-table__table-body-quantity">{{ visit.totalOf }}</td>
             <td class="report-table__table-body-quantity">
               {{ visit.totalSum | number : "1.0-2" }}
-            </td>
-            <td class="report-table__table-body-name">
-              <ng-container *ngIf="visit.PicName && visit.PicName !== '0'">
-                <div class="report-table__button">
-                  <a
-                    *ngIf="
-                      (_device.isWebview$ | async) || (_device.isNotDesktopResolution$ | async);
-                      else openInNewTabBlock
-                    "
-                    [href]="
-                      _ss.CustomerInformation.CustServer +
-                      '/mobil/download-visits-picture/' +
-                      visit.PicName
-                    "
-                    target="_blank"
-                  >
-                    הורד
-                  </a>
-                  <ng-template #openInNewTabBlock
-                    ><a
-                      [href]="_ss.CustomerInformation.CustServer + '/' + visit.PicName"
-                      target="_blank"
-                      >פתח</a
-                    ></ng-template
-                  >
-                </div>
-              </ng-container>
             </td>
             <!-- <td class="report-table__table-body-quantity" *ngIf="shouldShowCompanies > 1">{{ visit.company }}</td> -->
           </tr>
