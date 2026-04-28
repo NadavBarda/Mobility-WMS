@@ -422,6 +422,7 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
         >
       > = {};
       const namesRecord: Record<string, string> = {};
+      const picRecord: Record<string, string | null> = {};
       for (const visit of this._visits.visits$.value) {
         if (!record[visit.OwnerAgentID]) {
           if (agentsValue.length && !agentsValue.includes(visit.OwnerAgentID)) {
@@ -434,6 +435,7 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
         }
 
         namesRecord[visit.OwnerAgentID] = visit.AgentName;
+        picRecord[visit.OwnerAgentID] = visit.PicName || null;
 
         const shouldAdd = this.doesDateFitsVisit(
           [translatedDateFromValue, translatedDateToValue],
@@ -455,11 +457,11 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
           console.log({ agent });
 
           flattened.push({
+            PicName: picRecord[agent] || null,
             agent,
             status: status as typeof visistsPlannedVsUnplannedStatuses[number],
             totalOf,
             totalSum,
-            PicName: '0',
           });
         }
       }
