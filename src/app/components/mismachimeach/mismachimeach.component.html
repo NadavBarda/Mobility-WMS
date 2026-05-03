@@ -90,7 +90,7 @@
             <div class="client-details__item-row client-details__item-row_margin row">
               <span class="client-details__item-title">הערה:</span>
               <span class="client-details__item-text client-details__item-text_bold">{{
-                this.EachClientEachOrder[0]?.DocRemark || this.EachClientEachOrder[0]?.DocItemRemark
+                this.EachClientEachOrder[0]?.DocRemark
               }}</span>
             </div>
             <div
@@ -144,37 +144,54 @@
                   alt="photo"
                 />
               </div>
-              <div class="client__product-block-col client__product-block-col_text">
-                <div class="row">
-                  <div class="client__product-block-text client__product-block-text_gray">
-                    ברקוד:
+              <div style="flex: 1; display: flex; flex-wrap: wrap">
+                <div class="client__product-block-col client__product-block-col_text">
+                  <div class="row">
+                    <div class="client__product-block-text client__product-block-text_gray">
+                      ברקוד:
+                    </div>
+                    <div class="client__product-block-text">לא קיים</div>
                   </div>
-                  <div class="client__product-block-text">לא קיים</div>
-                </div>
-                <div class="row">
-                  <div class="client__product-block-text client__product-block-text_gray">
-                    קוד פריט:
+                  <div class="row">
+                    <div class="client__product-block-text client__product-block-text_gray">
+                      קוד פריט:
+                    </div>
+                    <div class="client__product-block-text">{{ eceo.DocItemCode }}</div>
                   </div>
-                  <div class="client__product-block-text">{{ eceo.DocItemCode }}</div>
                 </div>
-              </div>
-              <div
-                class="client__product-block-col client__product-block-col_number client__product-block-col_border"
-              >
-                <div class="row">
-                  <h3 class="client__product-block-text client__product-block-text_gray">יחידות</h3>
-                  <div class="client__product-block-text">{{ eceo.DocQuantity }}</div>
+                <div
+                  class="client__product-block-col client__product-block-col_number client__product-block-col_border"
+                >
+                  <div class="row">
+                    <h3 class="client__product-block-text client__product-block-text_gray">
+                      יחידות
+                    </h3>
+                    <div class="client__product-block-text">{{ eceo.DocQuantity }}</div>
+                  </div>
                 </div>
-              </div>
-              <div class="client__product-block-col client__product-block-col_number">
-                <div class="row">
-                  <h3 class="client__product-block-text client__product-block-text_gray">
-                    {{ _text.packQuantityText }}
-                  </h3>
-                  <div class="client__product-block-text">{{ eceo.DocPackQuantity }}</div>
+                <div class="client__product-block-col client__product-block-col_number">
+                  <div class="row">
+                    <h3 class="client__product-block-text client__product-block-text_gray">
+                      {{ _text.packQuantityText }}
+                    </h3>
+                    <div class="client__product-block-text">{{ eceo.DocPackQuantity }}</div>
+                  </div>
+                </div>
+                <div
+                  class="client__product-block-col"
+                  style="width: 100%"
+                  *ngIf="eceo.DocItemRemark"
+                >
+                  <div class="row">
+                    <div class="client__product-block-text client__product-block-text_gray">
+                      הערה:
+                    </div>
+                    <div class="client__product-block-text">{{ eceo.DocItemRemark }}</div>
+                  </div>
                 </div>
               </div>
             </div>
+
             <div class="client__product-block-row row">
               <div class="client__product-block-box">
                 <div class="client__product-block-box-title">מחיר יחידה</div>
@@ -202,12 +219,6 @@
                   {{ eceo.DocTotalRow | number : "1.0-2" : "en-US" }}
                 </div>
               </div>
-            </div>
-            <div class="client__product-block-row">
-              <div class="client__product-block-icon image">
-                <img src="/assets/images/basket/chat-icon.svg" alt="photo" />
-              </div>
-              <div class="client__product-block-title">{{ eceo.DocItemRemark }}</div>
             </div>
           </div>
 
