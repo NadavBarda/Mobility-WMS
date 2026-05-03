@@ -197,7 +197,7 @@ export class StoreService {
   OrderInProcess = false;
 
   //! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-  VersionNumber = 'V679.9';
+  VersionNumber = 'V680.0';
 
   SaveTeudotDohot = null;
 
