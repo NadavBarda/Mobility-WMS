@@ -30,6 +30,7 @@ import { LoadingService } from 'src/app/services/loading.service';
 import { VisitsService } from 'src/app/services/visits.service';
 import { sumOfKeyInData } from 'src/app/Utility/functions';
 import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
+import { DeviceInfoService } from 'src/app/services/device-info.service';
 
 @Component({
   selector: 'app-admin-bizoa-azmanot',
@@ -41,6 +42,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
   router = inject(Router);
   _util = inject(UtilService);
   _visits = inject(VisitsService);
+  _device = inject(DeviceInfoService);
   private fb = inject(FormBuilder);
   private acr = inject(ActivatedRoute);
   private _loading = inject(LoadingService);

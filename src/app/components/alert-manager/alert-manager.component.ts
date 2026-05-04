@@ -1,5 +1,12 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { FormBuilder, FormControl, NgModel, ValidatorFn, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  FormControl,
+  NgModel,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -11,6 +18,9 @@ import {
   startWith,
   map,
   takeUntil,
+  filter,
+  merge,
+  tap,
   firstValueFrom,
   combineLatest,
   take,
@@ -238,25 +248,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
       this.msgTypes = this.msgTypes.filter((msg) => msg.msgType === '1000');
     }
 
-    /*
-    //  const clients = localStorage.getItem('AllClients');
-    
-
-    if (
-      !clients
-      // || !products
-    ) {
-      alert('אנא עדכן נתונים');
-      this.router.navigate(['home']);
-    }
-
-    this.allClients = JSON.parse(decompress(clients));
-    this.allClientsRecord = this.allClients.reduce((p, c) => {
-      p[c.ClientId] = c;
-      return p;
-    }, {});
-    */
-
     const clients = await firstValueFrom(this._clientService.getAllClientsFromDB());
     if (!clients || clients.length === 0) {
       alert('אנא עדכן נתונים');
@@ -313,9 +304,10 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
   }
 
   chipClicked(i, mode: ArrayValues) {
-    this.form.controls[mode].value.splice(i, 1);
+    const newArray = [...this.form.controls[mode].value];
+    newArray.splice(i, 1);
+    this.form.controls[mode].setValue(newArray as any);
     this.form.controls[mode + 'Search'].reset();
-    this.form.controls[mode].updateValueAndValidity();
   }
 
   handleAutocompleteSelect(event: MatAutocompleteSelectedEvent, mode: ArrayValues): void {

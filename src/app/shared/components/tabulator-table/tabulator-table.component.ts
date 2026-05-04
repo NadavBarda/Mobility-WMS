@@ -27,7 +27,9 @@ export class TabulatorTableComponent implements OnChanges, AfterViewInit, OnDest
   @Input() layout: 'fitData' | 'fitColumns' | 'fitDataFill' | 'fitDataStretch' | 'fitDataTable' =
     'fitColumns';
   @Input() selectable: boolean | number = false;
+  @Input() rowFormatter?: (row: any) => void;
   @Output() rowSelectionChanged = new EventEmitter<any[]>();
+  @Output() cellClicked = new EventEmitter<{ field: string; rowData: any }>();
 
   // Direct access to the DIV
   @ViewChild('tableDiv') tableDiv!: ElementRef;
@@ -81,10 +83,15 @@ export class TabulatorTableComponent implements OnChanges, AfterViewInit, OnDest
       renderVertical: 'virtual',
       renderVerticalBuffer: 200,
       selectable: this.selectable,
+      rowFormatter: this.rowFormatter,
     });
 
     this.tabulatorInstance.on('rowSelectionChanged', (data: any[]) => {
       this.rowSelectionChanged.emit(data);
+    });
+
+    this.tabulatorInstance.on('cellClick', (e, cell) => {
+      this.cellClicked.emit({ field: cell.getField(), rowData: cell.getRow().getData() });
     });
   }
 

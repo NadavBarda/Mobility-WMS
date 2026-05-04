@@ -650,6 +650,15 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
     this._ss.GetAllTeudotAgentNew().pipe(takeUntil(this.destroy$)).subscribe(callbacksObject);
   }
 
+  public onClosePopup() {
+    this.SeeTeudaLoaded = false;
+    this.LoadingSeeTeuda = false;
+    this.TeudotEach = [];
+    document.body.classList.remove('no-scroll');
+    this.selectedTeudaToOpenPopup = {};
+    this.shouldColorRedAndBolden = false;
+  }
+
   setupLongestClientName() {
     this.longestClientName = Math.max(...this.AllClients.map((debt) => debt.Client_Name.length));
     this.widthForClientName = Math.round(

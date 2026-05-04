@@ -11,8 +11,13 @@ import { TruckDistributionMainSQL } from '@interfaces/truck-distribution';
 import { AssignDriverHeaderComponent } from '../assign-driver-header/assign-driver-header.component';
 import { AssignDriverDialogComponent } from '../assign-driver-dialog/assign-driver-dialog.component';
 import { AssignDriverFiltersComponent } from '../assign-driver-filters/assign-driver-filters.component';
-import { Subject } from 'rxjs';
+import { Subject, BehaviorSubject } from 'rxjs';
 import { map, startWith, takeUntil } from 'rxjs/operators';
+import { CanvasPopupComponent } from 'src/app/components/canvas-popup/canvas-popup.component';
+import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
+import { DateEditDialogComponent } from '../date-edit-dialog/date-edit-dialog.component';
+
+import { assignDriverRowFormatter } from './assign-driver.utils';
 
 @Component({
   selector: 'app-assign-driver',
@@ -25,6 +30,7 @@ import { map, startWith, takeUntil } from 'rxjs/operators';
     AssignDriverHeaderComponent,
     AssignDriverFiltersComponent,
     MatFormFieldModule,
+    CanvasPopupComponent,
   ],
   templateUrl: './assign-driver.component.html',
   styleUrls: ['./assign-driver.component.scss'],
@@ -33,6 +39,7 @@ import { map, startWith, takeUntil } from 'rxjs/operators';
 export class AssignDriverComponent implements OnInit, OnDestroy {
   private assignDriverService = inject(AssignDriverService);
   private dialog = inject(MatDialog);
+  private truckDistributionService = inject(TruckDistributionService);
   private destroy$ = new Subject<void>();
 
   readonly columnNames = ASSIGN_DRIVER_COLUMNS;
@@ -47,12 +54,17 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
     }),
   });
 
+  shouldShowPDFPopup$ = new BehaviorSubject<boolean>(false);
+  pdfSRC$ = new BehaviorSubject<string>('');
+
   // Service Data
   loading$ = this.assignDriverService.loading$;
   assignments$ = this.assignDriverService.assignments$;
   selectedDriver$ = this.assignDriverService.selectedDriver$;
   selectedDocIds$ = this.assignDriverService.selectedDocIds$;
   deliveryLines$ = this.assignDriverService.deliveryLines$;
+
+  rowFormatter = assignDriverRowFormatter;
 
   // Derived State
   filteredAssignments$ = this.assignDriverService.filteredAssignments$;
@@ -62,7 +74,12 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
   );
 
   ngOnInit(): void {
-    // Sync form changes to service
+    this.initialFilter();
+    this.assignDriverService.init();
+  }
+
+  // Sync form changes to service
+  initialFilter() {
     this.filtersForm.valueChanges
       .pipe(startWith(this.filtersForm.value), takeUntil(this.destroy$))
       .subscribe((values) => {
@@ -72,9 +89,6 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
           dateRange: values.dateRange as any,
         });
       });
-
-    // Initial data fetch
-    this.assignDriverService.init();
   }
 
   ngOnDestroy(): void {
@@ -86,6 +100,51 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
   onRowSelectionChanged(selectedRows: TruckDistributionMainSQL[]): void {
     const ids = selectedRows.map((row) => row.DocID.toString());
     this.assignDriverService.setSelectedDocIds(ids);
+  }
+
+  onCellClicked(data: { field: string; rowData: any }): void {
+    if (data.field === 'DocNum') {
+      this.openPDFPopup(data.rowData);
+    }
+    if (data.field === 'PODDate') {
+      this.openDateEditDialog(data.rowData);
+    }
+  }
+
+  openDateEditDialog(rowData: TruckDistributionMainSQL) {
+    const dialogRef = this.dialog.open(DateEditDialogComponent, {
+      data: { date: rowData.PODDate ? rowData.PODDate.substring(0, 10) : '' },
+      width: '300px',
+      direction: 'rtl',
+    });
+
+    dialogRef
+      .afterClosed()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((newDate: string | undefined) => {
+        if (newDate !== undefined) {
+          this.assignDriverService.updatePODDate(rowData.DocID, newDate);
+        }
+      });
+  }
+
+  openPDFPopup(teuda: TruckDistributionMainSQL) {
+    console.log(teuda);
+
+    if (!teuda.OrgPDF) {
+      alert('לא נמצא קובץ PDF');
+      return;
+    }
+
+    this.shouldShowPDFPopup$.next(true);
+    this.pdfSRC$.next(
+      this.truckDistributionService.resolvePDFLink({ filename: teuda.OrgPDF, mode: 'OrgPDF' })
+    );
+  }
+
+  closePDFPopup() {
+    this.shouldShowPDFPopup$.next(false);
+    this.pdfSRC$.next('');
   }
 
   openAssignDriverDialog(): void {

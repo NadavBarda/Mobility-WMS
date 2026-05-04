@@ -84,6 +84,14 @@
   }
 }
 
+.popup_close {
+  width: 30px;
+  height: 30px;
+  background-color: black;
+  top: 1rem;
+  left: 1rem;
+}
+
 @keyframes spin {
   0% {
     transform: rotate(0deg);
@@ -127,7 +135,11 @@
     .tabulator-row {
       border-bottom: 1px solid #eee !important;
       &:hover {
-        background-color: #f8f9fa !important;
+        background-color: color-mix(
+          in srgb,
+          var(--row-bg-color, #ebebeb) 80%,
+          rgb(93, 93, 93)
+        ) !important;
       }
     }
   }

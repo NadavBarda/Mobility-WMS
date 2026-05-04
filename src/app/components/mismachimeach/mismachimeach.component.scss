@@ -454,8 +454,21 @@
     margin-left: 25px;
   }
 
+  .client__product-block-row {
+    justify-content: space-between;
+    align-items: center;
+  }
+
   .client__product-block-col_text {
-    max-width: 170px;
+    flex: 1;
+    max-width: none;
+  }
+
+  .client__product-block-col_number {
+    max-width: none;
+    width: auto;
+    padding-right: 20px;
+    padding-left: 20px;
   }
 
   .client__product-block-text {
@@ -464,7 +477,15 @@
   }
 
   .client__product-block-box {
-    width: 20%;
+    width: 25%;
+  }
+
+  .client__product-block-box.discount {
+    width: 25%;
+  }
+
+  .client__product-block-box.total {
+    width: 25%;
   }
 
   .client__product-block-box-title {

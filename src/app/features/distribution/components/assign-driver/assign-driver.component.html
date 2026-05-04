@@ -5,7 +5,10 @@
   <app-assign-driver-filters
     [filtersForm]="filtersForm"
     [deliveryLines]="(deliveryLines$ | async) || []"
+    [hasSelection]="(selectedDocIds$ | async)!.length > 0"
+    [driverButtonLabel]="driverButtonLabel$ | async"
     (refreshData)="onRefreshData()"
+    (assignDriver)="openAssignDriverDialog()"
   >
   </app-assign-driver-filters>
 
@@ -15,23 +18,23 @@
       <span>טוען משימות...</span>
     </div>
 
-    <button
-      mat-raised-button
-      color="primary"
-      *ngIf="(selectedDocIds$ | async).length > 0"
-      (click)="openAssignDriverDialog()"
-    >
-      שיוך לנהג ({{ driverButtonLabel$ | async }})
-    </button>
-
     <div class="table-card" *ngIf="!(loading$ | async)">
       <app-tabulator-table
         [tableData]="(filteredAssignments$ | async) || []"
         [columnNames]="columnNames"
         [selectable]="true"
-        [height]="'750px'"
+        [rowFormatter]="rowFormatter"
         (rowSelectionChanged)="onRowSelectionChanged($event)"
+        (cellClicked)="onCellClicked($event)"
       ></app-tabulator-table>
+    </div>
+  </div>
+
+  <div class="popup" *ngIf="shouldShowPDFPopup$ | async" style="z-index: 1999">
+    <div class="overlay" style="z-index: 0" (click)="closePDFPopup()"></div>
+    <div class="popup_close" (click)="closePDFPopup()"></div>
+    <div class="pdf-wrapper">
+      <app-canvas-popup [pdfSRCInput$]="pdfSRC$" [useSignature]="false"></app-canvas-popup>
     </div>
   </div>
 </div>

@@ -39,6 +39,8 @@ export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestro
   private fb = inject(FormBuilder);
   private productsDbService = inject(ProductsDbService);
 
+  constructor() {}
+
   @ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
 
   public form: FormGroup;
@@ -251,7 +253,6 @@ export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestro
         },
       });
   }
-
   markProductsWithItemPicName() {
     this.allProductsRecord$.pipe(take(1)).subscribe((allProductsRecord) => {
       for (const product of this.EachClientEachHov$.value) {
