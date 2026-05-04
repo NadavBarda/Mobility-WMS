@@ -79,6 +79,7 @@ import { MapComponent } from 'src/app/shared/components/map/map.component';
 import { MapDialogComponent } from 'src/app/shared/components/map-dialog/map-dialog.component';
 import { RadiusDialogComponent } from 'src/app/shared/components/radius-dialog/radius-dialog.component';
 import { ProductsDbService } from 'src/app/shared/services/db/products.service';
+import { SpecPricesDbService } from 'src/app/shared/services/db/spec-prices.service';
 
 export const TEUDA_TYPES = [
   DEFAULT_VIRTUAL_DOCTYPE.toString(),
@@ -126,6 +127,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   private saleService = inject(SaleService);
   private _productsDbService = inject(ProductsDbService);
+  private _specPricesDbService = inject(SpecPricesDbService);
 
   constructor() {}
 
@@ -349,9 +351,26 @@ export class ClientsComponent implements OnInit, OnDestroy {
     this._user.initiateUserLoggedStatusCheck();
 
     if (localStorage.getItem('Updating') === null) {
-      const SpecPriceSsLocalStorage = localStorage.getItem('SpecPriceSs');
       const AllProductsPricess = localStorage.getItem('AllProductsPricess');
 
+      // [IndexedDB Migration] Loading SpecPriceSs from IndexedDB
+      if (this._ss.V_AllProducts2CompWithNumOfTimes === null) {
+        const specPrices = await this._specPricesDbService.getAllSpecPrices();
+        if (specPrices.length > 0) {
+          this._ss.V_AllProducts2CompWithNumOfTimes = specPrices;
+        } else {
+          // Fallback to localStorage if IndexedDB is empty (old behavior)
+          const SpecPriceSsLocalStorage = localStorage.getItem('SpecPriceSs');
+          if (SpecPriceSsLocalStorage !== null) {
+            this._ss.V_AllProducts2CompWithNumOfTimes = JSON.parse(
+              decompress(SpecPriceSsLocalStorage)
+            );
+          }
+        }
+      }
+
+      /* 
+      const SpecPriceSsLocalStorage = localStorage.getItem('SpecPriceSs');
       if (
         SpecPriceSsLocalStorage !== null &&
         AllProductsPricess !== null &&
@@ -359,6 +378,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
         this._ss.V_AllProducts2CompWithNumOfTimes === null
       ) {
         this._ss.V_AllProducts2CompWithNumOfTimes = JSON.parse(decompress(SpecPriceSsLocalStorage));
+        this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices = JSON.parse(
+          decompress(AllProductsPricess)
+        );
+      }
+      */
+
+      if (
+        AllProductsPricess !== null &&
+        this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices === null
+      ) {
         this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices = JSON.parse(
           decompress(AllProductsPricess)
         );
@@ -4930,7 +4959,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
       getAllMGroups = keys.includes('MGroup');
 
-      await this._productsDbService.saveProductsToDB(recordset);
+      // await this._productsDbService.saveProductsToDB(recordset);
 
       const now = this.Date.toISOString();
       localStorage.setItem('lastupdate', JSON.stringify(now));
@@ -5103,7 +5132,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
             next: (res) => {
               if (typeof res === 'string' || !res.recordset) return resolve();
               this.SpecPriceSs = res.recordset;
+              this._ss.V_AllProducts2CompWithNumOfTimes = res.recordset;
 
+              // [IndexedDB Migration] Saving SpecPriceSs to IndexedDB
+              this._specPricesDbService.saveSpecPricesToDB(this.SpecPriceSs).then(() => {
+                resolve();
+              });
+
+              /* 
               try {
                 // V_AllProducts2Comp
                 localStorage.setItem('SpecPriceSs', compress(JSON.stringify(this.SpecPriceSs)));
@@ -5112,6 +5148,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
               }
 
               resolve();
+              */
             },
           });
       });

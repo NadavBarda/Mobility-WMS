@@ -4,4 +4,5 @@ export enum DbStores {
   ClientMivzas = 'clientMivzaStore',
   Images = 'imageStore',
   Products = 'productStore',
+  SpecPrices = 'specPriceStore',
 }

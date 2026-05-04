@@ -4,7 +4,7 @@ import { CustomerInformation } from '../Interfaces/SQL-morning-responses';
 import { LoginUser } from '../Interfaces/users';
 import { IndexedDBService } from './indexed-db.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
-import { lastValueFrom } from 'rxjs';
+import { firstValueFrom, lastValueFrom } from 'rxjs';
 import { DbStores } from '../DB/db-stores.enum';
 
 export const DB_KEYS = [
@@ -129,7 +129,8 @@ export class StorageService {
       const stores = Object.values(DbStores);
       for (const store of stores) {
         try {
-          await lastValueFrom(this._ngxIDB.clear(store));
+          // Using firstValueFrom to ensure we catch the emission and proceed
+          await firstValueFrom(this._ngxIDB.clear(store));
         } catch (e) {
           // Store might not exist, that's fine
         }

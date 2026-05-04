@@ -3,7 +3,7 @@ import { DbStores } from './db-stores.enum';
 
 export const dbConfig: DBConfig = {
   name: 'MobilityDB',
-  version: 25,
+  version: 26,
   objectStoresMeta: [
     {
       store: DbStores.Clients,
@@ -30,6 +30,11 @@ export const dbConfig: DBConfig = {
     },
     {
       store: DbStores.Products,
+      storeConfig: { keyPath: 'UniqueId', autoIncrement: false },
+      storeSchema: [],
+    },
+    {
+      store: DbStores.SpecPrices,
       storeConfig: { keyPath: 'UniqueId', autoIncrement: false },
       storeSchema: [],
     },

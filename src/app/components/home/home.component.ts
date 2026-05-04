@@ -264,7 +264,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
     this._ss.cleanupReports();
     if (!this._user.isLoggedIn()) {
-      this._storage.clearAllSavedData();
+      await this._storage.clearAllSavedData();
       this.router.navigate(['login']);
       return;
     }
@@ -566,7 +566,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
   }
 
   async deleteAndReload() {
-    this._storage.clearAllSavedData();
+    await this._storage.clearAllSavedData();
     location.reload();
   }
 
@@ -792,28 +792,30 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
       this._ss.UpdateUserLogged({ AgentID: this._ss.AgentIdConnected }).subscribe({
         next: (res) => {
-          this._ss.loginServiceDisconnected(this._ss.AgentIdConnected).subscribe((res: any) => {
-            this.HelpDisconnect = res.recordset;
+          this._ss
+            .loginServiceDisconnected(this._ss.AgentIdConnected)
+            .subscribe(async (res: any) => {
+              this.HelpDisconnect = res.recordset;
 
-            if (
-              this.HelpDisconnect.length === 0 ||
-              this.HelpDisconnect === null ||
-              this.HelpDisconnect === undefined ||
-              this.HelpDisconnect[0].Logged === '1' ||
-              res === 'RequestError' ||
-              res === 'ConnectionError'
-            ) {
-              alert('אין אפשרות להתנתק, ישנה תקלה בשרת');
-              this.Loading = false;
-              this.LoggoutPop = false;
-              this.DisconnectPop = false;
-            } else {
-              this._storage.clearAllSavedData();
-              setTimeout(() => {
-                window.location.reload();
-              }, 2500);
-            }
-          });
+              if (
+                this.HelpDisconnect.length === 0 ||
+                this.HelpDisconnect === null ||
+                this.HelpDisconnect === undefined ||
+                this.HelpDisconnect[0].Logged === '1' ||
+                res === 'RequestError' ||
+                res === 'ConnectionError'
+              ) {
+                alert('אין אפשרות להתנתק, ישנה תקלה בשרת');
+                this.Loading = false;
+                this.LoggoutPop = false;
+                this.DisconnectPop = false;
+              } else {
+                await this._storage.clearAllSavedData();
+                setTimeout(() => {
+                  window.location.reload();
+                }, 1000);
+              }
+            });
         },
         error: (err) => {
           alert('אין אפשרות להתנתק, ישנה תקלה בשרת');
@@ -1226,7 +1228,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
   @ViewChild('clickToLogoutElement', { static: true }) clickToLogoutElement: ElementRef;
 
-  private setupClickTracker() {
+  private async setupClickTracker() {
     let clickCount = 0;
     const CLICK_THRESHOLD = 14;
     const TIME_INTERVAL = 1600;
@@ -1235,16 +1237,15 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
     click$
       .pipe(
-        mergeMap((e: MouseEvent) => {
+        mergeMap(async (e: MouseEvent) => {
           clickCount++;
           if (clickCount >= CLICK_THRESHOLD) {
             this.LoggoutPop = true;
 
-            this._storage.clearAllSavedData().then(() => {
-              setTimeout(() => {
-                window.location.reload();
-              }, 500);
-            });
+            await this._storage.clearAllSavedData();
+            setTimeout(() => {
+              window.location.reload();
+            }, 500);
             return EMPTY;
           }
           return interval(TIME_INTERVAL).pipe(takeUntil(click$));
