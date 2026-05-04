@@ -4,6 +4,8 @@ import { catchError, firstValueFrom, timeout, throwError } from 'rxjs';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { DbStores } from '../../../DB/db-stores.enum';
 
+import { calculateOptimalChunkSize } from '../../utils/db-chunking';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -12,10 +14,25 @@ export class SpecPricesDbService {
 
   public async saveSpecPricesToDB(specPrices: GetAllPricesAll[]) {
     try {
-      const uniquePrices = this.prepareSpecPrices(specPrices);
+      const startTotal = performance.now();
 
+      const startPrep = performance.now();
+      const uniquePrices = this.prepareSpecPrices(specPrices);
+      console.log(
+        `[SpecPrices-DB] Preparation took: ${performance.now() - startPrep}ms for ${
+          uniquePrices.length
+        } items`
+      );
+
+      const startClear = performance.now();
       await this.clearSpecPricesStore();
+      console.log(`[SpecPrices-DB] Clearing store took: ${performance.now() - startClear}ms`);
+
+      const startSave = performance.now();
       await this.saveSpecPricesInBatches(uniquePrices);
+      console.log(`[SpecPrices-DB] Batch saving took: ${performance.now() - startSave}ms`);
+
+      console.log(`[SpecPrices-DB] Total save process took: ${performance.now() - startTotal}ms`);
     } catch (error) {
       console.error('[SpecPrices-DB] Fatal error during spec prices save:', error);
     }
@@ -51,18 +68,27 @@ export class SpecPricesDbService {
   }
 
   private async saveSpecPricesInBatches(dataToSave: GetAllPricesAll[]): Promise<void> {
-    const chunkSize = 500;
     const totalCount = dataToSave.length;
+    if (totalCount === 0) return;
+
+    const MB = 1024 * 1024;
+
+    const TARGET_CHUNK_SIZE_BYTES = 0.5 * MB;
+    const chunkSize = calculateOptimalChunkSize(dataToSave, TARGET_CHUNK_SIZE_BYTES, 30);
+
+    console.log(
+      `[SpecPrices-DB] Sampling complete. Optimal chunk size: ${chunkSize} items per ~${TARGET_CHUNK_SIZE_BYTES}`
+    );
 
     for (let i = 0; i < totalCount; i += chunkSize) {
-      const currentChunkIndex = Math.floor(i / chunkSize) + 1;
+      const chunkIndex = Math.floor(i / chunkSize) + 1;
       const chunk = dataToSave.slice(i, i + chunkSize);
 
       await firstValueFrom(
         this.dbService.bulkAdd(DbStores.SpecPrices, chunk).pipe(
-          timeout(40000),
+          timeout(60000),
           catchError((err) => {
-            console.error(`[SpecPrices-DB] Error in chunk ${currentChunkIndex}:`, err);
+            console.error(`[SpecPrices-DB] Error in chunk ${chunkIndex}:`, err);
             return throwError(() => err);
           })
         )

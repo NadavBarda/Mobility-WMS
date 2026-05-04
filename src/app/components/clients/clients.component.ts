@@ -143,13 +143,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
   logo = LOGO_TO_DISPLAY;
 
   AllProducts;
-  Loading = false;
+  Loading = true;
 
   isDevelopment = environment.development;
 
   readonly Date = new Date();
 
-  Status;
+  Status = 'טוען נתונים...';
   SearchErrorPop = false;
   OrderTypeList = false;
   shopFilterPop = false;
@@ -647,17 +647,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
       }));
     }
 
-    setTimeout(() => {
-      const selectedIndex = this.AllClients.findIndex(
-        (elem) => elem.ClientId === this._ss.ClientForRETURN
-      );
-      if (this.virtualScroll && selectedIndex > -1) {
-        this.virtualScroll.scrollToIndex(selectedIndex);
-      }
-      this.GeneralFunction();
-      this.saleService.getMivzaAll();
-    }, 101);
-
     const cityCounter: Record<string, number> = {};
 
     for (let x = 0; x < this.AllClientsSearch.length; x++) {
@@ -904,6 +893,20 @@ export class ClientsComponent implements OnInit, OnDestroy {
     // 		}
     // 	}
     // });
+    if (this.Updating === 'false') {
+      await this.GeneralFunction();
+      this.saleService.getMivzaAll();
+      this.Loading = false;
+
+      setTimeout(() => {
+        const selectedIndex = this.AllClients.findIndex(
+          (elem) => elem.ClientId === this._ss.ClientForRETURN
+        );
+        if (this.virtualScroll && selectedIndex > -1) {
+          this.virtualScroll.scrollToIndex(selectedIndex);
+        }
+      }, 100);
+    }
   }
 
   ngOnDestroy(): void {
@@ -1212,89 +1215,92 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   OpenOrder;
 
-  GeneralFunction() {
+  async GeneralFunction() {
     const datetime = Intl.DateTimeFormat('en-IL', {
       dateStyle: 'short',
       timeStyle: 'medium',
       timeZone: 'Israel',
     }).format;
 
-    setTimeout(() => {
-      let temporaryArrayForExtraTeudaTypesFromCustomerInformation = [];
+    await new Promise<void>((resolve) => {
+      setTimeout(() => {
+        let temporaryArrayForExtraTeudaTypesFromCustomerInformation = [];
 
-      if (this.SearchExtraTeudaTypeFromSave?.length) {
-        temporaryArrayForExtraTeudaTypesFromCustomerInformation = (
-          this.SearchExtraTeudaTypeFromSave as string
-        ).split(',');
-      }
-      if (this._doctype.doctypesSet.size) {
-        temporaryArrayForExtraTeudaTypesFromCustomerInformation = [
-          ...new Set([
-            ...temporaryArrayForExtraTeudaTypesFromCustomerInformation,
-            ...this._doctype.doctypesSet,
-          ]),
+        if (this.SearchExtraTeudaTypeFromSave?.length) {
+          temporaryArrayForExtraTeudaTypesFromCustomerInformation = (
+            this.SearchExtraTeudaTypeFromSave as string
+          ).split(',');
+        }
+        if (this._doctype.doctypesSet.size) {
+          temporaryArrayForExtraTeudaTypesFromCustomerInformation = [
+            ...new Set([
+              ...temporaryArrayForExtraTeudaTypesFromCustomerInformation,
+              ...this._doctype.doctypesSet,
+            ]),
+          ];
+        }
+
+        const allDoctypesToGoOver = [
+          ...new Set([...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation]),
         ];
-      }
+        for (let x = 0; x < this.AllClients.length; x++) {
+          const { ClientId, company } = this.AllClients[x];
+          const string = 'AllOrder' + ClientId;
 
-      const allDoctypesToGoOver = [
-        ...new Set([...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation]),
-      ];
-      for (let x = 0; x < this.AllClients.length; x++) {
-        const { ClientId, company } = this.AllClients[x];
-        const string = 'AllOrder' + ClientId;
+          for (const teudaType of allDoctypesToGoOver) {
+            const ls = localStorage.getItem(string + teudaType + company);
 
-        for (const teudaType of allDoctypesToGoOver) {
-          const ls = localStorage.getItem(string + teudaType + company);
+            if (!ls) continue;
+            const parsed: any[] = JSON.parse(ls);
 
-          if (!ls) continue;
-          const parsed: any[] = JSON.parse(ls);
+            if (parsed[0].failed) {
+              this.AllClients[x].Failed = true;
+              this.failedTeudotArray.push(parsed);
+            }
 
-          if (parsed[0].failed) {
-            this.AllClients[x].Failed = true;
-            this.failedTeudotArray.push(parsed);
-          }
+            if (
+              this._doctype.doesHaveExtraDoctypeDefinitions() &&
+              this._doctype.doctypesDefinitions.length
+            ) {
+              if (this._doctype.typesOfDoctypes.order.has(+teudaType)) {
+                const total = parsed.reduce((p, c) => +p + c.TeudaTotalRow, 0);
+                this.AllClients[x].Azmana =
+                  datetime(new Date(parsed[0].TeudaCreateDate)) +
+                  ' - ' +
+                  new ToNormalNumberPipe().transform(total, 0, true);
+              } else if (this._doctype.typesOfDoctypes.return.has(+teudaType)) {
+                this.AllClients[x].Ahzara = datetime(new Date(parsed[0].TeudaCreateDate));
+              } else if (this._doctype.typesOfDoctypes.virtual.has(+teudaType)) {
+                this.AllClients[x].Azaha = datetime(new Date(parsed[0].TeudaCreateDate));
+              }
+              continue;
+            }
 
-          if (
-            this._doctype.doesHaveExtraDoctypeDefinitions() &&
-            this._doctype.doctypesDefinitions.length
-          ) {
-            if (this._doctype.typesOfDoctypes.order.has(+teudaType)) {
+            if (+teudaType === DEFAULT_VIRTUAL_DOCTYPE) {
+              this.AllClients[x].Azaha = datetime(new Date(parsed[0].TeudaCreateDate));
+            }
+
+            if (+teudaType === DEFAULT_RETURN_DOCTYPE) {
+              this.AllClients[x].Ahzara = datetime(new Date(parsed[0].TeudaCreateDate));
+            }
+
+            if (
+              allDoctypesToGoOver
+                .filter((t) => +t !== DEFAULT_VIRTUAL_DOCTYPE && +t !== DEFAULT_RETURN_DOCTYPE)
+                .includes(teudaType)
+            ) {
               const total = parsed.reduce((p, c) => +p + c.TeudaTotalRow, 0);
               this.AllClients[x].Azmana =
                 datetime(new Date(parsed[0].TeudaCreateDate)) +
                 ' - ' +
                 new ToNormalNumberPipe().transform(total, 0, true);
-            } else if (this._doctype.typesOfDoctypes.return.has(+teudaType)) {
-              this.AllClients[x].Ahzara = datetime(new Date(parsed[0].TeudaCreateDate));
-            } else if (this._doctype.typesOfDoctypes.virtual.has(+teudaType)) {
-              this.AllClients[x].Azaha = datetime(new Date(parsed[0].TeudaCreateDate));
+              continue;
             }
-            continue;
-          }
-
-          if (+teudaType === DEFAULT_VIRTUAL_DOCTYPE) {
-            this.AllClients[x].Azaha = datetime(new Date(parsed[0].TeudaCreateDate));
-          }
-
-          if (+teudaType === DEFAULT_RETURN_DOCTYPE) {
-            this.AllClients[x].Ahzara = datetime(new Date(parsed[0].TeudaCreateDate));
-          }
-
-          if (
-            allDoctypesToGoOver
-              .filter((t) => +t !== DEFAULT_VIRTUAL_DOCTYPE && +t !== DEFAULT_RETURN_DOCTYPE)
-              .includes(teudaType)
-          ) {
-            const total = parsed.reduce((p, c) => +p + c.TeudaTotalRow, 0);
-            this.AllClients[x].Azmana =
-              datetime(new Date(parsed[0].TeudaCreateDate)) +
-              ' - ' +
-              new ToNormalNumberPipe().transform(total, 0, true);
-            continue;
           }
         }
-      }
-    }, 200);
+        resolve();
+      }, 200);
+    });
   }
 
   show: { [key: number]: boolean } = {};
@@ -5134,8 +5140,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
               this.SpecPriceSs = res.recordset;
               this._ss.V_AllProducts2CompWithNumOfTimes = res.recordset;
 
+              const starttime = performance.now();
+
               // [IndexedDB Migration] Saving SpecPriceSs to IndexedDB
               this._specPricesDbService.saveSpecPricesToDB(this.SpecPriceSs).then(() => {
+                const endtime = performance.now();
+                console.log(
+                  `Time taken to save SpecPriceSs to IndexedDB: ${
+                    (endtime - starttime) / 1000
+                  } seconds`
+                );
                 resolve();
               });
 
