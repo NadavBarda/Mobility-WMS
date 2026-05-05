@@ -117,6 +117,7 @@ import { OrderFromArmoryPopupComponent } from '../order-from-armory-popup/order-
 import { EmailShirionPopupComponent } from '../email-shirion-popup/email-shirion-popup.component';
 import { SaleService } from 'src/app/features/client/services/sale.service';
 import { ProductsDbService } from 'src/app/shared/services/db/products.service';
+import { SpecPricesDbService } from 'src/app/shared/services/db/spec-prices.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
 
@@ -150,6 +151,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   private _products = inject(ProductsService);
   private _sale = inject(SaleService);
   private productsDbService = inject(ProductsDbService);
+  private specPricesDbService = inject(SpecPricesDbService);
 
   get isShrion() {
     return this._ss.DocTypeShrion;
@@ -1254,11 +1256,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
           }, 10000);
         }
 
-        this.prices$ = this._ss
-          .GetAllPrices()
+        this.prices$ = this.specPricesDbService
+          .getSpecPricesObservable(this._ss.OneClientInfo.ClientId, this._ss.OneClientInfo.company)
           .pipe(takeUntil(this.destroy$))
           .subscribe({
-            next: async (res: any) => {
+            next: async (res) => {
               if (this._ss.CustomerInformation.SkipRequest === '2') {
                 clearTimeout(this.timeoutID);
               }
@@ -1267,7 +1269,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               this.Mode = true;
 
-              this._ss.SpecPriceSs = res.recordset;
+              this._ss.SpecPriceSs = res;
 
               if (
                 this._ss.SpecPriceSs.length &&

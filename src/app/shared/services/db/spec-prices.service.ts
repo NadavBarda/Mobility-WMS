@@ -1,8 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { GetAllPricesAll } from '@interfaces/SQL-morning-responses';
-import { catchError, firstValueFrom, timeout, throwError } from 'rxjs';
+import { catchError, firstValueFrom, timeout, throwError, map, Observable, of } from 'rxjs';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { DbStores } from '../../../DB/db-stores.enum';
+import { StoreService } from '../../../services/store.service';
+import { OnlineStatusService } from '../../../services/online-status.service';
 
 import { calculateOptimalChunkSize } from '../../utils/db-chunking';
 
@@ -10,7 +12,9 @@ import { calculateOptimalChunkSize } from '../../utils/db-chunking';
   providedIn: 'root',
 })
 export class SpecPricesDbService {
-  dbService = inject(NgxIndexedDBService);
+  private dbService = inject(NgxIndexedDBService);
+  private storeService = inject(StoreService);
+  private onlineStatusService = inject(OnlineStatusService);
 
   public async saveSpecPricesToDB(specPrices: GetAllPricesAll[]) {
     try {
@@ -114,5 +118,34 @@ export class SpecPricesDbService {
       console.error('[SpecPrices-DB] Error counting spec prices:', error);
       return false;
     }
+  }
+
+  public getSpecPricesObservable(clientId: string, company: number): Observable<GetAllPricesAll[]> {
+    if (!clientId || !company) return of([]);
+
+    const isOnline = this.onlineStatusService.networkStatus$.value;
+
+    return isOnline
+      ? this.fetchFromNetwork(clientId, company)
+      : this.fetchFromDb(clientId, company);
+  }
+
+  private fetchFromNetwork(clientId: string, company: number): Observable<GetAllPricesAll[]> {
+    return this.storeService.GetAllPrices({ client: clientId, company }).pipe(
+      map((res: any) => {
+        const data = res.recordset || [];
+        return data;
+      }),
+      catchError((err) => {
+        console.error('[SpecPrices-DB] Online request failed, falling back to DB:', err);
+        return this.fetchFromDb(clientId, company);
+      })
+    );
+  }
+
+  private fetchFromDb(clientId: string, company: number): Observable<GetAllPricesAll[]> {
+    return this.dbService
+      .getAllByIndex<GetAllPricesAll>(DbStores.SpecPrices, 'ClientId', IDBKeyRange.only(clientId))
+      .pipe(map((prices) => prices.filter((p) => Number(p.company) === Number(company))));
   }
 }
