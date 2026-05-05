@@ -1280,26 +1280,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 return;
               }
 
-              for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
-                this._ss.SpecPriceSs[z].present = { icon: true, showContent: false };
-                let strid = this._ss.SpecPriceSs[z].ProductId;
-                this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase();
-                this._ss.SpecPriceSs[z].TeudaQuantity = 0;
-                this._ss.SpecPriceSs[z].TeudaPackQuantity = 0;
-                this._ss.SpecPriceSs[z].TeudaBonusQuantity = 0;
-                this._ss.SpecPriceSs[z].ChangePrice = this._ss.SpecPriceSs[z].NetPrice;
-                this._ss.SpecPriceSs[z].ChangeDiscount = this._ss.SpecPriceSs[z].discount;
-                this._ss.SpecPriceSs[z].TeudaTotalRow = 0;
-                this._ss.SpecPriceSs[z].Heara = '';
-                this._ss.SpecPriceSs[z].ShowPrice = this._ss.SpecPriceSs[z].Price;
+              for (const element of this._ss.SpecPriceSs) {
+                element.present = { icon: true, showContent: false };
+                const strid = element.ProductId;
+                element.ProductId = strid.toString().toLowerCase();
+                element.TeudaQuantity = 0;
+                element.TeudaPackQuantity = 0;
+                element.TeudaBonusQuantity = 0;
+                element.ChangePrice = element.NetPrice;
+                element.ChangeDiscount = element.discount;
+                element.TeudaTotalRow = 0;
+                element.Heara = '';
+                element.ShowPrice = element.Price;
               }
 
               this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.SpecPriceSs;
-
-              console.log({
-                _ssSpecPriceSs: this._ss.SpecPriceSs,
-                AllProductsSearch: this.AllProductsSearch,
-              });
 
               // Order of products is important
               const map = new Map();
@@ -1309,9 +1304,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 return prev;
               }, map);
 
-              for (let i = 0; i < this._ss.SpecPriceSs.length; i++) {
-                const product = this._ss.SpecPriceSs[i];
-
+              for (const product of this._ss.SpecPriceSs) {
                 if (prodMapObj.has(product.ProductId)) {
                   const prod = prodMapObj.get(product.ProductId);
                   if (prod.passedCustGroup) {
@@ -1327,14 +1320,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 this._ss.CustomerInformation.KeepOfflinePrice !== '1' &&
                 this.AllOrder.length > 0
               ) {
-                for (let x = 0; x < this.AllOrder.length; x++) {
-                  const order = this.AllOrder[x];
+                for (const order of this.AllOrder) {
                   if (order.Price !== order.PermPrice) continue;
                   const productID = (order.ProductId || '').toLowerCase();
-                  for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
-                    if (productID === (this._ss.SpecPriceSs[y].ProductId || '').toLowerCase()) {
-                      order.Price = this._ss.SpecPriceSs[y].NetPrice;
-                      order.ChangeDiscount = this._ss.SpecPriceSs[y].discount;
+                  for (const specPrice of this._ss.SpecPriceSs) {
+                    if (productID === (specPrice.ProductId || '').toLowerCase()) {
+                      order.Price = specPrice.NetPrice;
+                      order.ChangeDiscount = specPrice.discount;
                     }
                   }
                 }
@@ -1342,9 +1334,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               if (this._ss.OneClientInfo.Cm !== '0') {
                 // if want to skip migvan filter
-                for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
-                  if (!this.FilterMigvanFilter[m].it) continue;
-                  const migvanProductID = this.FilterMigvanFilter[m].it.toLowerCase();
+                for (const migvanItem of this.FilterMigvanFilter) {
+                  if (!migvanItem.it) continue;
+                  const migvanProductID = migvanItem.it.toLowerCase();
                   const data = this._ss.SpecPriceSs.find(
                     (ob) => (ob.ProductId || '').toLowerCase() === migvanProductID
                   );
@@ -1362,14 +1354,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 const orderMigvan = [];
                 if (this._ss.CustomerInformation.KeepOfflinePrice !== '1') {
-                  for (let x = 0; x < this.AllOrder.length; x++) {
+                  for (const order of this.AllOrder) {
                     const data = this._ss.SpecPriceSs.find(
                       (ob) =>
-                        (ob.ProductId || '').toLowerCase() ===
-                        (this.AllOrder[x].ProductId || '').toLowerCase()
+                        (ob.ProductId || '').toLowerCase() === (order.ProductId || '').toLowerCase()
                     );
                     if (data) {
-                      orderMigvan.push(this.AllOrder[x]);
+                      orderMigvan.push(order);
                     }
                   }
                 }
@@ -1766,13 +1757,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
             }
 
             for (let x = 0; x < this._ss.V_AllProducts2CompWithNumOfTimes.length; x++) {
+              const element = this._ss.V_AllProducts2CompWithNumOfTimes[x];
               if (
-                this._ss.V_AllProducts2CompWithNumOfTimes[x].ClientId ===
-                  this._ss.OneClientInfo.ClientId &&
-                this._ss.V_AllProducts2CompWithNumOfTimes[x].company ===
-                  this._ss.OneClientInfo.company
+                element.ClientId === this._ss.OneClientInfo.ClientId &&
+                element.company === this._ss.OneClientInfo.company
               ) {
-                this._ss.SpecPriceSs.push(this._ss.V_AllProducts2CompWithNumOfTimes[x]);
+                this._ss.SpecPriceSs.push(element);
               }
             }
 
@@ -1790,28 +1780,26 @@ export class ProductsComponent implements OnInit, OnDestroy {
               }
             }
 
-            for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
-              this._ss.SpecPriceSs[z].present = { icon: true, showContent: false };
-              // this._ss.SpecPriceSs[z].ProductIdNoChange = this._ss.SpecPriceSs[z].ProductId
-              let strid = this._ss.SpecPriceSs[z].ProductId;
-              // this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
-              this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase();
-              this._ss.SpecPriceSs[z].TeudaQuantity = 0;
-              this._ss.SpecPriceSs[z].TeudaPackQuantity = 0;
-              this._ss.SpecPriceSs[z].TeudaBonusQuantity = 0;
-              this._ss.SpecPriceSs[z].ChangePrice = this._ss.SpecPriceSs[z].NetPrice;
-              this._ss.SpecPriceSs[z].ChangeDiscount = this._ss.SpecPriceSs[z].discount;
-              this._ss.SpecPriceSs[z].TeudaTotalRow = 0;
-              this._ss.SpecPriceSs[z].Heara = '';
-              this._ss.SpecPriceSs[z].ShowPrice = this._ss.SpecPriceSs[z].Price;
+            for (const specPrice of this._ss.SpecPriceSs) {
+              specPrice.present = { icon: true, showContent: false };
+              const strid = specPrice.ProductId;
+              specPrice.ProductId = strid.toString().toLowerCase();
+              specPrice.TeudaQuantity = 0;
+              specPrice.TeudaPackQuantity = 0;
+              specPrice.TeudaBonusQuantity = 0;
+              specPrice.ChangePrice = specPrice.NetPrice;
+              specPrice.ChangeDiscount = specPrice.discount;
+              specPrice.TeudaTotalRow = 0;
+              specPrice.Heara = '';
+              specPrice.ShowPrice = specPrice.Price;
             }
 
             this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.SpecPriceSs;
 
-            for (let x = 0; x < this._ss.SpecPriceSs.length; x++) {
-              for (let y = 0; y < this.AllProductsSearch.length; y++) {
-                if (this._ss.SpecPriceSs[x].ProductId === this.AllProductsSearch[y].ProductId) {
-                  this.AllProductsSearch[y] = this._ss.SpecPriceSs[x];
+            for (const specPrice of this._ss.SpecPriceSs) {
+              for (let product of this.AllProductsSearch) {
+                if (specPrice.ProductId === product.ProductId) {
+                  product = specPrice;
                 }
               }
             }
@@ -1819,13 +1807,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
             if (this._ss.CustomerInformation.KeepOfflinePrice !== '1') {
               if (this.AllOrder.length > 0) {
                 for (let x = 0; x < this.AllOrder.length; x++) {
-                  for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
+                  const order = this.AllOrder[x];
+                  for (const specPrice of this._ss.SpecPriceSs) {
                     if (
-                      this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId &&
-                      this.AllOrder[x].Price === this.AllOrder[x].PermPrice
+                      order.ProductId === specPrice.ProductId &&
+                      order.Price === order.PermPrice
                     ) {
-                      this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice;
-                      this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount;
+                      order.Price = specPrice.NetPrice;
+                      order.ChangeDiscount = specPrice.discount;
                     }
                   }
                 }
@@ -2074,12 +2063,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
       }
 
       for (let x = 0; x < this._ss.V_AllProducts2CompWithNumOfTimes.length; x++) {
+        const element = this._ss.V_AllProducts2CompWithNumOfTimes[x];
         if (
-          this._ss.V_AllProducts2CompWithNumOfTimes[x].ClientId ===
-            this._ss.OneClientInfo.ClientId &&
-          this._ss.V_AllProducts2CompWithNumOfTimes[x].company === this._ss.OneClientInfo.company
+          element.ClientId === this._ss.OneClientInfo.ClientId &&
+          element.company === this._ss.OneClientInfo.company
         ) {
-          this._ss.SpecPriceSs.push(this._ss.V_AllProducts2CompWithNumOfTimes[x]);
+          this._ss.SpecPriceSs.push(element);
         }
       }
 
@@ -2096,19 +2085,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
         this.AllProductsSearch[x] = specPriceSsWithNumOfTimes[this.AllProductsSearch[x].ProductId];
       }
 
-      for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
-        this._ss.SpecPriceSs[z].present = { icon: true, showContent: false };
-        let strid = this._ss.SpecPriceSs[z].ProductId;
+      for (const specPrice of this._ss.SpecPriceSs) {
+        specPrice.present = { icon: true, showContent: false };
+        let strid = specPrice.ProductId;
         // this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
-        this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase();
-        this._ss.SpecPriceSs[z].TeudaQuantity = 0;
-        this._ss.SpecPriceSs[z].TeudaPackQuantity = 0;
-        this._ss.SpecPriceSs[z].TeudaBonusQuantity = 0;
-        this._ss.SpecPriceSs[z].ChangePrice = this._ss.SpecPriceSs[z].NetPrice;
-        this._ss.SpecPriceSs[z].ChangeDiscount = this._ss.SpecPriceSs[z].discount;
-        this._ss.SpecPriceSs[z].TeudaTotalRow = 0;
-        this._ss.SpecPriceSs[z].Heara = '';
-        this._ss.SpecPriceSs[z].ShowPrice = this._ss.SpecPriceSs[z].Price;
+        specPrice.ProductId = strid.toString().toLowerCase();
+        specPrice.TeudaQuantity = 0;
+        specPrice.TeudaPackQuantity = 0;
+        specPrice.TeudaBonusQuantity = 0;
+        specPrice.ChangePrice = specPrice.NetPrice;
+        specPrice.ChangeDiscount = specPrice.discount;
+        specPrice.TeudaTotalRow = 0;
+        specPrice.Heara = '';
+        specPrice.ShowPrice = specPrice.Price;
       }
 
       this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.SpecPriceSs;
@@ -2133,13 +2122,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
       if (this._ss.CustomerInformation.KeepOfflinePrice !== '1') {
         if (this.AllOrder.length > 0) {
           for (let x = 0; x < this.AllOrder.length; x++) {
-            for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
-              if (
-                this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId &&
-                this.AllOrder[x].Price === this.AllOrder[x].PermPrice
-              ) {
-                this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice;
-                this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount;
+            const order = this.AllOrder[x];
+            for (const specPrice of this._ss.SpecPriceSs) {
+              if (order.ProductId === specPrice.ProductId && order.Price === order.PermPrice) {
+                order.Price = specPrice.NetPrice;
+                order.ChangeDiscount = specPrice.discount;
               }
             }
           }
@@ -8399,7 +8386,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
   handleSortWhenEnter() {
     if (this._ss.BackToProductsFromTeuda) {
-      // Might be duplicate of  if (this._ss.SpecPriceSs !== null) in ngoninit
       this.ChoosenSection = this._ss.BackToProductsFromTeudaSectionName;
       return;
     }
@@ -9837,7 +9823,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
         for (let z = 0; z < this.AllProductsSearch.length; z++) {
           this.AllProductsSearch[z].present = { icon: true, showContent: false };
           let strid = this.AllProductsSearch[z].ProductId;
-          // this.AllProductsSearch[z].Product_Name = str.toString().toLowerCase()
           this.AllProductsSearch[z].ProductId = strid.toString().toLowerCase();
           this.AllProductsSearch[z].TeudaQuantity = 0;
           this.AllProductsSearch[z].TeudaPackQuantity = 0;
