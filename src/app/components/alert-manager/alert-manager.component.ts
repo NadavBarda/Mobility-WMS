@@ -47,6 +47,7 @@ import { DoctypeService } from 'src/app/services/doctype.service';
 import { environment } from 'src/environments/environment';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { displayFn } from '@utils/display_functions/displayFn';
+import { AlertManagerService } from '@services/alert-manager.service';
 
 // type MsgText = typeof text[number];
 const activeArray = ['0', '1', '2'] as const;
@@ -91,6 +92,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
   private _loading = inject(LoadingService);
   private _doctype = inject(DoctypeService);
   private _bottomPopup = inject(BottomPopupService);
+  private _alertManager = inject(AlertManagerService);
 
   constructor() {}
 
@@ -221,6 +223,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
   historyBackTwice = this.acr.snapshot.queryParams['backTwice'];
 
   finishedSettingUpAllInformation$ = new BehaviorSubject<boolean>(false);
+
+  selectedFile: File | null = null;
 
   // isAllocationPage = location.pathname.includes('allocation');
   // allocationPopupOpen = false;
@@ -403,6 +407,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
     this.alertSuccess = false;
     this.form.enable();
     this.showHideFilterPopup(false);
+    this.selectedFile = null;
   }
 
   refreshAlerts() {
@@ -606,6 +611,12 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
     );
   }
 
+  onFileSelected(event: any) {
+    const file: File = event.target.files[0];
+    if (!file) return;
+    this.selectedFile = file;
+  }
+
   async handleFormSubmit() {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
@@ -680,6 +691,23 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
     const body: AlertPostBody = { ...alertBody, JSON: JSON.stringify(alertBody.JSON) };
 
+    if (MsgType === '7000' && this.selectedFile) {
+      this._loading.changeLoadingStatuses({ isLoading: true });
+
+      alertBody.JSON = { ...alertBody.JSON, imageName: this.selectedFile.name };
+
+      console.log(alertBody);
+
+      const uploadSuccess = await firstValueFrom(
+        this._alertManager.handleFileUpload(this.selectedFile)
+      );
+      if (!uploadSuccess) {
+        this._loading.changeLoadingStatuses({ isLoading: false });
+        alert('העלאת תמונה נכשלה, ההתראה לא נוצרה');
+        return;
+      }
+    }
+
     if (this.isEdittingAlert) {
       await this.handlePatchAlert(this.selectedAlertID, body);
       return;
@@ -704,6 +732,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
         }));
 
         this.form.reset();
+        this.selectedFile = null;
         this.refreshAlerts();
         localStorage.setItem('Alerts', compress(JSON.stringify(this.allAlerts)));
       },

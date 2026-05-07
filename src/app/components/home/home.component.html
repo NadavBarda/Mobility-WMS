@@ -214,6 +214,18 @@
                   <img src="/assets/images/customers.svg" alt="mobility" />
                   <div class="menu__item-text">ספקים</div>
                 </div>
+
+                <div
+                  class="menu__item"
+                  *ngIf="Admin?.toLowerCase().includes('orderm')"
+                  (click)="handleNavigateToDasboardTwo()"
+                  tabindex="0"
+                  role="button"
+                >
+                  <img src="/assets/images/reports.svg" alt="mobility" />
+                  <div class="menu__item-text">ניהול הזמנות</div>
+                </div>
+
                 <ng-container *ngIf="!willNeedToUpdate">
                   <div
                     class="menu__item"

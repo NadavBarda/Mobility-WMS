@@ -218,6 +218,30 @@
                   </mat-select>
                   <mat-error>שדה חסר או אינו תקין</mat-error>
                 </mat-form-field>
+
+                <div
+                  *ngIf="form.controls.MsgType.value === '7000'"
+                  class="flex justify-between align-center"
+                  style="border: 1px solid #ccc; padding: 10px; border-radius: 4px"
+                >
+                  <input
+                    type="file"
+                    class="file-input"
+                    (change)="onFileSelected($event)"
+                    #fileUpload
+                    hidden
+                  />
+                  <span style="font-size: 14px">{{ selectedFile?.name || "לא נבחרה תמונה" }}</span>
+                  <button
+                    mat-stroked-button
+                    color="primary"
+                    (click)="fileUpload.click()"
+                    type="button"
+                  >
+                    <mat-icon>image</mat-icon>
+                    בחר תמונה
+                  </button>
+                </div>
                 <mat-form-field color="primary" *ngIf="shouldAllowPercentagePerTeuda$ | async">
                   <mat-label>אחוז רווחיות</mat-label>
                   <input
@@ -283,6 +307,7 @@
                     </mat-chip-list>
                   </ng-container>
                 </ng-container>
+
                 <ng-container *ngIf="(shouldAllowAgentSelection$ | async) && !isOnlyAgentAlerts">
                   <mat-checkbox formControlName="shouldAffectAllAgents" color="primary"
                     >כל הסוכנים</mat-checkbox
