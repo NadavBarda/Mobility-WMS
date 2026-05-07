@@ -188,8 +188,14 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
         // }
 
         if (alerts.status === 'fulfilled' && alerts.value.ok) {
+          console.log('alerts');
+
           alerts.value.json().then((bod) => {
+            console.log(bod.recordset);
+
             if (bod.recordset?.[0]?.res === 1) {
+              console.log('1');
+
               this.adminReportsAvailable.alerts = true;
             }
           });

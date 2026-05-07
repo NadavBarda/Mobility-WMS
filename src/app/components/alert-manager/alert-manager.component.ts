@@ -606,6 +606,19 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
     );
   }
 
+  // handleFileUpload(file: File): Observable<boolean> {
+  //     const fd = new FormData();
+  //     fd.append(file.name, file);
+
+  //     return this.http.post(`${this._ss.CustomerInformation.CustServer}/mobil/new-image/alerts`, fd).pipe(
+  //       map(() => true), // If the response is successful, return true
+  //       catchError(error => {
+  //         console.log(error);
+  //         return from([false]);
+  //       }),
+  //     );
+  //   }
+
   async handleFormSubmit() {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;

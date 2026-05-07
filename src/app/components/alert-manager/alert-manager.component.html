@@ -283,6 +283,13 @@
                     </mat-chip-list>
                   </ng-container>
                 </ng-container>
+
+                <div *ngIf="form.get('MsgType')?.value === '7000'">
+                  <button mat-raised-button color="primary">בחר תמונה</button>
+                  <input type="file" style="display: none" />
+                  <span *ngIf="true">{{ "selectedFile.name" }}</span>
+                </div>
+
                 <ng-container *ngIf="(shouldAllowAgentSelection$ | async) && !isOnlyAgentAlerts">
                   <mat-checkbox formControlName="shouldAffectAllAgents" color="primary"
                     >כל הסוכנים</mat-checkbox
