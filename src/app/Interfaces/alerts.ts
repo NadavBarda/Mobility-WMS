@@ -7,6 +7,17 @@ export const alertActivity = {
   byDate: '2',
 } as const;
 
+export type JSON_Data = {
+  clients?: string[];
+  agents?: string[];
+  time?: string;
+  date?: { start: string; end: string };
+  block?: boolean;
+  doctypes?: number[];
+  selectProfit?: number;
+  imageName?: string;
+};
+
 export type Alert = {
   ID: number;
   Msg: string;
@@ -17,15 +28,7 @@ export type Alert = {
   CreateDate: string;
   Company: number;
   Name: string;
-  JSON: {
-    clients?: string[];
-    agents?: string[];
-    time?: string;
-    date?: { start: string; end: string };
-    block?: boolean;
-    doctypes?: number[];
-    selectProfit?: number;
-  };
+  JSON: JSON_Data;
 };
 
 // before JSON.parse()
@@ -33,7 +36,7 @@ export type AlertInDatabase = {
   [K in keyof Alert]: K extends 'JSON' ? string : Alert[K];
 };
 
-export interface AlertPostBody extends AtLeast<Alert, 'Msg'> {
+export interface AlertPostBody extends Omit<AtLeast<Alert, 'Msg'>, 'JSON'> {
   JSON: string;
 }
 /**
