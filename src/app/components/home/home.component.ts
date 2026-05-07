@@ -632,6 +632,9 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
   handleNavigateToAdminDashboard() {
     this.router.navigate(['mobilitydashbord']);
   }
+  handleNavigateToDasboardTwo() {
+    this.router.navigate(['mobilitydashbord2']);
+  }
 
   deleteLocalstorageAfterFetchingAllClients() {
     localStorage.removeItem('refresh');
