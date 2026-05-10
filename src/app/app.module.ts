@@ -241,6 +241,7 @@ import { dbConfig } from './DB/ngx-db.config';
 import { OfflineImagePipe } from './Pipes/offline-image.pipe';
 import { EmailShirionPopupComponent } from './components/email-shirion-popup/email-shirion-popup.component';
 import { StockPopupComponent } from './components/stock-popup/stock-popup.component';
+import { AlertDialogImageComponent } from './components/alert-dialog-image/alert-dialog-image.component';
 
 @NgModule({
   declarations: [
@@ -452,6 +453,7 @@ import { StockPopupComponent } from './components/stock-popup/stock-popup.compon
     OrderHeaderComponent,
     ProductSearchPopupComponent,
     OfflineImagePipe,
+    AlertDialogImageComponent,
   ],
   imports: [
     EmailShirionPopupComponent,

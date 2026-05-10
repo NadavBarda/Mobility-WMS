@@ -689,9 +689,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
       alertBody.JSON = { ...alertBody.JSON, selectProfit: percentagePerTeuda };
     }
 
-    const body: AlertPostBody = { ...alertBody, JSON: JSON.stringify(alertBody.JSON) };
-
-    if (MsgType === '7000' && this.selectedFile) {
+    if (MsgType === '7000') {
       this._loading.changeLoadingStatuses({ isLoading: true });
 
       alertBody.JSON = { ...alertBody.JSON, imageName: this.selectedFile.name };
@@ -707,6 +705,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
         return;
       }
     }
+    const body: AlertPostBody = { ...alertBody, JSON: JSON.stringify(alertBody.JSON) };
 
     if (this.isEdittingAlert) {
       await this.handlePatchAlert(this.selectedAlertID, body);

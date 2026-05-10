@@ -14,14 +14,17 @@ export class AlertManagerService {
 
   handleFileUpload(file: File): Observable<boolean> {
     const fd = new FormData();
-    fd.append(file.name, file);
+
+    // Use 'file' as the key, and pass the file object.
+    // The browser will handle the filename automatically.
+    fd.append('file', file);
 
     return this.http
       .post(`${this._ss.CustomerInformation.CustServer}/mobil/new-image/alerts`, fd)
       .pipe(
-        map(() => true), // If the response is successful, return true
+        map(() => true),
         catchError((error) => {
-          console.log(error);
+          console.error('Upload error:', error);
           return from([false]);
         })
       );

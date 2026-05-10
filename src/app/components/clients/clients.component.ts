@@ -673,6 +673,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
       return;
     }
     this._alert.handleAlertLogic(msgTypeTypes.afterUpdateLocal);
+    this._alert.handleAlertLogic(msgTypeTypes.newImage);
 
     // disable sendAll if profit/sendTeudaScreen alerts exist
     // TODO remove this logic after add blocking/profit calculation to sendAll

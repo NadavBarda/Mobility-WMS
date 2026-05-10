@@ -3,6 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, map } from 'rxjs';
 import { AlertDialogComponent } from '../components/alert-dialog/alert-dialog.component';
+import { AlertDialogImageComponent } from '../components/alert-dialog-image/alert-dialog-image.component';
 import { Alert, MsgType, MsgTypeOptions } from '../Interfaces/alerts';
 import { IsAlertActivePipe } from '../Pipes/is-alert-active.pipe';
 import { StoreService } from './store.service';
@@ -138,8 +139,11 @@ export class AlertService {
     alerts: Alert[],
     filterBy: typeof MsgType[keyof typeof MsgType]['msgType']
   ) {
-    this.dialog.open(AlertDialogComponent, {
-      width: '400px',
+    const isImageAlert = alerts.some((al) => al.MsgType === '7000');
+    const component: any = isImageAlert ? AlertDialogImageComponent : AlertDialogComponent;
+
+    this.dialog.open(component, {
+      width: isImageAlert ? '600px' : '400px',
       data: { alerts },
     });
 
@@ -192,8 +196,11 @@ export class AlertService {
       alert = alert.map((msg) => ({ ...dummyAlert, Msg: msg }));
     }
 
-    const dialogRef = this.dialog.open(AlertDialogComponent, {
-      width: '400px',
+    const isImageAlert = alert.some((al) => al.MsgType === '7000');
+    const component: any = isImageAlert ? AlertDialogImageComponent : AlertDialogComponent;
+
+    const dialogRef = this.dialog.open(component, {
+      width: isImageAlert ? '600px' : '400px',
       data: { alerts: alert, ...options },
       disableClose: options?.disableBackdropClick,
     });
