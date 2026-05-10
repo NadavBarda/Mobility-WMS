@@ -3,6 +3,12 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Alert } from 'src/app/Interfaces/alerts';
 import { StoreService } from 'src/app/services/store.service';
 
+export interface AlertDialogData {
+  alerts: Alert[];
+  confirmAction?: boolean;
+  confirmActionWithoutCancel?: boolean;
+}
+
 @Component({
   selector: 'app-alert-dialog-image',
   templateUrl: './alert-dialog-image.component.html',
@@ -12,10 +18,7 @@ export class AlertDialogImageComponent {
   private dialogRef = inject(MatDialogRef<AlertDialogImageComponent>);
   private _ss = inject(StoreService);
 
-  constructor(
-    @Inject(MAT_DIALOG_DATA)
-    public data: { alerts: Alert[]; confirmAction?: boolean; confirmActionWithoutCancel?: boolean }
-  ) {}
+  constructor(@Inject(MAT_DIALOG_DATA) public data: AlertDialogData) {}
 
   get imageUrl(): string {
     const alert = this.data.alerts[0];
