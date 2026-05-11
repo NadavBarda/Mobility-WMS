@@ -3,6 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, map } from 'rxjs';
 import { AlertDialogComponent } from '../components/alert-dialog/alert-dialog.component';
+import { AlertDialogImageComponent } from '../components/alert-dialog-image/alert-dialog-image.component';
 import { Alert, MsgType, MsgTypeOptions } from '../Interfaces/alerts';
 import { IsAlertActivePipe } from '../Pipes/is-alert-active.pipe';
 import { StoreService } from './store.service';
@@ -34,8 +35,14 @@ export class AlertService {
 
   hasAgentsAlerts = false;
 
-  hasAlreadyAlertedOnceToday =
-    (localStorage['alerted'] && JSON.parse(localStorage['alerted'])) || false;
+  hasAlreadyAlertedOnceToday: Record<string, boolean> = (() => {
+    try {
+      const parsed = localStorage['alerted'] ? JSON.parse(localStorage['alerted']) : {};
+      return typeof parsed === 'object' && parsed !== null ? parsed : {};
+    } catch {
+      return {};
+    }
+  })();
 
   isAlertActive = IsAlertActivePipe.prototype.transform;
 
@@ -79,7 +86,7 @@ export class AlertService {
   }
 
   handleFilterRelevantAlerts(filterBy: typeof MsgType[keyof typeof MsgType]['msgType']) {
-    if (this.hasAlreadyAlertedOnceToday && MsgTypeOptions[filterBy].onlyOnce) return [];
+    if (this.hasAlreadyAlertedOnceToday[filterBy] && MsgTypeOptions[filterBy].onlyOnce) return [];
 
     let filtered = this.Alerts.filter(
       (al) =>
@@ -138,14 +145,17 @@ export class AlertService {
     alerts: Alert[],
     filterBy: typeof MsgType[keyof typeof MsgType]['msgType']
   ) {
-    this.dialog.open(AlertDialogComponent, {
-      width: '400px',
+    const isImageAlert = alerts.some((al) => al.MsgType === '7000');
+    const component: any = isImageAlert ? AlertDialogImageComponent : AlertDialogComponent;
+
+    this.dialog.open(component, {
+      width: isImageAlert ? '600px' : '400px',
       data: { alerts },
     });
 
     if (MsgTypeOptions[filterBy].onlyOnce) {
-      localStorage.setItem('alerted', 'true');
-      this.hasAlreadyAlertedOnceToday = true;
+      this.hasAlreadyAlertedOnceToday[filterBy] = true;
+      localStorage.setItem('alerted', JSON.stringify(this.hasAlreadyAlertedOnceToday));
       localStorage.setItem('Alerts', compress(JSON.stringify(this.Alerts)));
     }
   }
@@ -192,8 +202,11 @@ export class AlertService {
       alert = alert.map((msg) => ({ ...dummyAlert, Msg: msg }));
     }
 
-    const dialogRef = this.dialog.open(AlertDialogComponent, {
-      width: '400px',
+    const isImageAlert = alert.some((al) => al.MsgType === '7000');
+    const component: any = isImageAlert ? AlertDialogImageComponent : AlertDialogComponent;
+
+    const dialogRef = this.dialog.open(component, {
+      width: isImageAlert ? '600px' : '400px',
       data: { alerts: alert, ...options },
       disableClose: options?.disableBackdropClick,
     });

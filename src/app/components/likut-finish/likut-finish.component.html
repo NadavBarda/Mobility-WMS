@@ -281,7 +281,7 @@
                 </div>
                 <div class="flex gap justify-align-center">
                   <button
-                    *ngIf="likutSaveService.hasSaveFeature"
+                    *ngIf="likutSaveService.hasSaveFeature && _likut.isMelaketAgent"
                     class="order-step__block-button"
                     (click)="handleSaveButton()"
                   >
