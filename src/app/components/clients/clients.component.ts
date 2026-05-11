@@ -4954,7 +4954,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     this.Status = 'מעדכן סוגי תעודות...';
     try {
-      localStorage.setItem('alerted', 'false');
+      localStorage.setItem('alerted', '{}');
       await new Promise<void>((resolve, reject) => {
         this._ss
           .GetDocTypePerClientAll()

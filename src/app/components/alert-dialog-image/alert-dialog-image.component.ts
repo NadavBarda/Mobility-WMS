@@ -21,12 +21,11 @@ export class AlertDialogImageComponent {
   constructor(@Inject(MAT_DIALOG_DATA) public data: AlertDialogData) {}
 
   get imageUrl(): string {
-    const alert = this.data.alerts[0];
-    console.log(alert);
+    const imageName = this.data.alerts[0]?.JSON.imageName;
+    const server = this._ss.CustomerInformation.CustServer;
 
-    if (!alert?.JSON?.imageName) return '';
-
-    return `${this._ss.CustomerInformation.CustServer}/uploads/alerts/${alert.JSON.imageName}`;
+    if (!imageName) return '';
+    return `${server}/mobil/download-alerts-picture/${imageName}`;
   }
 
   get message(): string {

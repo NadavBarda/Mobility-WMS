@@ -35,8 +35,14 @@ export class AlertService {
 
   hasAgentsAlerts = false;
 
-  hasAlreadyAlertedOnceToday =
-    (localStorage['alerted'] && JSON.parse(localStorage['alerted'])) || false;
+  hasAlreadyAlertedOnceToday: Record<string, boolean> = (() => {
+    try {
+      const parsed = localStorage['alerted'] ? JSON.parse(localStorage['alerted']) : {};
+      return typeof parsed === 'object' && parsed !== null ? parsed : {};
+    } catch {
+      return {};
+    }
+  })();
 
   isAlertActive = IsAlertActivePipe.prototype.transform;
 
@@ -80,7 +86,7 @@ export class AlertService {
   }
 
   handleFilterRelevantAlerts(filterBy: typeof MsgType[keyof typeof MsgType]['msgType']) {
-    if (this.hasAlreadyAlertedOnceToday && MsgTypeOptions[filterBy].onlyOnce) return [];
+    if (this.hasAlreadyAlertedOnceToday[filterBy] && MsgTypeOptions[filterBy].onlyOnce) return [];
 
     let filtered = this.Alerts.filter(
       (al) =>
@@ -148,8 +154,8 @@ export class AlertService {
     });
 
     if (MsgTypeOptions[filterBy].onlyOnce) {
-      localStorage.setItem('alerted', 'true');
-      this.hasAlreadyAlertedOnceToday = true;
+      this.hasAlreadyAlertedOnceToday[filterBy] = true;
+      localStorage.setItem('alerted', JSON.stringify(this.hasAlreadyAlertedOnceToday));
       localStorage.setItem('Alerts', compress(JSON.stringify(this.Alerts)));
     }
   }
