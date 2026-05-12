@@ -91,7 +91,7 @@ export const MsgType = {
     options: { ...baseMessageOptions, doctypes: true, selectProfit: true, block: false },
   },
   newImage: {
-    msgText: 'תמונה חדשה',
+    msgText: 'התראת תמונה לסוכן',
     msgType: '7000',
     options: { ...baseMessageOptions, clients: false, onlyOnce: true, block: false },
   },
