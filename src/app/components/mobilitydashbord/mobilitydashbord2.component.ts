@@ -284,7 +284,8 @@ export class MobilitydashbordTwoComponent implements OnInit, OnDestroy {
     this.canEditTeuda =
       (this._ss.CustomerInformation.EditTeuda === '1' && this.isActualAdmin) ||
       (this.isB2BPage && this._ss.CustomerInformation.EditTeuda === '2') ||
-      (this.isTeudotForConfirm && this._ss.CustomerInformation.EditTeuda === '3');
+      (this.isTeudotForConfirm && this._ss.CustomerInformation.EditTeuda === '3') ||
+      this.Admin?.toLowerCase().includes('orderm');
 
     this.handleSetupTeudaStatusObserver();
 
