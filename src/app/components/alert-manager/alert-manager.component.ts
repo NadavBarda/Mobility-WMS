@@ -689,22 +689,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
       alertBody.JSON = { ...alertBody.JSON, selectProfit: percentagePerTeuda };
     }
 
-    if (MsgType === '7000') {
-      this._loading.changeLoadingStatuses({ isLoading: true });
-
-      alertBody.JSON = { ...alertBody.JSON, imageName: this.selectedFile.name };
-
-      console.log(alertBody);
-
-      const uploadSuccess = await firstValueFrom(
-        this._alertManager.handleFileUpload(this.selectedFile)
-      );
-      if (!uploadSuccess) {
-        this._loading.changeLoadingStatuses({ isLoading: false });
-        alert('העלאת תמונה נכשלה, ההתראה לא נוצרה');
-        return;
-      }
-    }
     const body: AlertPostBody = { ...alertBody, JSON: JSON.stringify(alertBody.JSON) };
 
     if (this.isEdittingAlert) {
@@ -713,7 +697,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
     }
 
     this._ss.postNewAlert(body).subscribe({
-      next: (res) => {
+      next: async (res) => {
         this._loading.changeLoadingStatuses({ isLoading: false });
 
         if (res === 'ConnectionError' || res === 'RequestError') {
@@ -721,6 +705,19 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
           alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
           this.alertSuccess = false;
           return;
+        }
+
+        if (MsgType === '7000') {
+          const id = res.recordset[0].ID;
+          const uploadSuccess = await firstValueFrom(
+            this._alertManager.handleFileUpload(this.selectedFile, id)
+          );
+          if (!uploadSuccess) {
+            this._loading.changeLoadingStatuses({ isLoading: false });
+            await this.handleDeleteAlert(id);
+            alert('העלאת תמונה נכשלה, ההתראה לא נוצרה');
+            return;
+          }
         }
 
         this.alertSuccess = true;

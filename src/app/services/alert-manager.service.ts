@@ -12,12 +12,12 @@ export class AlertManagerService {
 
   constructor() {}
 
-  handleFileUpload(file: File): Observable<boolean> {
+  handleFileUpload(file: File, id: number): Observable<boolean> {
     const fd = new FormData();
+    const { name, ...rest } = file;
+    const renamedFile = new File([file], id + '.jpg', { type: file.type });
 
-    // Use 'file' as the key, and pass the file object.
-    // The browser will handle the filename automatically.
-    fd.append('file', file);
+    fd.append('file', renamedFile);
 
     return this.http
       .post(`${this._ss.CustomerInformation.CustServer}/mobil/new-image/alerts`, fd)
