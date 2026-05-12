@@ -1,5 +1,5 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { Component, inject, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NOT_FOUND_BAD_REQUEST } from '@utils/constants-http';
@@ -440,8 +440,6 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
       }
       this.goalsForm = this.fb.group(controlsObject);
     }
-
-    this.setupListeners();
   }
 
   handleEditGroup() {
@@ -993,17 +991,6 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
     this.yearlyInputControl.reset();
     this.percentageInputControl.reset();
-  }
-
-  setupListeners() {
-    // this._util.pipeASubjectDestoryer(this.goalsForm.valueChanges, this.destroy$).subscribe(() => {
-    // 	const inputs = document.querySelectorAll('input[type="number"]');
-    // 	if (!inputs.length) return;
-    // 	for (const input of [...inputs]) {
-    // 		const inp = input as HTMLInputElement;
-    // 		inp.value &&= toNormalNumber(inp.value);
-    // 	}
-    // });
   }
 
   translateForSortAgent(value: typeof agentsValues[number]) {

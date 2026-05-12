@@ -1,7 +1,8 @@
-import { Component, Inject, inject } from '@angular/core';
+import { Component, Inject, inject, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Alert } from 'src/app/Interfaces/alerts';
 import { StoreService } from 'src/app/services/store.service';
+import { GalleryImage } from '@interfaces/gallery';
 
 export interface AlertDialogData {
   alerts: Alert[];
@@ -14,18 +15,24 @@ export interface AlertDialogData {
   templateUrl: './alert-dialog-image.component.html',
   styleUrls: ['./alert-dialog-image.component.scss'],
 })
-export class AlertDialogImageComponent {
+export class AlertDialogImageComponent implements OnInit {
   private dialogRef = inject(MatDialogRef<AlertDialogImageComponent>);
   private _ss = inject(StoreService);
 
+  imageGallery: GalleryImage[] = [];
+
   constructor(@Inject(MAT_DIALOG_DATA) public data: AlertDialogData) {}
 
-  get imageUrl(): string {
-    const imageName = this.data.alerts[0]?.JSON.imageName;
-    const server = this._ss.CustomerInformation.CustServer;
+  ngOnInit(): void {
+    this.setImages();
+  }
 
-    if (!imageName) return '';
-    return `${server}/mobil/download-alerts-picture/${imageName}`;
+  setImages() {
+    this.imageGallery = this.data.alerts.map((alert) => ({
+      src: `${this._ss.CustomerInformation.CustServer}/alerts/${alert.ID}.jpg`,
+      thumb: `${this._ss.CustomerInformation.CustServer}/alerts/${alert.ID}.jpg`,
+      alt: alert.Name,
+    }));
   }
 
   get message(): string {
