@@ -5,6 +5,9 @@
   overflow: hidden;
   border-radius: 16px;
   background: #fff;
+  max-width: 800px;
+  width: 100%;
+  margin: 0 auto;
 
   .image-header {
     display: flex;
@@ -34,36 +37,16 @@
 
   .image-content {
     padding: 0 !important;
-    max-height: 70vh;
-    overflow-y: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f8f8f8;
+    overflow: hidden;
 
-    .image-wrapper {
+    app-galleryv2 {
       width: 100%;
-      background: #f8f8f8;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 200px;
-
-      .alert-image {
-        width: 100%;
-        height: auto;
-        display: block;
-        object-fit: contain;
-        max-height: 50vh;
-      }
-    }
-
-    .message-section {
-      padding: 20px 24px;
-
-      .message-text {
-        margin: 0;
-        font-size: 1.1rem;
-        line-height: 1.6;
-        color: #444;
-        white-space: pre-wrap;
-      }
+      height: 450px;
+      max-height: 60vh;
     }
   }
 
@@ -111,6 +94,13 @@
       padding: 12px 16px 20px;
       .understand-btn {
         width: 100%;
+      }
+    }
+
+    .image-content {
+      app-galleryv2 {
+        height: 300px;
+        max-height: 50vh;
       }
     }
   }
