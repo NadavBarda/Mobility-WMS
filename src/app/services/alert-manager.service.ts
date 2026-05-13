@@ -29,4 +29,16 @@ export class AlertManagerService {
         })
       );
   }
+
+  checkImageAlertSupport(): Observable<boolean> {
+    return this.http
+      .post(`${this._ss.CustomerInformation.CustServer}/mobil/new-image/alerts`, null)
+      .pipe(
+        map(() => true),
+        catchError((error) => {
+          if (error.status === 404) return from([false]);
+          else return from([true]);
+        })
+      );
+  }
 }
