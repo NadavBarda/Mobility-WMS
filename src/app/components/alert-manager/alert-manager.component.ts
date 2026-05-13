@@ -252,6 +252,15 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
       this.msgTypes = this.msgTypes.filter((msg) => msg.msgType === '1000');
     }
 
+    this._alertManager
+      .checkImageAlertSupport()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((isSupported) => {
+        if (!isSupported) {
+          this.msgTypes = this.msgTypes.filter((msg) => msg.msgType !== '7000');
+        }
+      });
+
     const clients = localStorage.getItem('AllClients');
     //const 	products = localStorage.getItem('AllProducts');
 
