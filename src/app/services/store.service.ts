@@ -981,6 +981,27 @@ export class StoreService {
     return this.patch<GroupGoals>(`mobil/goals/groups/${AgentId}/${GroupId}`, { changesArray });
   }
 
+  getGoalsGroupLevel1(AgentId: string, GroupId: string, Yy: number, Mm: number) {
+    return this.get(`mobil/goals/groups/level1/${AgentId}/${GroupId}/${Yy}/${Mm}`);
+  }
+
+  getGoalsGroupLevel2(AgentId: string, GroupId: string, Yy: number, Mm: number, ProductID: string) {
+    return this.get(`mobil/goals/groups/level2/${AgentId}/${GroupId}/${Yy}/${Mm}/${ProductID}`);
+  }
+
+  getGoalsGroupLevel3(
+    AgentId: string,
+    GroupId: string,
+    Yy: number,
+    Mm: number,
+    ProductID: string,
+    ClientID: string
+  ) {
+    return this.get(
+      `mobil/goals/groups/level3/${AgentId}/${GroupId}/${Yy}/${Mm}/${ProductID}/${ClientID}`
+    );
+  }
+
   //get bizoim lekohot each(32) ---> ( כל אחד ביצועים לקוחות)
 
   EachClientDohot(ClientId, Company, Month, Year, AgentId = this.AgentIdConnected) {
