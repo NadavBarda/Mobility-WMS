@@ -443,9 +443,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
   }
 
   handleDrillClick(row: any, nextLevel: number) {
-    console.log('1');
-
-    // return;
+    return;
     const currentState = this.drillState$.value;
     let newState: DrillDownState = { ...currentState, level: nextLevel };
 
