@@ -91,7 +91,7 @@ export class AssignDriverService {
   }
 
   refreshAssignments(): void {
-    const url = `${this.baseUrl}/get-all-for-assignment-kanban`;
+    const url = `${this.baseUrl}/get-all-for-assignment`;
     this.refreshData<TruckDistributionMainSQL>(url, 'Failed to fetch assignments').subscribe(
       ({ recordset }) => {
         const filtered = (recordset || []).filter(
