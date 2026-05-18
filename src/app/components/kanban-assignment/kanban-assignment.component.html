@@ -192,6 +192,9 @@
                             <span data-draggable="true">{{
                               item | taskAssignmentExtraDisplay
                             }}</span>
+                            <ng-container *ngIf="getExtraSumForTask(item) as sum">
+                              <div class="row" data-draggable="true">סה"כ כמות: {{ sum }}</div>
+                            </ng-container>
                           </span>
                         </div>
                       </div>
@@ -216,7 +219,7 @@
                         <h2>
                           {{ agent.agentID }} - {{ agent.name }}
                           <span *ngIf="agent.tasks">({{ agent.tasks.length }})</span>
-                          <span> {{ getExtraSum(agent) || "" }} </span>
+                          <span> {{ formatNumber(getExtraSum(agent)) || "" }} </span>
                         </h2>
                         <div
                           cdkDropList
@@ -246,12 +249,17 @@
                               <span data-draggable="true">{{ item.clientName }}</span>
                             </span>
                             <span data-draggable="true">{{ item.address }}</span>
-                            <div class="row" data-draggable="true">
+                            <span data-draggable="true">
                               <span data-draggable="true">סה"כ תעודות: {{ item.totalTeudot }}</span>
                               <span data-draggable="true">{{
                                 item | taskAssignmentExtraDisplay
                               }}</span>
-                            </div>
+                              <ng-container *ngIf="getExtraSumForTask(item) as sum">
+                                <div class="row" data-draggable="true">
+                                  סה"כ כמות: {{ formatNumber(sum) }}
+                                </div>
+                              </ng-container>
+                            </span>
                             <span
                               class="text-over"
                               *ngIf="item.status | taskTextVisibility : _truckLoading.Admin"

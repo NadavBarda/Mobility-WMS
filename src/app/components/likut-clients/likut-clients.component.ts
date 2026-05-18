@@ -64,7 +64,7 @@ import {
   StoredDistributionTaskIDB,
 } from 'src/app/Interfaces/truck-distribution';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
-import { getTaskIdentifier, TEUDA_GROUP_B } from './methods';
+import { getTaskIdentifier, TEUDA_GROUP_B, TEUDA_GROUP_C } from './methods';
 import {
   genericSearchingFunctionWithoutNullChecks,
   getOnlyDistinctValues,
@@ -1485,7 +1485,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
   ) {
     const values = Object.entries(this.allTruckDistributionTeudotObject$.value).map(
       ([clientidWithComma, teudotObject]) => {
-        // clientid is docnum if LoadingAndDistribution_GroupByDocNum === '1'
         const innerValues = Object.values(teudotObject),
           clientid = clientidWithComma.split(',')[0],
           totalTeudot = innerValues.length,
@@ -1505,6 +1504,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
             .filter((line) => line.Extra5)
             .map((line) => ({ DocNum: line.DocNum, Extra5: line.Extra5 })),
           groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
+          groupC = TEUDA_GROUP_C.includes(innerValues[0].TeudaType),
           colorForBackground = innerValues[0].Color,
           storageKey = `Task-${clientid},${status},${address}${date}${groupB || ''}`;
 
@@ -1528,6 +1528,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
           storageKey,
           date,
           groupB,
+          groupC,
           colorForBackground,
           extra5Array,
         };
@@ -1542,6 +1543,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
     if (type === 'truckDistributionDisplay') {
       const clientSearchValue: string = this.form.controls.ClientSearch.value?.toLowerCase?.();
       const len = clientSearchValue?.length;
+
       const clients = !len
         ? this.AllClients
         : Object.values(this.AllClients)
@@ -1586,6 +1588,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
               p[c.clientId] = c;
               return p;
             }, {});
+
+      console.log(values);
 
       this.allTruckDistributionTeudotDisplay$.next(
         len ? values.filter((v) => clients[v.clientid]) : values
@@ -1919,18 +1923,25 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
       const docnums = Object.keys(task.teudot);
       let truckSub: TruckDistributionSubSQL[] = [];
 
+      console.log(task);
+
       if (task.groupC) {
+        console.log(1);
+
         await this.markTruckTaskAsOpenedOrFree(docnums);
+
         this._truckDistribution.truckDistributionOpened = {
           task,
           sub: [],
           finishOptions: this._truckDistribution.truckDistributionOpened.finishOptions,
         };
+        console.log(2);
         this._router.navigate(['truck-distribution', 'finish']);
         return;
       }
 
       try {
+        console.log(3);
         truckSub = await this.getOneOrMoreTruckTaskFromDistributionSub(docnums);
       } catch (error) {
         truckSub = this._truckDistribution.savedTasks$.value
@@ -1940,6 +1951,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
       }
 
       if (!truckSub.length) {
+        console.log(4);
         await this.markTruckTaskAsOpenedOrFree(docnums, null);
         alert(this._text.store.taskConnectionErrorSpecific);
         return;
@@ -1952,7 +1964,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
       };
 
       try {
+        console.log(5);
         await this.markTruckTaskAsOpenedOrFree(docnums);
+        console.log(6);
       } catch (err) {}
 
       this._router.navigate(['truck-distribution', 'tasks']);

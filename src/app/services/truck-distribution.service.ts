@@ -583,10 +583,11 @@ export class TruckDistributionService {
       PODDate: body.date,
       TeudaType: +body.typeofTask,
       PODStatus: '0',
+      Comment: body.remarks,
     };
-    if (environment.development) {
-      translatedBody.AssignTo = '';
-    }
+    // if (environment.development) {
+    //   translatedBody.AssignTo = '';
+    // }
     return this._ss.post(`${this.pathEntry}/create-new-task`, translatedBody);
   }
 
