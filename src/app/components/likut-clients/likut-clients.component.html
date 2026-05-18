@@ -138,6 +138,7 @@
                 <div
                   class="shop__card"
                   *cdkVirtualFor="let ac of allTeudotLikutMekabelTeudotDisplay$ | async; index as i"
+                  [appSetTextColorToFitBackgroundContrast]="ac.CC || null"
                   [ngStyle]="{ backgroundColor: ac.CC }"
                   (click)="handleClicked(ac, 'likut-mekabel')"
                   (keydown.enter)="handleClicked(ac, 'likut-mekabel')"
@@ -188,6 +189,7 @@
                   (click)="handleClicked(ac, 'likut')"
                   (keydown.enter)="handleClicked(ac, 'likut')"
                   tabindex="0"
+                  [appSetTextColorToFitBackgroundContrast]="ac.CC || null"
                   [ngStyle]="{ backgroundColor: ac.CC }"
                 >
                   <div
@@ -232,6 +234,7 @@
                 [ngClass]="{
                   'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC
                 }"
+                [appSetTextColorToFitBackgroundContrast]="ac.CC || null"
                 [ngStyle]="{ backgroundColor: ac.CC }"
                 (click)="handleClicked(ac, 'truck-loading')"
                 (keydown.enter)="handleClicked(ac, 'truck-loading')"
@@ -279,8 +282,9 @@
                     'with-extra5 flex': ac.extra5Array.length,
                     'shop__card--disabled': isTaskLocked(i)
                   }"
+                  [appSetTextColorToFitBackgroundContrast]="ac.colorForBackground || null"
                   [ngStyle]="{
-                    '--color': ac.CC,
+                    '--color:': ac.CC,
                     'background-color': ac.colorForBackground || null
                   }"
                   (click)="handleClicked(ac, 'truck-distribution')"
