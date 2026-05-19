@@ -175,7 +175,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
   drillState$ = new BehaviorSubject<DrillDownState>({ level: 0 });
   isDrillLoading = false;
 
-  level2Items$ = this.drillState$.pipe(
+  level2ItemsRaw$ = this.drillState$.pipe(
     filter((s) => s.level === 2),
     tap(() => (this.isDrillLoading = true)),
     switchMap((s) =>
@@ -188,7 +188,18 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
     shareReplay(1)
   );
 
-  level3Clients$ = this.drillState$.pipe(
+  level2Items$ = combineLatest([this.level2ItemsRaw$, this.searchControl$]).pipe(
+    map(([items, search]) => {
+      if (!items) return [];
+      if (!search) return items;
+      const pattern = new RegExp(search.trim().replace(/[\/*\+\-\?,]/g, ''), 'i');
+      return items.filter(
+        (item) => pattern.test(item.ProductID || '') || pattern.test(item.ProductName || '')
+      );
+    })
+  );
+
+  level3ClientsRaw$ = this.drillState$.pipe(
     filter((s) => s.level === 3),
     tap(() => (this.isDrillLoading = true)),
     switchMap((s) =>
@@ -201,7 +212,18 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
     shareReplay(1)
   );
 
-  level4Docs$ = this.drillState$.pipe(
+  level3Clients$ = combineLatest([this.level3ClientsRaw$, this.searchControl$]).pipe(
+    map(([clients, search]) => {
+      if (!clients) return [];
+      if (!search) return clients;
+      const pattern = new RegExp(search.trim().replace(/[\/*\+\-\?,]/g, ''), 'i');
+      return clients.filter(
+        (client) => pattern.test(client.ClientID || '') || pattern.test(client.ClientName || '')
+      );
+    })
+  );
+
+  level4DocsRaw$ = this.drillState$.pipe(
     filter((s) => s.level === 4),
     tap(() => (this.isDrillLoading = true)),
     switchMap((s) =>
@@ -212,6 +234,15 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
     filter((res): res is SQLResponse<any> => typeof res !== 'string'),
     map((res) => res.recordset),
     shareReplay(1)
+  );
+
+  level4Docs$ = combineLatest([this.level4DocsRaw$, this.searchControl$]).pipe(
+    map(([docs, search]) => {
+      if (!docs) return [];
+      if (!search) return docs;
+      const pattern = new RegExp(search.trim().replace(/[\/*\+\-\?,]/g, ''), 'i');
+      return docs.filter((doc) => pattern.test(doc.DocNum ? String(doc.DocNum) : ''));
+    })
   );
   goalsDrilled$: Observable<(GroupGoalsDisplay & { Mm: number })[]> = combineLatest([
     this.goals$,
@@ -409,6 +440,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
   handleArrowPress() {
     if (this.drillLevel > 0) {
       this.drillLevel--;
+      this.searchControl.setValue('');
       if (this.drillLevel === 0) {
         this.main = true;
         this.selectedDrill$.next(null);
@@ -424,6 +456,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
   handleGroupClick(row: GroupGoalsDisplay) {
     // if (this.isAdmin) return;
     this.drillLevel = 1;
+    this.searchControl.setValue('');
     const newState: DrillDownState = {
       level: 1,
       agentId: row.AgentId,
@@ -445,6 +478,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
   handleDrillClick(row: any, nextLevel: number) {
     const currentState = this.drillState$.value;
     let newState: DrillDownState = { ...currentState, level: nextLevel };
+    this.searchControl.setValue('');
 
     if (nextLevel === 2) {
       newState.mm = row.Mm;
@@ -1087,6 +1121,22 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
     this.yearlyInputControl.reset();
     this.percentageInputControl.reset();
+  }
+
+  getSearchPlaceholder(): string {
+    if (this.isGroups) {
+      if (this.drillLevel === 2) {
+        return 'חפש מק"ט או שם מוצר';
+      }
+      if (this.drillLevel === 3) {
+        return 'חפש קוד או שם לקוח';
+      }
+      if (this.drillLevel === 4) {
+        return "חפש מס' מסמך";
+      }
+      return 'חפש מחלקות';
+    }
+    return 'חפש ' + (this.isAgents ? 'סוכנים' : 'לקוחות');
   }
 
   translateForSortAgent(value: typeof agentsValues[number]) {

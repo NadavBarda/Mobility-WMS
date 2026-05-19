@@ -29,7 +29,7 @@
         class="header__search-input"
         (keyup)="search()"
         type="text"
-        [placeholder]="'חפש ' + (isAgents ? 'סוכנים' : isGroups ? 'מחלקות' : 'לקוחות')"
+        [placeholder]="getSearchPlaceholder()"
         [formControl]="searchControl"
         style="text-align: center"
       />
