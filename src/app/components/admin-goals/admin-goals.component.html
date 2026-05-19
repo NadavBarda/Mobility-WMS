@@ -329,7 +329,7 @@
           class="report-table__row report-table__row_full-width"
           [ngSwitch]="state.level"
           style="margin-right: 0px"
-          *ngIf="!isDrillLoading"
+          [style.display]="isDrillLoading ? 'none' : ''"
         >
           <!-- Level 1: Monthly Breakdown -->
           <table *ngSwitchCase="1" class="report-table__table" style="width: 98%" cellspacing="0">

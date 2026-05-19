@@ -464,6 +464,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
         this.main = true;
         this.selectedDrill$.next(null);
       }
+      this.isDrillLoading = this.drillLevel >= 2;
       const newState = { ...this.drillState$.value, level: this.drillLevel };
       this.drillState$.next(newState);
       return;
@@ -477,6 +478,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
     this.drillLevel = 1;
     this.searchControl.setValue('');
     this.drillSort$.next(null);
+    this.isDrillLoading = false;
     const newState: DrillDownState = {
       level: 1,
       agentId: row.AgentId,
@@ -500,6 +502,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
     let newState: DrillDownState = { ...currentState, level: nextLevel };
     this.searchControl.setValue('');
     this.drillSort$.next(null);
+    this.isDrillLoading = nextLevel >= 2;
 
     if (nextLevel === 2) {
       newState.mm = row.Mm;
