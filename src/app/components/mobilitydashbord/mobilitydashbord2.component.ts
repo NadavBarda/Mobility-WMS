@@ -286,7 +286,8 @@ export class MobilitydashbordTwoComponent implements OnInit, OnDestroy {
     this.canEditTeuda =
       (this._ss.CustomerInformation.EditTeuda === '1' && this.isActualAdmin) ||
       (this.isB2BPage && this._ss.CustomerInformation.EditTeuda === '2') ||
-      (this.isTeudotForConfirm && this._ss.CustomerInformation.EditTeuda === '3');
+      (this.isTeudotForConfirm && this._ss.CustomerInformation.EditTeuda === '3') ||
+      this.Admin?.toLowerCase().includes('orderm');
 
     this.handleSetupTeudaStatusObserver();
 
@@ -298,7 +299,8 @@ export class MobilitydashbordTwoComponent implements OnInit, OnDestroy {
         this.Admin &&
         this.Admin.includes('dashboard')) ||
       (['b2bL', 'b2bLM'].includes(this.Admin) && this.isAutoluxb2bDashboard) ||
-      this._user.reportsDictionary.dashboardTwo
+      this._user.reportsDictionary.dashboardTwo ||
+      this.Admin?.toLowerCase().includes('orderm')
     ) {
     } else {
       this.router.navigate(['clients']);
@@ -316,12 +318,6 @@ export class MobilitydashbordTwoComponent implements OnInit, OnDestroy {
     ) {
       this.SeeTrucks = '1';
     }
-
-    // const allClientsFromLS = localStorage.getItem('AllClients');
-
-    // if (allClientsFromLS) {
-    // 	this.allClients = JSON.parse(decompress(allClientsFromLS));
-    // }
 
     this.clientService
       .getAllClientsFromDB()

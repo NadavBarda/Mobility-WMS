@@ -2890,12 +2890,15 @@
                 <tbody>
                   <tr
                     *ngFor="let hp of HistoryaParitVar"
+                    [ngStyle]="{ 'background-color': hp.DocTotalRow < 0 ? 'red' : null }"
                     (click)="HeshbonitClick(hp.DocDocNum, hp.DocDocType, hp.Company)"
                   >
                     <td>{{ hp.DocDocNum }}</td>
                     <td>{{ hp.DocCreateDate | date : "dd-MM-yyyy" }}</td>
                     <td>{{ hp.DocTypeName }}</td>
-                    <td *ngIf="canSeePrices">{{ hp.DocTotalRow | number : "1.0-2" }}</td>
+                    <td *ngIf="canSeePrices">
+                      {{ hp.DocTotalRow | number : "1.0-2" }}
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -2911,7 +2914,7 @@
           </div>
         </div>
 
-        <div class="popup" *ngIf="HistoryaParitPop === true" style="z-index: 555">
+        <div class="popup" *ngIf="HistoryaParitPop" style="z-index: 555">
           <div class="overlay"></div>
           <div class="product-detail__title">היסטוריה לפריט</div>
           <div class="product-detail-popup popup__content">
@@ -2939,6 +2942,7 @@
                 </tr>
                 <tr
                   *ngFor="let hp of HistoryaParitVar"
+                  [ngStyle]="{ 'background-color': hp.DocQuantity < 0 ? 'red' : null }"
                   (click)="HeshbonitClick(hp.DocDocNum, hp.DocDocType, hp.Company)"
                 >
                   <td>{{ hp.DocDocNum }}</td>

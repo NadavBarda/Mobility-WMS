@@ -1,0 +1,17 @@
+<div class="image-alert-container">
+  <div class="image-header">
+    <button mat-icon-button (click)="onClose()" class="close-btn">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div mat-dialog-content class="image-content">
+    <app-galleryv2 [images]="imageGallery"></app-galleryv2>
+  </div>
+
+  <div mat-dialog-actions class="actions">
+    <button mat-flat-button color="primary" class="understand-btn" (click)="onClose()">
+      אישור
+    </button>
+  </div>
+</div>

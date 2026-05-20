@@ -198,7 +198,7 @@ export class StoreService {
   OrderInProcess = false;
 
   //! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-  VersionNumber = 'V680.0';
+  VersionNumber = 'V680.6';
 
   SaveTeudotDohot = null;
 
@@ -984,6 +984,27 @@ export class StoreService {
     AgentId: string;
   }) {
     return this.patch<GroupGoals>(`mobil/goals/groups/${AgentId}/${GroupId}`, { changesArray });
+  }
+
+  getGoalsGroupLevel1(AgentId: string, GroupId: string, Yy: number, Mm: number) {
+    return this.get(`mobil/goals/groups/level1/${AgentId}/${GroupId}/${Yy}/${Mm}`);
+  }
+
+  getGoalsGroupLevel2(AgentId: string, GroupId: string, Yy: number, Mm: number, ProductID: string) {
+    return this.get(`mobil/goals/groups/level2/${AgentId}/${GroupId}/${Yy}/${Mm}/${ProductID}`);
+  }
+
+  getGoalsGroupLevel3(
+    AgentId: string,
+    GroupId: string,
+    Yy: number,
+    Mm: number,
+    ProductID: string,
+    ClientID: string
+  ) {
+    return this.get(
+      `mobil/goals/groups/level3/${AgentId}/${GroupId}/${Yy}/${Mm}/${ProductID}/${ClientID}`
+    );
   }
 
   //get bizoim lekohot each(32) ---> ( כל אחד ביצועים לקוחות)

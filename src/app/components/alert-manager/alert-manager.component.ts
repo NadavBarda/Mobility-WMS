@@ -46,6 +46,7 @@ import { DoctypeService } from 'src/app/services/doctype.service';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { displayFn } from '@utils/display_functions/displayFn';
 import { ClientService } from 'src/app/services/client.service';
+import { AlertManagerService } from '@services/alert-manager.service';
 
 // type MsgText = typeof text[number];
 const activeArray = ['0', '1', '2'] as const;
@@ -91,6 +92,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
   private _doctype = inject(DoctypeService);
   private _bottomPopup = inject(BottomPopupService);
   private _clientService = inject(ClientService);
+  private _alertManager = inject(AlertManagerService);
 
   constructor() {}
 
@@ -222,6 +224,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
   finishedSettingUpAllInformation$ = new BehaviorSubject<boolean>(false);
 
+  selectedFile: File | null = null;
+
   // isAllocationPage = location.pathname.includes('allocation');
   // allocationPopupOpen = false;
   // selectedAllocationProduct = new FormControl<Product | string>('');
@@ -247,6 +251,15 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
     if (this.isOnlyAgentAlerts) {
       this.msgTypes = this.msgTypes.filter((msg) => msg.msgType === '1000');
     }
+
+    this._alertManager
+      .checkImageAlertSupport()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((isSupported) => {
+        if (!isSupported) {
+          this.msgTypes = this.msgTypes.filter((msg) => msg.msgType !== '7000');
+        }
+      });
 
     const clients = await firstValueFrom(this._clientService.getAllClientsFromDB());
     if (!clients || clients.length === 0) {
@@ -399,6 +412,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
     this.alertSuccess = false;
     this.form.enable();
     this.showHideFilterPopup(false);
+    this.selectedFile = null;
   }
 
   refreshAlerts() {
@@ -602,6 +616,12 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
     );
   }
 
+  onFileSelected(event: any) {
+    const file: File = event.target.files[0];
+    if (!file) return;
+    this.selectedFile = file;
+  }
+
   async handleFormSubmit() {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
@@ -682,7 +702,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
     }
 
     this._ss.postNewAlert(body).subscribe({
-      next: (res) => {
+      next: async (res) => {
         this._loading.changeLoadingStatuses({ isLoading: false });
 
         if (res === 'ConnectionError' || res === 'RequestError') {
@@ -690,6 +710,19 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
           alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
           this.alertSuccess = false;
           return;
+        }
+
+        if (MsgType === '7000') {
+          const id = res.recordset[0].ID;
+          const uploadSuccess = await firstValueFrom(
+            this._alertManager.handleFileUpload(this.selectedFile, id)
+          );
+          if (!uploadSuccess) {
+            this._loading.changeLoadingStatuses({ isLoading: false });
+            await this.handleDeleteAlert(id);
+            alert('העלאת תמונה נכשלה, ההתראה לא נוצרה');
+            return;
+          }
         }
 
         this.alertSuccess = true;
@@ -700,6 +733,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
         }));
 
         this.form.reset();
+        this.selectedFile = null;
         this.refreshAlerts();
         localStorage.setItem('Alerts', compress(JSON.stringify(this.allAlerts)));
       },

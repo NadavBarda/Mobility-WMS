@@ -1,5 +1,5 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { Component, inject, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NOT_FOUND_BAD_REQUEST } from '@utils/constants-http';
@@ -7,6 +7,8 @@ import { decompress } from 'lz-string';
 import {
   BehaviorSubject,
   combineLatest,
+  filter,
+  finalize,
   fromEvent,
   map,
   Observable,
@@ -15,7 +17,9 @@ import {
   startWith,
   Subject,
   Subscription,
+  switchMap,
   takeUntil,
+  tap,
   withLatestFrom,
 } from 'rxjs';
 import {
@@ -24,6 +28,7 @@ import {
   GroupGoals,
   GroupGoalsDisplay,
 } from 'src/app/Interfaces/goals';
+import { SQLResponse } from 'src/app/Interfaces/SQL-interfaces';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { StoreService } from 'src/app/services/store.service';
 import { ExcelObject, UtilService } from 'src/app/services/util.service';
@@ -43,6 +48,20 @@ const clientsValues = ['Cl', 'currentYearGoal', ...goalsValues] as const;
 const groupsValues = ['GroupId', 'GroupName', 'AgentId', 'AgentName', ...goalsValues] as const;
 
 const pageMode = ['agents', 'clients', 'groups'] as const;
+
+export interface DrillDownState {
+  level: number;
+  agentId?: string;
+  agentName?: string;
+  groupId?: string;
+  groupName?: string;
+  yy?: number;
+  mm?: number;
+  productId?: string;
+  productName?: string;
+  clientId?: string;
+  clientName?: string;
+}
 
 @Component({
   selector: 'app-admin-goals',
@@ -151,13 +170,103 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
     field1: { value: string; text: string };
     field2?: { value: string; text: string };
   }>(null);
+
+  drillLevel = 0;
+  drillState$ = new BehaviorSubject<DrillDownState>({ level: 0 });
+  drillSort$ = new BehaviorSubject<{ key: string; order: 'asc' | 'desc' }>(null);
+  isDrillLoading = false;
+
+  level2ItemsRaw$ = this.drillState$.pipe(
+    filter((s) => s.level === 2),
+    tap(() => (this.isDrillLoading = true)),
+    switchMap((s) =>
+      this._ss
+        .getGoalsGroupLevel1(s.agentId, s.groupId, s.yy, s.mm)
+        .pipe(finalize(() => (this.isDrillLoading = false)))
+    ),
+    filter((res): res is SQLResponse<any> => typeof res !== 'string'),
+    map((res) => res.recordset),
+    shareReplay(1)
+  );
+
+  level2Items$ = combineLatest([this.level2ItemsRaw$, this.searchControl$, this.drillSort$]).pipe(
+    map(([items, search, sort]) => {
+      if (!items) return [];
+      let filtered = items;
+      if (search) {
+        const pattern = new RegExp(search.trim().replace(/[\/*\+\-\?,]/g, ''), 'i');
+        filtered = items.filter(
+          (item) => pattern.test(item.ProductID || '') || pattern.test(item.ProductName || '')
+        );
+      }
+      return this.sortData(filtered, sort);
+    })
+  );
+
+  level3ClientsRaw$ = this.drillState$.pipe(
+    filter((s) => s.level === 3),
+    tap(() => (this.isDrillLoading = true)),
+    switchMap((s) =>
+      this._ss
+        .getGoalsGroupLevel2(s.agentId, s.groupId, s.yy, s.mm, s.productId)
+        .pipe(finalize(() => (this.isDrillLoading = false)))
+    ),
+    filter((res): res is SQLResponse<any> => typeof res !== 'string'),
+    map((res) => res.recordset),
+    shareReplay(1)
+  );
+
+  level3Clients$ = combineLatest([
+    this.level3ClientsRaw$,
+    this.searchControl$,
+    this.drillSort$,
+  ]).pipe(
+    map(([clients, search, sort]) => {
+      if (!clients) return [];
+      let filtered = clients;
+      if (search) {
+        const pattern = new RegExp(search.trim().replace(/[\/*\+\-\?,]/g, ''), 'i');
+        filtered = clients.filter(
+          (client) => pattern.test(client.ClientID || '') || pattern.test(client.ClientName || '')
+        );
+      }
+      return this.sortData(filtered, sort);
+    })
+  );
+
+  level4DocsRaw$ = this.drillState$.pipe(
+    filter((s) => s.level === 4),
+    tap(() => (this.isDrillLoading = true)),
+    switchMap((s) =>
+      this._ss
+        .getGoalsGroupLevel3(s.agentId, s.groupId, s.yy, s.mm, s.productId, s.clientId)
+        .pipe(finalize(() => (this.isDrillLoading = false)))
+    ),
+    filter((res): res is SQLResponse<any> => typeof res !== 'string'),
+    map((res) => res.recordset),
+    shareReplay(1)
+  );
+
+  level4Docs$ = combineLatest([this.level4DocsRaw$, this.searchControl$, this.drillSort$]).pipe(
+    map(([docs, search, sort]) => {
+      if (!docs) return [];
+      let filtered = docs;
+      if (search) {
+        const pattern = new RegExp(search.trim().replace(/[\/*\+\-\?,]/g, ''), 'i');
+        filtered = docs.filter((doc) => pattern.test(doc.DocNum ? String(doc.DocNum) : ''));
+      }
+      return this.sortData(filtered, sort);
+    })
+  );
+
   goalsDrilled$: Observable<(GroupGoalsDisplay & { Mm: number })[]> = combineLatest([
     this.goals$,
     this.selectedDrill$,
     this.sumOrQuantityFilter$,
+    this.drillSort$,
   ]).pipe(
-    map(([goals, drill]) => {
-      return drill
+    map(([goals, drill, filter, sort]) => {
+      const filteredGoals = drill
         ? goals.filter(
             (goal) =>
               goal[drill.type === 'groups' ? 'AgentId' : 'AgentCode'] === drill.field1.value &&
@@ -165,15 +274,15 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
                 goal[drill.type === 'groups' ? 'GroupId' : 'Cl'] === drill.field2.value)
           )
         : goals;
+      return { goals: filteredGoals, filter, sort };
     }),
-    withLatestFrom(this.sumOrQuantityFilter$),
-    map(([goals, filter]) => {
+    map(({ goals, filter, sort }) => {
       const filterKeyTotal = filter === 'sum' ? 'Tot' : 'QTot';
       const filterKeyCurrentGoal = filter === 'sum' ? 'GYaad2' : 'QYaad2';
       const filterKeyPreviousGoal = filter === 'sum' ? 'GYaad' : 'QYaad';
       const filterKeyLastYear = filter === 'sum' ? 'Ltot' : 'QLtot';
 
-      return goals.map((goal): GroupGoalsDisplay & GroupGoals => {
+      const mapped = goals.map((goal): GroupGoalsDisplay & GroupGoals => {
         const currentYearGoal = goal[filterKeyCurrentGoal] || goal[filterKeyPreviousGoal];
         const previousYearGoal = goal[filterKeyPreviousGoal];
         const total = goal[filterKeyTotal] || 0;
@@ -188,6 +297,8 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
           growthPercentage: total && lastYearTotal ? (total / lastYearTotal) * 100 : 0,
         };
       });
+
+      return this.sortData(mapped, sort) as (GroupGoalsDisplay & { Mm: number })[];
     }),
     // TODO remove shareReplay - causes memory leak
     shareReplay(1)
@@ -345,9 +456,17 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
   }
 
   handleArrowPress() {
-    if (!this.main) {
-      this.main = !this.main;
-      this.selectedDrill$.next(null);
+    if (this.drillLevel > 0) {
+      this.drillLevel--;
+      this.searchControl.setValue('');
+      this.drillSort$.next(null);
+      if (this.drillLevel === 0) {
+        this.main = true;
+        this.selectedDrill$.next(null);
+      }
+      this.isDrillLoading = this.drillLevel >= 2;
+      const newState = { ...this.drillState$.value, level: this.drillLevel };
+      this.drillState$.next(newState);
       return;
     }
 
@@ -356,12 +475,47 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
   handleGroupClick(row: GroupGoalsDisplay) {
     // if (this.isAdmin) return;
+    this.drillLevel = 1;
+    this.searchControl.setValue('');
+    this.drillSort$.next(null);
+    this.isDrillLoading = false;
+    const newState: DrillDownState = {
+      level: 1,
+      agentId: row.AgentId,
+      agentName: row.AgentName,
+      groupId: row.GroupId,
+      groupName: row.GroupName,
+      yy: this.year,
+    };
+    this.drillState$.next(newState);
+
     this.selectedDrill$.next({
       type: 'groups',
       field1: { value: row.AgentId, text: row.AgentName },
       field2: { value: row.GroupId, text: row.GroupName },
     });
-    this.main = !this.main;
+    this.main = false;
+  }
+
+  handleDrillClick(row: any, nextLevel: number) {
+    const currentState = this.drillState$.value;
+    let newState: DrillDownState = { ...currentState, level: nextLevel };
+    this.searchControl.setValue('');
+    this.drillSort$.next(null);
+    this.isDrillLoading = nextLevel >= 2;
+
+    if (nextLevel === 2) {
+      newState.mm = row.Mm;
+    } else if (nextLevel === 3) {
+      newState.productId = row.ProductID;
+      newState.productName = row.ProductName;
+    } else if (nextLevel === 4) {
+      newState.clientId = row.ClientID;
+      newState.clientName = row.ClientName;
+    }
+
+    this.drillLevel = nextLevel;
+    this.drillState$.next(newState);
   }
 
   handleEditButton(identifier: string) {
@@ -440,8 +594,6 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
       }
       this.goalsForm = this.fb.group(controlsObject);
     }
-
-    this.setupListeners();
   }
 
   handleEditGroup() {
@@ -995,15 +1147,45 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
     this.percentageInputControl.reset();
   }
 
-  setupListeners() {
-    // this._util.pipeASubjectDestoryer(this.goalsForm.valueChanges, this.destroy$).subscribe(() => {
-    // 	const inputs = document.querySelectorAll('input[type="number"]');
-    // 	if (!inputs.length) return;
-    // 	for (const input of [...inputs]) {
-    // 		const inp = input as HTMLInputElement;
-    // 		inp.value &&= toNormalNumber(inp.value);
-    // 	}
-    // });
+  getSearchPlaceholder(): string {
+    if (this.isGroups) {
+      if (this.drillLevel === 2) {
+        return 'חפש מק"ט או שם מוצר';
+      }
+      if (this.drillLevel === 3) {
+        return 'חפש קוד או שם לקוח';
+      }
+      if (this.drillLevel === 4) {
+        return "חפש מס' מסמך";
+      }
+      return 'חפש מחלקות';
+    }
+    return 'חפש ' + (this.isAgents ? 'סוכנים' : 'לקוחות');
+  }
+
+  toggleDrillSort(key: string) {
+    const current = this.drillSort$.value;
+    if (current && current.key === key) {
+      this.drillSort$.next({
+        key,
+        order: current.order === 'asc' ? 'desc' : 'asc',
+      });
+    } else {
+      this.drillSort$.next({ key, order: 'asc' });
+    }
+  }
+
+  sortData(array: any[], sort: { key: string; order: 'asc' | 'desc' }): any[] {
+    if (!array || !sort) return array;
+    const { key, order } = sort;
+    const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
+    const collator = new Intl.Collator('he', opt);
+
+    return [...array].sort((a, b) => {
+      const valA = a[key] !== undefined && a[key] !== null ? String(a[key]) : '';
+      const valB = b[key] !== undefined && b[key] !== null ? String(b[key]) : '';
+      return order === 'asc' ? collator.compare(valA, valB) : collator.compare(valB, valA);
+    });
   }
 
   translateForSortAgent(value: typeof agentsValues[number]) {

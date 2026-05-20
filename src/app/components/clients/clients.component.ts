@@ -689,6 +689,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
       await this.updateAllLocalStorage();
     }
     this._alert.handleAlertLogic(msgTypeTypes.afterUpdateLocal);
+    this._alert.handleAlertLogic(msgTypeTypes.newImage);
 
     // disable sendAll if profit/sendTeudaScreen alerts exist
     // TODO remove this logic after add blocking/profit calculation to sendAll
@@ -4984,7 +4985,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     this.Status = 'מעדכן סוגי תעודות...';
     try {
-      localStorage.setItem('alerted', 'false');
+      localStorage.setItem('alerted', '{}');
       await new Promise<void>((resolve, reject) => {
         this._ss
           .GetDocTypePerClientAll()

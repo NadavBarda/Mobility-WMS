@@ -1,0 +1,107 @@
+.image-alert-container {
+  direction: rtl;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+  max-width: 800px;
+  width: 100%;
+  margin: 0 auto;
+
+  .image-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    z-index: 10;
+
+    .title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .close-btn {
+      color: #666;
+      transition: transform 0.2s;
+      &:hover {
+        transform: rotate(90deg);
+      }
+    }
+  }
+
+  .image-content {
+    padding: 0 !important;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f8f8f8;
+    overflow: hidden;
+
+    app-galleryv2 {
+      width: 100%;
+      height: 450px;
+      max-height: 60vh;
+    }
+  }
+
+  .actions {
+    padding: 16px 24px 24px;
+    display: flex;
+    justify-content: center;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+
+    .understand-btn {
+      min-width: 160px;
+      height: 48px;
+      border-radius: 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 12px rgba(var(--main-color-rgb, 246, 89, 68), 0.3);
+      background-color: var(--main-color, #f65944);
+      color: #fff;
+      transition: all 0.2s;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(var(--main-color-rgb, 246, 89, 68), 0.4);
+      }
+
+      &:active {
+        transform: translateY(0);
+      }
+    }
+  }
+}
+
+// Adjust for mobile
+@media (max-width: 600px) {
+  .image-alert-container {
+    .image-header {
+      padding: 12px 16px;
+      .title {
+        font-size: 1.1rem;
+      }
+    }
+
+    .actions {
+      padding: 12px 16px 20px;
+      .understand-btn {
+        width: 100%;
+      }
+    }
+
+    .image-content {
+      app-galleryv2 {
+        height: 300px;
+        max-height: 50vh;
+      }
+    }
+  }
+}

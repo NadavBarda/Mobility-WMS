@@ -96,6 +96,10 @@ type clientId = string;
   styleUrls: ['./kanban-assignment.component.scss'],
 })
 export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewInit {
+  formatNumber(value: number): number {
+    if (value === null || value === undefined) return 0;
+    return Number(value.toFixed(3));
+  }
   _ss = inject(StoreService);
   _text = inject(TextService);
   private _fb = inject(FormBuilder);
@@ -147,7 +151,16 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
     name: string;
     agentID: string;
   }) {
-    return agent.tasks.reduce((acc, task) => acc + task.ExtraSum, 0);
+    return agent.tasks.reduce((acc, task) => acc + this.getExtraSumForTask(task), 0);
+  }
+
+  getExtraSumForTask(
+    task:
+      | TruckDistributionTaskDisplayWithAssignment
+      | TruckLoadingTaskDisplayWithAssignment
+      | LikutTaskDisplayWithAssignment
+  ) {
+    return Object.values(task.teudot).reduce((a, b) => a + b.ExtraSum, 0);
   }
 
   destroy$ = new Subject<void>();
