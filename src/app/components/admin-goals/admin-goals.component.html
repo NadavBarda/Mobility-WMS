@@ -313,12 +313,15 @@
         <div class="drill-header" style="text-align: center; margin-bottom: 20px">
           <h1 *ngIf="state.level >= 1" style="margin: 5px 0">
             {{ state.agentName }} - {{ state.groupName }}
+            <span *ngIf="state.level >= 3"> | {{ state.mm - 1 | returnHebrewDate : "month" }}</span>
           </h1>
-          <h2 *ngIf="state.level >= 2" style="margin: 5px 0">
+          <h2 *ngIf="state.level === 2" style="margin: 5px 0">
             {{ state.mm - 1 | returnHebrewDate : "month" }}
           </h2>
-          <h2 *ngIf="state.level >= 3" style="margin: 5px 0">{{ state.productName }}</h2>
-          <h2 *ngIf="state.level >= 4" style="margin: 5px 0">{{ state.clientName }}</h2>
+          <h2 *ngIf="state.level >= 3" style="margin: 5px 0">
+            {{ state.productName }}
+            <span *ngIf="state.level >= 4"> | {{ state.clientName }}</span>
+          </h2>
         </div>
 
         <div *ngIf="isDrillLoading" style="display: flex; justify-content: center; margin: 40px 0">

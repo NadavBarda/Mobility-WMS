@@ -207,11 +207,20 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
     filter((s) => s.level === 3),
     tap(() => (this.isDrillLoading = true)),
     switchMap((s) =>
-      this._ss
-        .getGoalsGroupLevel2(s.agentId, s.groupId, s.yy, s.mm, s.productId)
-        .pipe(finalize(() => (this.isDrillLoading = false)))
+      this._ss.getGoalsGroupLevel2(s.agentId, s.groupId, s.yy, s.mm, s.productId).pipe(
+        tap((res) => {
+          if (typeof res === 'string' || !res?.recordset || res.recordset.length === 0) {
+            this.drillLevel = 2;
+            this.drillState$.next({ ...s, level: 2 });
+          }
+        }),
+        finalize(() => (this.isDrillLoading = false))
+      )
     ),
-    filter((res): res is SQLResponse<any> => typeof res !== 'string'),
+    filter(
+      (res): res is SQLResponse<any> =>
+        typeof res !== 'string' && !!res?.recordset && res.recordset.length > 0
+    ),
     map((res) => res.recordset),
     shareReplay(1)
   );
