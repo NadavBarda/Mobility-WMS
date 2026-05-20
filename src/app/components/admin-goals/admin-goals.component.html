@@ -29,7 +29,7 @@
         class="header__search-input"
         (keyup)="search()"
         type="text"
-        [placeholder]="'חפש ' + (isAgents ? 'סוכנים' : isGroups ? 'מחלקות' : 'לקוחות')"
+        [placeholder]="getSearchPlaceholder()"
         [formControl]="searchControl"
         style="text-align: center"
       />
@@ -313,12 +313,15 @@
         <div class="drill-header" style="text-align: center; margin-bottom: 20px">
           <h1 *ngIf="state.level >= 1" style="margin: 5px 0">
             {{ state.agentName }} - {{ state.groupName }}
+            <span *ngIf="state.level >= 3"> | {{ state.mm - 1 | returnHebrewDate : "month" }}</span>
           </h1>
-          <h2 *ngIf="state.level >= 2" style="margin: 5px 0">
+          <h2 *ngIf="state.level === 2" style="margin: 5px 0">
             {{ state.mm - 1 | returnHebrewDate : "month" }}
           </h2>
-          <h2 *ngIf="state.level >= 3" style="margin: 5px 0">{{ state.productName }}</h2>
-          <h2 *ngIf="state.level >= 4" style="margin: 5px 0">{{ state.clientName }}</h2>
+          <h2 *ngIf="state.level >= 3" style="margin: 5px 0">
+            {{ state.productName }}
+            <span *ngIf="state.level >= 4"> | {{ state.clientName }}</span>
+          </h2>
         </div>
 
         <div *ngIf="isDrillLoading" style="display: flex; justify-content: center; margin: 40px 0">
@@ -329,18 +332,54 @@
           class="report-table__row report-table__row_full-width"
           [ngSwitch]="state.level"
           style="margin-right: 0px"
-          *ngIf="!isDrillLoading"
+          [style.display]="isDrillLoading ? 'none' : ''"
         >
           <!-- Level 1: Monthly Breakdown -->
           <table *ngSwitchCase="1" class="report-table__table" style="width: 98%" cellspacing="0">
             <thead class="report-table__table-head" style="border: unset">
               <tr>
-                <th class="report-table__table-head-name" style="width: 5rem">חודש</th>
-                <th class="report-table__table-head-name" style="width: 7rem">יעד</th>
-                <th class="report-table__table-head-name" style="width: 7rem">השנה</th>
-                <th class="report-table__table-head-name" style="width: 5rem">אחוז התקדמות</th>
-                <th class="report-table__table-head-name" style="width: 7rem">אשתקד</th>
-                <th class="report-table__table-head-name" style="width: 5rem">אחוז שינוי</th>
+                <th
+                  class="report-table__table-head-name sortable-clickable"
+                  (click)="toggleDrillSort('Mm')"
+                  style="width: 5rem"
+                >
+                  חודש
+                </th>
+                <th
+                  class="report-table__table-head-name sortable-clickable"
+                  (click)="toggleDrillSort('currentYearGoal')"
+                  style="width: 7rem"
+                >
+                  יעד
+                </th>
+                <th
+                  class="report-table__table-head-name sortable-clickable"
+                  (click)="toggleDrillSort('total')"
+                  style="width: 7rem"
+                >
+                  השנה
+                </th>
+                <th
+                  class="report-table__table-head-name sortable-clickable"
+                  (click)="toggleDrillSort('advancementPercentage')"
+                  style="width: 5rem"
+                >
+                  אחוז התקדמות
+                </th>
+                <th
+                  class="report-table__table-head-name sortable-clickable"
+                  (click)="toggleDrillSort('lastYearTotal')"
+                  style="width: 7rem"
+                >
+                  אשתקד
+                </th>
+                <th
+                  class="report-table__table-head-name sortable-clickable"
+                  (click)="toggleDrillSort('growthPercentage')"
+                  style="width: 5rem"
+                >
+                  אחוז שינוי
+                </th>
               </tr>
             </thead>
             <tbody class="report-table__table-body">
@@ -381,9 +420,26 @@
           <table *ngSwitchCase="2" class="report-table__table" style="width: 98%" cellspacing="0">
             <thead class="report-table__table-head" style="border: unset">
               <tr>
-                <th class="report-table__table-head-name" style="width: 10rem">מק"ט</th>
-                <th class="report-table__table-head-name">שם מוצר</th>
-                <th class="report-table__table-head-name" style="width: 8rem">סה"כ</th>
+                <th
+                  class="report-table__table-head-name sortable-clickable"
+                  (click)="toggleDrillSort('ProductID')"
+                  style="width: 10rem"
+                >
+                  מק"ט
+                </th>
+                <th
+                  class="report-table__table-head-name sortable-clickable"
+                  (click)="toggleDrillSort('ProductName')"
+                >
+                  שם מוצר
+                </th>
+                <th
+                  class="report-table__table-head-name sortable-clickable"
+                  (click)="toggleDrillSort('Tot')"
+                  style="width: 8rem"
+                >
+                  סה"כ
+                </th>
               </tr>
             </thead>
             <tbody class="report-table__table-body">
@@ -403,9 +459,26 @@
           <table *ngSwitchCase="3" class="report-table__table" style="width: 98%" cellspacing="0">
             <thead class="report-table__table-head" style="border: unset">
               <tr>
-                <th class="report-table__table-head-name" style="width: 10rem">קוד לקוח</th>
-                <th class="report-table__table-head-name">שם לקוח</th>
-                <th class="report-table__table-head-name" style="width: 8rem">סה"כ</th>
+                <th
+                  class="report-table__table-head-name sortable-clickable"
+                  (click)="toggleDrillSort('ClientID')"
+                  style="width: 10rem"
+                >
+                  קוד לקוח
+                </th>
+                <th
+                  class="report-table__table-head-name sortable-clickable"
+                  (click)="toggleDrillSort('ClientName')"
+                >
+                  שם לקוח
+                </th>
+                <th
+                  class="report-table__table-head-name sortable-clickable"
+                  (click)="toggleDrillSort('Tot')"
+                  style="width: 8rem"
+                >
+                  סה"כ
+                </th>
               </tr>
             </thead>
             <tbody class="report-table__table-body">
@@ -425,10 +498,33 @@
           <table *ngSwitchCase="4" class="report-table__table" style="width: 98%" cellspacing="0">
             <thead class="report-table__table-head" style="border: unset">
               <tr>
-                <th class="report-table__table-head-name" style="width: 8rem">מס' מסמך</th>
-                <th class="report-table__table-head-name" style="width: 8rem">סוג</th>
-                <th class="report-table__table-head-name" style="width: 8rem">תאריך</th>
-                <th class="report-table__table-head-name">סה"כ</th>
+                <th
+                  class="report-table__table-head-name sortable-clickable"
+                  (click)="toggleDrillSort('DocNum')"
+                  style="width: 8rem"
+                >
+                  מס' מסמך
+                </th>
+                <th
+                  class="report-table__table-head-name sortable-clickable"
+                  (click)="toggleDrillSort('doctypekname')"
+                  style="width: 8rem"
+                >
+                  סוג
+                </th>
+                <th
+                  class="report-table__table-head-name sortable-clickable"
+                  (click)="toggleDrillSort('DocDate')"
+                  style="width: 8rem"
+                >
+                  תאריך
+                </th>
+                <th
+                  class="report-table__table-head-name sortable-clickable"
+                  (click)="toggleDrillSort('Tot')"
+                >
+                  סה"כ
+                </th>
               </tr>
             </thead>
             <tbody class="report-table__table-body">
