@@ -5,8 +5,8 @@ import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { DbStores } from '../../../DB/db-stores.enum';
 import { StoreService } from '../../../services/store.service';
 import { OnlineStatusService } from '../../../services/online-status.service';
-
 import { calculateOptimalChunkSize } from '../../utils/db-chunking';
+import { Logger } from '../../utils/logger';
 
 @Injectable({
   providedIn: 'root',
@@ -18,27 +18,11 @@ export class SpecPricesDbService {
 
   public async saveSpecPricesToDB(specPrices: GetAllPricesAll[]) {
     try {
-      const startTotal = performance.now();
-
-      const startPrep = performance.now();
       const uniquePrices = this.prepareSpecPrices(specPrices);
-      console.log(
-        `[SpecPrices-DB] Preparation took: ${performance.now() - startPrep}ms for ${
-          uniquePrices.length
-        } items`
-      );
-
-      const startClear = performance.now();
       await this.clearSpecPricesStore();
-      console.log(`[SpecPrices-DB] Clearing store took: ${performance.now() - startClear}ms`);
-
-      const startSave = performance.now();
       await this.saveSpecPricesInBatches(uniquePrices);
-      console.log(`[SpecPrices-DB] Batch saving took: ${performance.now() - startSave}ms`);
-
-      console.log(`[SpecPrices-DB] Total save process took: ${performance.now() - startTotal}ms`);
     } catch (error) {
-      console.error('[SpecPrices-DB] Fatal error during spec prices save:', error);
+      Logger.error('[SpecPrices-DB] Fatal error during spec prices save:', error);
     }
   }
 
@@ -64,7 +48,7 @@ export class SpecPricesDbService {
       this.dbService.clear(DbStores.SpecPrices).pipe(
         timeout(20000),
         catchError((err) => {
-          console.error('[SpecPrices-DB] Failed to clear SpecPrices store:', err);
+          Logger.error('[SpecPrices-DB] Failed to clear SpecPrices store:', err);
           return throwError(() => err);
         })
       )
@@ -80,7 +64,7 @@ export class SpecPricesDbService {
     const TARGET_CHUNK_SIZE_BYTES = 0.5 * MB;
     const chunkSize = calculateOptimalChunkSize(dataToSave, TARGET_CHUNK_SIZE_BYTES, 30);
 
-    console.log(
+    Logger.log(
       `[SpecPrices-DB] Sampling complete. Optimal chunk size: ${chunkSize} items per ~${TARGET_CHUNK_SIZE_BYTES}`
     );
 
@@ -92,7 +76,7 @@ export class SpecPricesDbService {
         this.dbService.bulkAdd(DbStores.SpecPrices, chunk).pipe(
           timeout(60000),
           catchError((err) => {
-            console.error(`[SpecPrices-DB] Error in chunk ${chunkIndex}:`, err);
+            Logger.error(`[SpecPrices-DB] Error in chunk ${chunkIndex}:`, err);
             return throwError(() => err);
           })
         )
@@ -105,7 +89,7 @@ export class SpecPricesDbService {
     try {
       res = await firstValueFrom(this.dbService.getAll<GetAllPricesAll>(DbStores.SpecPrices));
     } catch (error) {
-      console.error('[SpecPrices-DB] Error fetching spec prices from DB:', error);
+      Logger.error('[SpecPrices-DB] Error fetching spec prices from DB:', error);
     }
     return res;
   }
@@ -115,7 +99,7 @@ export class SpecPricesDbService {
       const count = await firstValueFrom(this.dbService.count(DbStores.SpecPrices));
       return count > 0;
     } catch (error) {
-      console.error('[SpecPrices-DB] Error counting spec prices:', error);
+      Logger.error('[SpecPrices-DB] Error counting spec prices:', error);
       return false;
     }
   }
@@ -137,7 +121,7 @@ export class SpecPricesDbService {
         return data;
       }),
       catchError((err) => {
-        console.error('[SpecPrices-DB] Online request failed, falling back to DB:', err);
+        Logger.error('[SpecPrices-DB] Online request failed, falling back to DB:', err);
         return this.fetchFromDb(clientId, company);
       })
     );

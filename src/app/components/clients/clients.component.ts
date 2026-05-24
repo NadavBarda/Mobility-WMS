@@ -80,6 +80,7 @@ import { MapDialogComponent } from 'src/app/shared/components/map-dialog/map-dia
 import { RadiusDialogComponent } from 'src/app/shared/components/radius-dialog/radius-dialog.component';
 import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 import { SpecPricesDbService } from 'src/app/shared/services/db/spec-prices.service';
+import { ProductsPricesDbService } from 'src/app/shared/services/db/products-prices.service';
 
 export const TEUDA_TYPES = [
   DEFAULT_VIRTUAL_DOCTYPE.toString(),
@@ -128,6 +129,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
   private saleService = inject(SaleService);
   private _productsDbService = inject(ProductsDbService);
   private _specPricesDbService = inject(SpecPricesDbService);
+  private _productsPricesDbService = inject(ProductsPricesDbService);
 
   constructor() {}
 
@@ -364,14 +366,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
       // Proactively clear legacy localStorage key to free up quota
       localStorage.removeItem('SpecPriceSs');
 
-      if (
-        AllProductsPricess !== null &&
-        this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices === null
-      ) {
-        this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices = JSON.parse(
-          decompress(AllProductsPricess)
-        );
+      // [IndexedDB Migration] Loading AllProductsPricess from IndexedDB
+      if (this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices === null) {
+        const productsPrices = await this._productsPricesDbService.getAllProductsPrices();
+        if (productsPrices.length > 0) {
+          this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices = productsPrices;
+        }
       }
+
+      // Proactively clear legacy localStorage key to free up quota
+      localStorage.removeItem('AllProductsPricess');
 
       if (!this._ss.FilterMigvan?.length) {
         this._ss.FilterMigvan = [];
@@ -4915,6 +4919,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
     localStorage.removeItem('Updating');
     localStorage.removeItem('SelectHearot');
     localStorage.removeItem('SpecPriceSs');
+    localStorage.removeItem('AllProductsPricess');
 
     this.Loading = true;
 
@@ -5053,18 +5058,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
           .pipe(catchError(() => throwError(() => resolve())))
           .subscribe({
             next: (res) => {
-              if (typeof res === 'string') return resolve();
+              if (typeof res === 'string' || !res.recordset) return resolve();
 
               const AllProductsPricess = res.recordset;
+              this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices = AllProductsPricess;
 
-              // allproductspricessnew
-              // v_allproducts2comp
-              localStorage.setItem(
-                'AllProductsPricess',
-                compress(JSON.stringify(AllProductsPricess))
-              );
-
-              resolve();
+              // [IndexedDB Migration] Saving AllProductsPricess to IndexedDB
+              this._productsPricesDbService.saveProductsPricesToDB(AllProductsPricess).then(() => {
+                resolve();
+              });
             },
           });
       });
@@ -5122,16 +5124,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
               this.SpecPriceSs = res.recordset;
               this._ss.V_AllProducts2CompWithNumOfTimes = res.recordset;
 
-              const starttime = performance.now();
-
               // [IndexedDB Migration] Saving SpecPriceSs to IndexedDB
               this._specPricesDbService.saveSpecPricesToDB(this.SpecPriceSs).then(() => {
-                const endtime = performance.now();
-                console.log(
-                  `Time taken to save SpecPriceSs to IndexedDB: ${
-                    (endtime - starttime) / 1000
-                  } seconds`
-                );
                 resolve();
               });
             },
