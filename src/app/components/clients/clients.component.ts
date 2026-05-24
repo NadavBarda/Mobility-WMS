@@ -358,31 +358,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
         const specPrices = await this._specPricesDbService.getAllSpecPrices();
         if (specPrices.length > 0) {
           this._ss.V_AllProducts2CompWithNumOfTimes = specPrices;
-        } else {
-          // Fallback to localStorage if IndexedDB is empty (old behavior)
-          const SpecPriceSsLocalStorage = localStorage.getItem('SpecPriceSs');
-          if (SpecPriceSsLocalStorage !== null) {
-            this._ss.V_AllProducts2CompWithNumOfTimes = JSON.parse(
-              decompress(SpecPriceSsLocalStorage)
-            );
-          }
         }
       }
 
-      /* 
-      const SpecPriceSsLocalStorage = localStorage.getItem('SpecPriceSs');
-      if (
-        SpecPriceSsLocalStorage !== null &&
-        AllProductsPricess !== null &&
-        this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices === null &&
-        this._ss.V_AllProducts2CompWithNumOfTimes === null
-      ) {
-        this._ss.V_AllProducts2CompWithNumOfTimes = JSON.parse(decompress(SpecPriceSsLocalStorage));
-        this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices = JSON.parse(
-          decompress(AllProductsPricess)
-        );
-      }
-      */
+      // Proactively clear legacy localStorage key to free up quota
+      localStorage.removeItem('SpecPriceSs');
 
       if (
         AllProductsPricess !== null &&
@@ -4934,6 +4914,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
     localStorage.removeItem('ManualUpdate');
     localStorage.removeItem('Updating');
     localStorage.removeItem('SelectHearot');
+    localStorage.removeItem('SpecPriceSs');
 
     this.Loading = true;
 
@@ -5153,17 +5134,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
                 );
                 resolve();
               });
-
-              /* 
-              try {
-                // V_AllProducts2Comp
-                localStorage.setItem('SpecPriceSs', compress(JSON.stringify(this.SpecPriceSs)));
-              } catch (error) {
-                console.log(error);
-              }
-
-              resolve();
-              */
             },
           });
       });
