@@ -22,6 +22,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { MatIconRegistry } from '@angular/material/icon';
 import { icons } from 'src/app/Utility/assets';
 import { ProductsDbService } from 'src/app/shared/services/db/products.service';
+import { DebtsDbService } from 'src/app/shared/services/db/debts.service';
 
 @Component({
   selector: 'app-clientcard',
@@ -41,6 +42,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
   private iconRegistry = inject(MatIconRegistry);
   private sanitizer = inject(DomSanitizer);
   private productsDbService = inject(ProductsDbService);
+  private _debtsDb = inject(DebtsDbService);
 
   constructor() {}
 
@@ -208,60 +210,39 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
     if (this._ss.OneClientInfoDebt === null) {
       this.timeoutID = window.setTimeout(() => {
-        this.hovot$.unsubscribe();
-        if (localStorage.getItem('AllHovotHeaders') !== null) {
-          this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'));
-          this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders);
-
-          this._ss.OneClientInfoDebt = [];
-
-          for (let x = 0; x < this.AllHovotHeaders.length; x++) {
-            if (
-              this.AllHovotHeaders[x].DebtCustCode === this.OneClientInfo.ClientId &&
-              this.AllHovotHeaders[x].Company === this.OneClientInfo.company
-            ) {
-              this._ss.OneClientInfoDebt.push(this.AllHovotHeaders[x]);
+        if (this.hovot$) this.hovot$.unsubscribe();
+        this._debtsDb
+          .getDebtsByClient(this.OneClientInfo.ClientId, this.OneClientInfo.company)
+          .subscribe((debts) => {
+            if (debts && debts.length > 0) {
+              this._ss.OneClientInfoDebt = debts;
+              this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
+              this.handleAutoMovesAfterLoad('after-hovot');
+            } else {
+              this.hovotStatus = 'ישנה תקלת תקשורת, לא ניתן לראות חובות';
             }
-          }
-
-          this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
-
-          // this.LoadingHovot = true
-
-          this.handleAutoMovesAfterLoad('after-hovot');
-        } else {
-          this.hovotStatus = 'ישנה תקלת תקשורת, לא ניתן לראות חובות';
-        }
-        this.LoadingHovot = true;
+            this.LoadingHovot = true;
+          });
       }, 15000);
 
-      if (localStorage.getItem('AllHovotHeaders') !== null && this.online === false) {
+      if (this.online === false) {
         clearTimeout(this.timeoutID);
-        this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'));
-        this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders);
-
-        this._ss.OneClientInfoDebt = [];
-
-        for (let x = 0; x < this.AllHovotHeaders.length; x++) {
-          if (
-            this.AllHovotHeaders[x].DebtCustCode === this.OneClientInfo.ClientId &&
-            this.AllHovotHeaders[x].Company === this.OneClientInfo.company
-          ) {
-            this._ss.OneClientInfoDebt.push(this.AllHovotHeaders[x]);
-          }
-        }
-
-        this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
-
-        this.handleAutoMovesAfterLoad('after-hovot');
+        this._debtsDb
+          .getDebtsByClient(this.OneClientInfo.ClientId, this.OneClientInfo.company)
+          .subscribe((debts) => {
+            this._ss.OneClientInfoDebt = debts;
+            this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
+            this.handleAutoMovesAfterLoad('after-hovot');
+            this.LoadingHovot = true;
+          });
       } else {
         this.LoadingHovot = false;
 
         this.hovot$ = this._ss
           .GetOneClientInfoDebt(this.OneClientInfo.ClientId)
           .pipe(takeUntil(this.destroy$))
-          .subscribe(
-            (res) => {
+          .subscribe({
+            next: (res) => {
               clearTimeout(this.timeoutID);
               this._ss.OneClientInfoDebt = res;
               this._ss.OneClientInfoDebt = this._ss.OneClientInfoDebt.recordset;
@@ -269,34 +250,22 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
               this.handleAutoMovesAfterLoad('after-hovot');
             },
-            (err) => {
+            error: (err) => {
               clearTimeout(this.timeoutID);
-              if (localStorage.getItem('AllHovotHeaders') !== null) {
-                clearTimeout(this.timeoutID);
-                this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'));
-                this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders);
-
-                this._ss.OneClientInfoDebt = [];
-
-                for (let x = 0; x < this.AllHovotHeaders.length; x++) {
-                  if (
-                    this.AllHovotHeaders[x].DebtCustCode === this.OneClientInfo.ClientId &&
-                    this.AllHovotHeaders[x].Company === this.OneClientInfo.company
-                  ) {
-                    this._ss.OneClientInfoDebt.push(this.AllHovotHeaders[x]);
+              this._debtsDb
+                .getDebtsByClient(this.OneClientInfo.ClientId, this.OneClientInfo.company)
+                .subscribe((debts) => {
+                  if (debts && debts.length > 0) {
+                    this._ss.OneClientInfoDebt = debts;
+                    this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
+                    this.handleAutoMovesAfterLoad('after-hovot');
+                  } else {
+                    this.hovotStatus = 'ישנה תקלת תקשורת, לא ניתן לראות חובות';
                   }
-                }
-
-                this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
-
-                this.handleAutoMovesAfterLoad('after-hovot');
-              } else {
-                this.hovotStatus = 'ישנה תקלת תקשורת, לא ניתן לראות חובות';
-              }
-              this.LoadingHovot = true;
-              // this.router.navigate(['clients'])
-            }
-          );
+                  this.LoadingHovot = true;
+                });
+            },
+          });
       }
     }
 

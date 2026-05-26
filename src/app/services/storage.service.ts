@@ -19,7 +19,6 @@ export const DB_KEYS = [
   'AllDocTypesSave',
   'MGroups',
   'ShirionProducts',
-  'AllHovotHeaders',
   'Maslul',
   'allGroupDiscounts',
   'SelectHearot',

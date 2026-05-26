@@ -20,8 +20,8 @@ import { IDropdownSettings } from 'ng-multiselect-dropdown';
 import { HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
 import { ClientService } from '@services/client.service';
 import { ClientSearchService } from '@services/client-search.service';
-
 import { DohotService } from 'src/app/services/dohot.service';
+import { DebtsDbService } from 'src/app/shared/services/db/debts.service';
 
 @Component({
   selector: 'app-dohot-lekohot-hovot',
@@ -36,6 +36,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private _clients = inject(ClientService);
   private _clientSearch = inject(ClientSearchService);
+  private _debtsDb = inject(DebtsDbService);
 
   constructor() {}
 
@@ -150,11 +151,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
     // 	return;
     // }
 
-    const [UserName, AgentId, allHovotLS] = [
-      localStorage.getItem('UserName'),
-      localStorage.getItem('AgentId'),
-      localStorage.getItem('AllHovotHeaders'),
-    ];
+    const [UserName, AgentId] = [localStorage.getItem('UserName'), localStorage.getItem('AgentId')];
 
     if (UserName === null || AgentId === null) {
       this.router.navigate(['login']);
@@ -165,20 +162,21 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
     await this.handleGetAllClients();
 
-    if (allHovotLS) {
-      const hovot: HovotHeaders[] = JSON.parse(decompress(allHovotLS));
-      for (const i in hovot) {
-        const clientHov = this.hovotMappedByClientID[hovot[i].DebtCustCode];
+    this._debtsDb.getAllDebts().subscribe((hovot) => {
+      if (hovot && hovot.length > 0) {
+        for (const i in hovot) {
+          const clientHov = this.hovotMappedByClientID[hovot[i].DebtCustCode];
 
-        if (!clientHov) {
-          this.hovotMappedByClientID[hovot[i].DebtCustCode] = [];
+          if (!clientHov) {
+            this.hovotMappedByClientID[hovot[i].DebtCustCode] = [];
+          }
+
+          this.hovotMappedByClientID[hovot[i].DebtCustCode].push(hovot[i] as any);
         }
 
-        this.hovotMappedByClientID[hovot[i].DebtCustCode].push(hovot[i]);
+        console.log({ hovotMapped: this.hovotMappedByClientID });
       }
-
-      console.log({ hovotMapped: this.hovotMappedByClientID });
-    }
+    });
 
     this.dropdownSettings = {
       idField: 'AgentID',

@@ -6,6 +6,7 @@ import { decompress } from 'lz-string';
 import { HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
 import { ClientService } from 'src/app/services/client.service';
 import { firstValueFrom } from 'rxjs';
+import { DebtsDbService } from 'src/app/shared/services/db/debts.service';
 
 @Component({
   selector: 'app-dohotlekohotbydate',
@@ -14,6 +15,7 @@ import { firstValueFrom } from 'rxjs';
 })
 export class DohotlekohotbydateComponent implements OnInit {
   private _client = inject(ClientService);
+  private _debtsDb = inject(DebtsDbService);
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
@@ -98,31 +100,23 @@ export class DohotlekohotbydateComponent implements OnInit {
       this.router.navigate(['login']);
     }
 
-    const allHovotLS = localStorage.getItem('AllHovotHeaders');
-
-    // if (!allClientsLS) {
-    // 	this.router.navigate(['login']);
-    // 	return;
-    // }
-
-    // this.AllClientsSearch = decompress(allClientsLS);
-    // this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
     this.AllClientsSearch = await firstValueFrom(this._client.getAllClientsFromDB());
 
-    if (allHovotLS) {
-      const hovot: HovotHeaders[] = JSON.parse(decompress(allHovotLS));
-      for (const i in hovot) {
-        const clientHov = this.hovotMappedByClientID[hovot[i].DebtCustCode];
+    this._debtsDb.getAllDebts().subscribe((hovot) => {
+      if (hovot && hovot.length > 0) {
+        for (const i in hovot) {
+          const clientHov = this.hovotMappedByClientID[hovot[i].DebtCustCode];
 
-        if (!clientHov) {
-          this.hovotMappedByClientID[hovot[i].DebtCustCode] = [];
+          if (!clientHov) {
+            this.hovotMappedByClientID[hovot[i].DebtCustCode] = [];
+          }
+
+          this.hovotMappedByClientID[hovot[i].DebtCustCode].push(hovot[i] as any);
         }
 
-        this.hovotMappedByClientID[hovot[i].DebtCustCode].push(hovot[i]);
+        console.log({ hovotMapped: this.hovotMappedByClientID });
       }
-
-      console.log({ hovotMapped: this.hovotMappedByClientID });
-    }
+    });
 
     for (let x = 0; x < this.AllClientsSearch.length; x++) {
       if (this.AllClientsSearch[x].COD !== 0) {

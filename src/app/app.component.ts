@@ -45,6 +45,7 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
     localStorage.removeItem('AllClients');
+    localStorage.removeItem('AllHovotHeaders');
     if (!this._ss.CustomerInformation) {
       const ls = localStorage.getItem('CustomerInformation');
 

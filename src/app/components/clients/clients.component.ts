@@ -81,6 +81,7 @@ import { RadiusDialogComponent } from 'src/app/shared/components/radius-dialog/r
 import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 import { SpecPricesDbService } from 'src/app/shared/services/db/spec-prices.service';
 import { ProductsPricesDbService } from 'src/app/shared/services/db/products-prices.service';
+import { DebtsDbService } from 'src/app/shared/services/db/debts.service';
 
 export const TEUDA_TYPES = [
   DEFAULT_VIRTUAL_DOCTYPE.toString(),
@@ -130,6 +131,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
   private _productsDbService = inject(ProductsDbService);
   private _specPricesDbService = inject(SpecPricesDbService);
   private _productsPricesDbService = inject(ProductsPricesDbService);
+  private _debtsDbService = inject(DebtsDbService);
 
   constructor() {}
 
@@ -5098,11 +5100,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
           .GetAllClientsInfoDebt()
           .pipe(catchError(() => throwError(() => resolve())))
           .subscribe({
-            next: (res: any) => {
+            next: async (res: any) => {
               if (!res.recordset) return resolve();
 
               try {
-                localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(res.recordset)));
+                await this._debtsDbService.saveDebtsToDB(res.recordset);
               } catch (error) {
                 console.log(error);
               }
