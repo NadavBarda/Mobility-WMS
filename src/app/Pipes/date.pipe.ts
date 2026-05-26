@@ -42,9 +42,7 @@ const predefinedFormats: Record<Formats, Intl.DateTimeFormatOptions> = {
 export class DatePipe implements PipeTransform {
   transform(value: number | Date | string, format: Formats = 'short') {
     if (!value) return '';
-    console.log(value);
     value = new Date(value);
-    console.log(value);
     return new Intl.DateTimeFormat(LOCALE, {
       timeZone: 'UTC',
       ...predefinedFormats[format],
