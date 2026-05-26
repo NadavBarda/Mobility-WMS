@@ -335,10 +335,12 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
       });
     }
 
-    if (this._storage.getAndParseFromStorage('AllClients', { onlyCheckIfExist: true })) {
-      this.AllClients = this._storage.getAndParseFromStorage('AllClients');
-      this.determineWhetherShouldShowSuppliersButton();
-    }
+    this._clients.getAllClientsFromDB().subscribe((res) => {
+      if (res && res.length > 0) {
+        this.AllClients = res;
+        this.determineWhetherShouldShowSuppliersButton();
+      }
+    });
 
     this.HasMultipleCompanys = this._storage.getAndParseFromStorage('HasMultipleCompanys', {
       parseJSON: false,
@@ -469,7 +471,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
                 this.deleteLocalstorageAfterFetchingAllClients();
                 // Delete existing clients from IndexDB and add new ones
                 await this._clients.setClientsInDB(this.AllClients);
-                this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
                 this.refreshLastUpdate();
                 setTimeout(() => {
                   this.ShowOptions = true;
@@ -533,7 +534,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
               // Delete existing clients from IndexDB and add new ones
               await this._clients.setClientsInDB(this.AllClients);
-              this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
               this.refreshLastUpdate();
 
               setTimeout(() => {
@@ -714,7 +714,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
             this.determineWhetherShouldShowSuppliersButton();
             // Delete existing clients from IndexDB and add new ones
             await this._clients.setClientsInDB(this.AllClients);
-            this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
 
             setTimeout(() => {
               this.ShowOptions = true;

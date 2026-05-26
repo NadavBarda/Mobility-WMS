@@ -3,7 +3,7 @@ import { environment } from 'src/environments/environment';
 export class Logger {
   public static log(message: string, ...optionalParams: any[]) {
     if (!environment.production) {
-      console.log(`[LOG] ${message}`, ...optionalParams);
+      console.log(`${message}`, ...optionalParams);
     }
   }
 

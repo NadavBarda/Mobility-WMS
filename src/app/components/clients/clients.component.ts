@@ -507,7 +507,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
     this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
     const clientData = await firstValueFrom(this._client.getAllClientsFromDB());
-    console.log('ClientsComponent: Clients loaded from DB. Length:', clientData?.length);
 
     if (!clientData) {
       alert('אנא עדכן נתונים');

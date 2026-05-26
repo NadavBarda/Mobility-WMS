@@ -254,17 +254,14 @@ export class TruckDistributionDriversComponent implements OnInit, OnDestroy {
   }
 
   getAllClients() {
-    if (!this._storage.getAndParseFromStorage('AllClients', { onlyCheckIfExist: true })) {
-      alert('אנא עדכן נתונים');
-      this.router.navigate(['home']);
-      return;
-    }
-
     this._truckDistribution.clientsService.getAllClientsFromDB().subscribe((clients) => {
+      if (!clients || clients.length === 0) {
+        alert('אנא עדכן נתונים');
+        this.router.navigate(['home']);
+        return;
+      }
       this.AllClientsFull$.next(clients);
     });
-
-    //     this.AllClientsFull$.next(JSON.parse(decompress(localStorage.getItem('AllClients'))));
   }
 
   getInitialData() {

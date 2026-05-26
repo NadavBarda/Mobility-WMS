@@ -44,6 +44,7 @@ export class AppComponent implements OnInit {
   constructor() {}
 
   ngOnInit() {
+    localStorage.removeItem('AllClients');
     if (!this._ss.CustomerInformation) {
       const ls = localStorage.getItem('CustomerInformation');
 
@@ -88,7 +89,6 @@ export class AppComponent implements OnInit {
         this._ss.GetAllClients().subscribe(async (res) => {
           if (typeof res === 'string') return;
           await this.clientService.setClientsInDB(res.recordset);
-          localStorage.setItem('AllClients', compress(JSON.stringify(res.recordset)));
         });
       }
     }, hour);
