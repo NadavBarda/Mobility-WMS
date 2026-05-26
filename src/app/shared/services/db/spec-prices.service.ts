@@ -46,7 +46,6 @@ export class SpecPricesDbService {
   private async clearSpecPricesStore(): Promise<void> {
     await firstValueFrom(
       this.dbService.clear(DbStores.SpecPrices).pipe(
-        timeout(20000),
         catchError((err) => {
           Logger.error('[SpecPrices-DB] Failed to clear SpecPrices store:', err);
           return throwError(() => err);
@@ -74,7 +73,6 @@ export class SpecPricesDbService {
 
       await firstValueFrom(
         this.dbService.bulkAdd(DbStores.SpecPrices, chunk).pipe(
-          timeout(60000),
           catchError((err) => {
             Logger.error(`[SpecPrices-DB] Error in chunk ${chunkIndex}:`, err);
             return throwError(() => err);

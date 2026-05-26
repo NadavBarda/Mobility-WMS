@@ -20,7 +20,6 @@ export class DebtsDbService {
       if (preparedDebts.length > 0) {
         await firstValueFrom(
           this.dbService.bulkAdd(DbStores.Debts, preparedDebts).pipe(
-            timeout(30000),
             catchError((err) => {
               Logger.error('[Debts-DB] Bulk save failed:', err);
               return throwError(() => err);
@@ -28,30 +27,38 @@ export class DebtsDbService {
           )
         );
       }
-      Logger.log(`[Debts-DB] Successfully saved ${preparedDebts.length} debts to IndexedDB.`);
+      Logger.log(
+        `[Debts-DB] Successfully saved ${debts.length} individual debts grouped into ${preparedDebts.length} keys in IndexedDB.`
+      );
     } catch (error) {
       Logger.error('[Debts-DB] Fatal error during debts save:', error);
     }
   }
 
-  private prepareDebts(debts: AllDebts[]): AllDebts[] {
-    const prepared: AllDebts[] = [];
+  private prepareDebts(debts: AllDebts[]): any[] {
+    const idToDebtsMap = new Map<string, any>();
     for (const d of debts) {
       if (!d.DebtCustCode || !d.DebtDocNum) continue;
       const compId = d.Company || NO_COMPANY_SYMBOL;
       const docType = d.DebtDocType || 0;
-      // Generate a unique ID for each debt line item
       const uniqueId = `${compId}_${d.DebtCustCode}_${d.DebtDocNum}_${docType}`;
-      (d as any).UniqueId = uniqueId;
-      prepared.push(d);
+
+      if (!idToDebtsMap.has(uniqueId)) {
+        idToDebtsMap.set(uniqueId, {
+          UniqueId: uniqueId,
+          DebtCustCode: d.DebtCustCode,
+          Company: d.Company,
+          debts: [],
+        });
+      }
+      idToDebtsMap.get(uniqueId).debts.push(d);
     }
-    return prepared;
+    return Array.from(idToDebtsMap.values());
   }
 
   private async clearDebtsStore(): Promise<void> {
     await firstValueFrom(
       this.dbService.clear(DbStores.Debts).pipe(
-        timeout(20000),
         catchError((err) => {
           Logger.error('[Debts-DB] Failed to clear Debts store:', err);
           return throwError(() => err);
@@ -61,12 +68,38 @@ export class DebtsDbService {
   }
 
   public getAllDebts(): Observable<AllDebts[]> {
-    return this.dbService.getAll<AllDebts>(DbStores.Debts);
+    return this.dbService.getAll<any>(DbStores.Debts).pipe(
+      map((groupedList) => {
+        const flat: AllDebts[] = [];
+        for (const item of groupedList) {
+          if (item && Array.isArray(item.debts)) {
+            flat.push(...item.debts);
+          } else if (item) {
+            flat.push(item);
+          }
+        }
+        return flat;
+      })
+    );
   }
 
   public getDebtsByClient(clientId: string, company: number): Observable<AllDebts[]> {
     return this.dbService
-      .getAllByIndex<AllDebts>(DbStores.Debts, 'DebtCustCode', IDBKeyRange.only(clientId))
-      .pipe(map((debts) => debts.filter((d) => Number(d.Company) === Number(company))));
+      .getAllByIndex<any>(DbStores.Debts, 'DebtCustCode', IDBKeyRange.only(clientId))
+      .pipe(
+        map((groupedList) => {
+          const flat: AllDebts[] = [];
+          for (const item of groupedList) {
+            if (item && Number(item.Company) === Number(company)) {
+              if (Array.isArray(item.debts)) {
+                flat.push(...item.debts);
+              } else {
+                flat.push(item);
+              }
+            }
+          }
+          return flat;
+        })
+      );
   }
 }

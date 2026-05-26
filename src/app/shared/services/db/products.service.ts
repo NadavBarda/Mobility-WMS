@@ -75,7 +75,6 @@ export class ProductsDbService {
   private async clearProductsStore(): Promise<void> {
     await firstValueFrom(
       this.dbService.clear(DbStores.Products).pipe(
-        timeout(20000),
         catchError((err) => {
           console.error('[DB-Sync] Failed to clear Products store:', err);
           return throwError(() => err);
@@ -94,7 +93,6 @@ export class ProductsDbService {
 
       await firstValueFrom(
         this.dbService.bulkAdd(DbStores.Products, chunk).pipe(
-          timeout(40000),
           catchError((err) => {
             console.error(`[DB-Sync] Error in chunk ${currentChunkIndex}:`, err);
             return throwError(() => err);

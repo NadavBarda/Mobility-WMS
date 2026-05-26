@@ -5094,24 +5094,28 @@ export class ClientsComponent implements OnInit, OnDestroy {
       });
 
       this.Status = 'מעדכן חובות לקוחות...';
-      await new Promise<void>((resolve, reject) => {
-        this._ss
-
-          .GetAllClientsInfoDebt()
-          .pipe(catchError(() => throwError(() => resolve())))
-          .subscribe({
-            next: async (res: any) => {
-              if (!res.recordset) return resolve();
-
+      await new Promise<void>((resolve) => {
+        console.time('GetAllClientsInfoDebt');
+        this._ss.GetAllClientsInfoDebt().subscribe({
+          next: async (res: any) => {
+            console.timeEnd('GetAllClientsInfoDebt');
+            if (res && res.recordset) {
               try {
+                console.time('saveDebtsToDB');
                 await this._debtsDbService.saveDebtsToDB(res.recordset);
+                console.timeEnd('saveDebtsToDB');
               } catch (error) {
-                console.log(error);
+                console.error('[DebtsSync] Error saving debts to IndexedDB:', error);
               }
-
-              resolve();
-            },
-          });
+            }
+            resolve();
+          },
+          error: (err) => {
+            console.timeEnd('GetAllClientsInfoDebt');
+            console.error('[DebtsSync] Error fetching debts from API:', err);
+            resolve();
+          },
+        });
       });
 
       this.Status = 'מעדכן מוצרי לקוחות...';
