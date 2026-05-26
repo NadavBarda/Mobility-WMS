@@ -222,7 +222,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
   async ngOnInit() {
     this.initiateSubscribers();
-    console.log('User Type:', this.Admin);
 
     this.setupClickTracker();
     this._b2b.refreshAdmin();

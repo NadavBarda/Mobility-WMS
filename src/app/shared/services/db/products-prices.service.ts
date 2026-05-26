@@ -59,6 +59,10 @@ export class ProductsPricesDbService {
     const TARGET_CHUNK_SIZE_BYTES = 0.5 * MB;
     const chunkSize = calculateOptimalChunkSize(dataToSave, TARGET_CHUNK_SIZE_BYTES, 30);
 
+    console.log(
+      `[ProductsPrices-DB] Sampling complete. Optimal chunk size: ${chunkSize} items per ~${TARGET_CHUNK_SIZE_BYTES}`
+    );
+
     Logger.log(
       `[ProductsPrices-DB] Sampling complete. Optimal chunk size: ${chunkSize} items per ~${TARGET_CHUNK_SIZE_BYTES}`
     );

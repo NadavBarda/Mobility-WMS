@@ -394,7 +394,6 @@ export class LikutService {
     if (!this._ss.CustomerInformation?.LikutReportsCanSee) return;
 
     const reportsSplit: string[] = this._ss.CustomerInformation.LikutReportsCanSee.split(',');
-    console.log(reportsSplit);
 
     this.canSeeManageOrder ||= reportsSplit.includes('0');
     this.canSeeManageCertainStatuses ||= reportsSplit.includes('1');

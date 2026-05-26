@@ -101,8 +101,6 @@ export class LoginComponent implements OnInit {
     }
 
     this.refreshCookieState();
-
-    console.log(this.cookieState);
   }
 
   public KeyUpAgentId() {
@@ -299,7 +297,6 @@ export class LoginComponent implements OnInit {
           }
 
           this._ss.CustomerInformation = this._ss.CustomerInformation[0];
-          console.log(this._ss.CustomerInformation);
 
           try {
             await lastValueFrom(
@@ -321,11 +318,7 @@ export class LoginComponent implements OnInit {
                 this.Loading = false;
                 return;
               }
-              console.log(res.recordset[0].Password);
-
               const verifiedUser = res.recordset[0];
-
-              console.log(verifiedUser);
 
               if (verifiedUser.Password !== passwordInput) {
                 this.WrongPassOrName = true;
