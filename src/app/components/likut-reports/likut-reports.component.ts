@@ -75,6 +75,7 @@ type LikutDisplayNewRoute = {
   TuedaErpDocNum?: string;
   AreaName?: string;
   Color?: string;
+  ID?: string;
 };
 
 type NewStatusFromNull = 'activate' | 'cancel';
@@ -482,7 +483,12 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
   }
 
   handleGetLikutDetails(task: LikutDisplayNewRoute) {
-    const teudanumArray = [task.TeudaNum];
+    console.log(task);
+
+    let teudanumArray = [task.TeudaNum];
+    if (this._ss.CustomerInformation.LikutGroupOnlyByID === '2') {
+      teudanumArray = [task.ID];
+    }
     const callbacks = {
       next: (res) => {
         if (typeof res === 'string') {
@@ -912,6 +918,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
         TuedaErpDocNum,
         AreaName,
         Color,
+        ID,
       } = innerValues;
 
       agentsSet.add(User_Name);
@@ -936,6 +943,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
         TuedaErpDocNum: string;
         AreaName?: string;
         Color?: string;
+        ID: string;
       } = {
         Client_Id,
         LikutStatus,
@@ -950,6 +958,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
         TeudaSupplyDate,
         TuedaErpDocNum: TuedaErpDocNum || '',
         Color,
+        ID,
       };
 
       if (AreaName) {
