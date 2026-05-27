@@ -13,8 +13,8 @@ export class MobilityDexieDB extends Dexie {
 
   constructor() {
     super('MobilityDB');
-    // Using a clean version 1 schema definition in Dexie
-    this.version(1).stores({
+    // Using version 30 to prevent VersionError from downgrading existing v29 database
+    this.version(30).stores({
       [DbStores.Clients]: 'UniqueId',
       [DbStores.Users]: 'id',
       [DbStores.ClientMivzas]: 'UniqueId',
