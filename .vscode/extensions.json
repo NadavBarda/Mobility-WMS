@@ -1,24 +1,3 @@
 {
-  "recommendations": [
-    "angular.ng-template",
-    "cyrilletuzi.angular-schematics",
-    "johnpapa.angular2",
-    "aaron-bond.better-comments",
-    "dbaeumer.vscode-eslint",
-    "github.vscode-pull-request-github",
-    "eamodio.gitlens",
-    "ryu1kn.partial-diff",
-    "esbenp.prettier-vscode",
-    "wallabyjs.quokka-vscode",
-    "yatki.vscode-surround",
-    "gruntfuggly.todo-tree",
-    "github.copilot",
-    "github.copilot-chat",
-    "mhutchie.git-graph",
-    "pkief.material-icon-theme",
-    "yzhang.markdown-all-in-one",
-    "equinusocio.vsc-material-theme",
-    "meganrogge.template-string-converter",
-    "rcore.rcore-unused-css-classes"
-  ]
+  "recommendations": []
 }
