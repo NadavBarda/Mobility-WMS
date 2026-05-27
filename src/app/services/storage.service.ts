@@ -3,7 +3,7 @@ import { compress, decompress } from 'lz-string';
 import { CustomerInformation } from '../Interfaces/SQL-morning-responses';
 import { LoginUser } from '../Interfaces/users';
 import { IndexedDBService } from './indexed-db.service';
-import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { DexieDbService } from '../shared/services/db/dexie-db.service';
 import { firstValueFrom, lastValueFrom } from 'rxjs';
 import { DbStores } from '../DB/db-stores.enum';
 
@@ -75,7 +75,7 @@ type ALL_KEYS = DB_KEYS | LS_KEYS;
   providedIn: 'root',
 })
 export class StorageService {
-  constructor(private _IDB: IndexedDBService, private _ngxIDB: NgxIndexedDBService) {}
+  constructor(private _IDB: IndexedDBService, private _ngxIDB: DexieDbService) {}
 
   private _storageKeys: Set<ALL_KEYS> = new Set(Object.keys(localStorage) as ALL_KEYS[]);
   private lastKeysMapTimestamp: number = performance.now();

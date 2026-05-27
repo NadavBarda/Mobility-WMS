@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { AllClients, Client } from '../Interfaces/SQL-morning-responses';
 import { LikutService } from './likut.service';
 import { StoreService } from './store.service';
-import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { DexieDbService } from '../shared/services/db/dexie-db.service';
 import { lastValueFrom, timeout } from 'rxjs';
 import { DbStores } from '../DB/db-stores.enum';
 
@@ -20,7 +20,7 @@ const NO_COMPANY_SYMBOL = '000';
 export class ClientService {
   private _ss = inject(StoreService);
   private _likut = inject(LikutService);
-  private dbService = inject(NgxIndexedDBService);
+  private dbService = inject(DexieDbService);
 
   canPassObligoCheck(
     options: ObligoCheckOptions = { client: this._ss.OneClientInfo, addToCalculation: 0 }

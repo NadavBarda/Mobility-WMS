@@ -15,7 +15,7 @@ import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { environment } from 'src/environments/environment';
-import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { DexieDbService } from '../../shared/services/db/dexie-db.service';
 import { DbStores } from 'src/app/DB/db-stores.enum';
 import { lastValueFrom, timeout } from 'rxjs';
 
@@ -38,7 +38,7 @@ export class LoginComponent implements OnInit {
     private _storage: StorageService,
     private _b2b: B2bService,
     private _bottomPopup: BottomPopupService,
-    private dbService: NgxIndexedDBService
+    private dbService: DexieDbService
   ) {}
 
   public form = this._fb.nonNullable.group({

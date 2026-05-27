@@ -70,7 +70,6 @@ import { ClientService } from '@services/client.service';
 import { ScanDialogComponent } from '@components/scan-dialog/scan-dialog.component';
 import { Time } from 'src/app/Utility/constants';
 import { WarehouseDialogComponent } from '@components/warehouse-dialog/warehouse-dialog.component';
-import { NgxIndexedDBService } from 'ngx-indexed-db';
 
 type SubAppNavigation =
   | LikutNavigation

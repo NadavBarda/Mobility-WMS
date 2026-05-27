@@ -18,7 +18,6 @@ import {
   firstValueFrom,
   lastValueFrom,
 } from 'rxjs';
-import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { UtilService } from 'src/app/services/util.service';

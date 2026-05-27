@@ -6,7 +6,7 @@ import {
   RouterStateSnapshot,
   UrlTree,
 } from '@angular/router';
-import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { DexieDbService } from '../shared/services/db/dexie-db.service';
 import { firstValueFrom } from 'rxjs';
 import { DbStores } from '../DB/db-stores.enum';
 
@@ -14,7 +14,7 @@ import { DbStores } from '../DB/db-stores.enum';
   providedIn: 'root',
 })
 export class DataExistsGuard implements CanActivate {
-  private _db = inject(NgxIndexedDBService);
+  private _db = inject(DexieDbService);
   private _router = inject(Router);
 
   /**

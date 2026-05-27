@@ -6,7 +6,6 @@ import { filter } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { AppStyleService } from './services/app-style.service';
 import { StoreService } from './services/store.service';
-import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { OfflineImageService } from './shared/services/image-offline.service';
 import { ClientService } from '@services/client.service';
 
@@ -37,7 +36,6 @@ export class AppComponent implements OnInit {
   _router = inject(Router);
   private _title = inject(Title);
   private _style = inject(AppStyleService);
-  dbService = inject(NgxIndexedDBService);
   private offlineService = inject(OfflineImageService);
   private clientService = inject(ClientService);
 

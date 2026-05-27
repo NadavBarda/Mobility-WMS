@@ -26,7 +26,6 @@ import {
   shareReplay,
 } from 'rxjs';
 import { StoreService } from '@services/store.service';
-import { NgxIndexedDBService } from 'ngx-indexed-db';
 
 @Injectable({
   providedIn: 'root',
@@ -51,7 +50,6 @@ export class HomeFacadeService {
   private dohotBizoimSalesService = inject(DohotBizoimSalesService);
   private productsService = inject(ProductsService);
   private storeService = inject(StoreService);
-  public dbService = inject(NgxIndexedDBService);
 
   private _canSeeB2BReports$ = new BehaviorSubject<boolean>(false);
 

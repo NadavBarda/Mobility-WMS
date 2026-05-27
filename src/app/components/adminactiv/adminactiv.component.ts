@@ -13,7 +13,6 @@ import {
 } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 import { BehaviorSubject, combineLatest, firstValueFrom, map, startWith } from 'rxjs';
 import { VisitClient } from 'src/app/Interfaces/SQL-reports-responses';
-import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { ClientService } from '@services/client.service';
 import { AdminactivService, Active, ActiveWithCustomFields } from './adminactiv.service';
 

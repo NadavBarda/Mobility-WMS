@@ -13,7 +13,7 @@ import {
 import { LoadingService } from './loading.service';
 import { StorageService } from './storage.service';
 import { StoreService } from './store.service';
-import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { DexieDbService } from '../shared/services/db/dexie-db.service';
 import { DbStores } from '../DB/db-stores.enum';
 
 export const KNOWN_ADMIN_TYPES = ['management', 'vansale'] as const;
@@ -21,7 +21,7 @@ export const KNOWN_ADMIN_TYPES = ['management', 'vansale'] as const;
   providedIn: 'root',
 })
 export class UserService {
-  public dbService = inject(NgxIndexedDBService);
+  public dbService = inject(DexieDbService);
   private _loading = inject(LoadingService);
   agentEmail$ = new BehaviorSubject('');
   isTestUser$ = new BehaviorSubject(false);

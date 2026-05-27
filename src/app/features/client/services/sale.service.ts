@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { StoreService } from '@services/store.service';
 import { HttpService } from 'src/app/shared/services/http.service';
-import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { DexieDbService } from 'src/app/shared/services/db/dexie-db.service';
 import { firstValueFrom, Observable, of } from 'rxjs';
 import { catchError, map, timeout } from 'rxjs/operators';
 import { DbStores } from 'src/app/DB/db-stores.enum';
@@ -33,7 +33,7 @@ export interface MivzaAllResponse {
 export class SaleService {
   storeService = inject(StoreService);
   httpService = inject(HttpService);
-  dbService = inject(NgxIndexedDBService);
+  dbService = inject(DexieDbService);
 
   clientToMivza = new Map<string, MivzaRecord[]>();
 

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { DexieDbService } from './db/dexie-db.service';
 import { firstValueFrom, of } from 'rxjs';
 import { ESSENTIAL_OFFLINE_IMAGES } from '../../constants/image-assets.constants';
 import { DbStores } from '../../DB/db-stores.enum';
@@ -9,7 +9,7 @@ import { DbStores } from '../../DB/db-stores.enum';
 export class OfflineImageService {
   private readonly PLACEHOLDER = 'assets/images/logo.png';
 
-  constructor(private http: HttpClient, private dbService: NgxIndexedDBService) {}
+  constructor(private http: HttpClient, private dbService: DexieDbService) {}
 
   async syncStaticAssets(): Promise<void> {
     if (!navigator.onLine) return;

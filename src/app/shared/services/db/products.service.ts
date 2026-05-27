@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { AllProducts, AllProductsLikut } from '@interfaces/SQL-morning-responses';
 import { catchError, firstValueFrom, Observable, timeout, throwError } from 'rxjs';
-import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { DexieDbService } from './dexie-db.service';
 import { DbStores } from '../../../DB/db-stores.enum';
 import { ResponseFromExpress } from '@interfaces/SQL-interfaces';
 import { Router } from '@angular/router';
@@ -13,7 +13,7 @@ type ProductsTypes = AllProducts | AllProductsLikut;
   providedIn: 'root',
 })
 export class ProductsDbService {
-  dbService = inject(NgxIndexedDBService);
+  dbService = inject(DexieDbService);
 
   public async loadProductsToDB(obs: Observable<ResponseFromExpress<ProductsTypes>>) {
     try {
@@ -84,22 +84,16 @@ export class ProductsDbService {
   }
 
   private async saveProductsInBatches(dataToSave: ProductsTypes[]): Promise<void> {
-    const chunkSize = 500;
-    const uniqueCount = dataToSave.length;
+    if (dataToSave.length === 0) return;
 
-    for (let i = 0; i < uniqueCount; i += chunkSize) {
-      const currentChunkIndex = Math.floor(i / chunkSize) + 1;
-      const chunk = dataToSave.slice(i, i + chunkSize);
-
-      await firstValueFrom(
-        this.dbService.bulkAdd(DbStores.Products, chunk).pipe(
-          catchError((err) => {
-            console.error(`[DB-Sync] Error in chunk ${currentChunkIndex}:`, err);
-            return throwError(() => err);
-          })
-        )
-      );
-    }
+    await firstValueFrom(
+      this.dbService.bulkAdd(DbStores.Products, dataToSave).pipe(
+        catchError((err) => {
+          console.error('[DB-Sync] Error in bulk save:', err);
+          return throwError(() => err);
+        })
+      )
+    );
   }
 
   public printProductsWithoutId(productsResponse: ProductsTypes[]) {

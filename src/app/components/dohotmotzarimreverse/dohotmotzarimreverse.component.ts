@@ -6,7 +6,6 @@ import { decompress } from 'lz-string';
 import { Location } from '@angular/common';
 import { BehaviorSubject, firstValueFrom, from, of, Subject } from 'rxjs';
 import { catchError, map, retry, tap } from 'rxjs/operators';
-import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { ClientService } from '@services/client.service';
 import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 
@@ -16,7 +15,6 @@ import { ProductsDbService } from 'src/app/shared/services/db/products.service';
   styleUrls: ['./dohotmotzarimreverse.component.scss'],
 })
 export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, OnDestroy {
-  dbService = inject(NgxIndexedDBService);
   clientService = inject(ClientService);
   productDbService = inject(ProductsDbService);
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}

@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { AllDebts } from '@interfaces/SQL-morning-responses';
 import { catchError, firstValueFrom, timeout, throwError, Observable, map } from 'rxjs';
-import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { DexieDbService } from './dexie-db.service';
 import { DbStores } from '../../../DB/db-stores.enum';
 import { Logger } from '../../utils/logger';
 
@@ -11,7 +11,7 @@ const NO_COMPANY_SYMBOL = '000';
   providedIn: 'root',
 })
 export class DebtsDbService {
-  private dbService = inject(NgxIndexedDBService);
+  private dbService = inject(DexieDbService);
 
   public async saveDebtsToDB(debts: AllDebts[]) {
     try {

@@ -1,16 +1,15 @@
 import { inject, Injectable } from '@angular/core';
 import { AllProductsPricess } from '@interfaces/SQL-morning-responses';
 import { catchError, firstValueFrom, timeout, throwError } from 'rxjs';
-import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { DexieDbService } from './dexie-db.service';
 import { DbStores } from '../../../DB/db-stores.enum';
-import { calculateOptimalChunkSize } from '../../utils/db-chunking';
 import { Logger } from '../../utils/logger';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProductsPricesDbService {
-  private dbService = inject(NgxIndexedDBService);
+  private dbService = inject(DexieDbService);
 
   public async saveProductsPricesToDB(prices: AllProductsPricess[]) {
     try {
@@ -51,34 +50,16 @@ export class ProductsPricesDbService {
   }
 
   private async saveProductsPricesInBatches(dataToSave: AllProductsPricess[]): Promise<void> {
-    const totalCount = dataToSave.length;
-    if (totalCount === 0) return;
+    if (dataToSave.length === 0) return;
 
-    const MB = 1024 * 1024;
-    const TARGET_CHUNK_SIZE_BYTES = 0.5 * MB;
-    const chunkSize = calculateOptimalChunkSize(dataToSave, TARGET_CHUNK_SIZE_BYTES, 30);
-
-    console.log(
-      `[ProductsPrices-DB] Sampling complete. Optimal chunk size: ${chunkSize} items per ~${TARGET_CHUNK_SIZE_BYTES}`
+    await firstValueFrom(
+      this.dbService.bulkAdd(DbStores.ProductsPrices, dataToSave).pipe(
+        catchError((err) => {
+          Logger.error('[ProductsPrices-DB] Error in bulk save:', err);
+          return throwError(() => err);
+        })
+      )
     );
-
-    Logger.log(
-      `[ProductsPrices-DB] Sampling complete. Optimal chunk size: ${chunkSize} items per ~${TARGET_CHUNK_SIZE_BYTES}`
-    );
-
-    for (let i = 0; i < totalCount; i += chunkSize) {
-      const chunkIndex = Math.floor(i / chunkSize) + 1;
-      const chunk = dataToSave.slice(i, i + chunkSize);
-
-      await firstValueFrom(
-        this.dbService.bulkAdd(DbStores.ProductsPrices, chunk).pipe(
-          catchError((err) => {
-            Logger.error(`[ProductsPrices-DB] Error in chunk ${chunkIndex}:`, err);
-            return throwError(() => err);
-          })
-        )
-      );
-    }
   }
 
   public async getAllProductsPrices(): Promise<AllProductsPricess[]> {
