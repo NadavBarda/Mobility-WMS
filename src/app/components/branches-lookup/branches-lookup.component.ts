@@ -82,8 +82,10 @@ export class BranchesLookupComponent implements OnInit, OnChanges, OnDestroy {
 
   isPartOfOtherPage = !location.pathname.includes('branches');
 
+  areas: string[] = [];
   searchBranchControl = new FormControl<string>('', { nonNullable: true });
   carTypeControl = new FormControl<string[]>([], { nonNullable: true });
+  areaControl = new FormControl<string[]>([], { nonNullable: true });
   checkboxesFormGroup = this.fb.group({
     ...this.checkboxes.reduce((prev, curr) => {
       prev[curr.value] = new FormControl<boolean>(false, { nonNullable: true });
@@ -127,6 +129,7 @@ export class BranchesLookupComponent implements OnInit, OnChanges, OnDestroy {
         this.AllClients = res.recordset.filter(
           (cl) => cl.clientid === (this._ss.AgentIdConnected || '').replaceAll(/\D/g, '')
         );
+        this.areas = [...new Set(this.AllClients.map((cl) => cl.area).filter(Boolean))].sort();
         this.AllClients$.next(this.AllClients);
         this.Loading = false;
 
@@ -174,12 +177,21 @@ export class BranchesLookupComponent implements OnInit, OnChanges, OnDestroy {
       this.filterByCartypes();
     }
 
+    if (this.areaControl.value.length) {
+      this.filterByAreas();
+    }
+
     if (Object.entries(this.checkboxesFormGroup.value).filter((v) => v[1]).length) {
       console.log('object1');
       this.filterByCheckboxes();
     }
 
-    console.log(this.carTypeControl.value, this.checkboxesFormGroup.value);
+    console.log(this.carTypeControl.value, this.checkboxesFormGroup.value, this.areaControl.value);
+  }
+
+  filterByAreas() {
+    const val = this.AllClients$.value;
+    this.AllClients$.next(val.filter((ac) => this.areaControl.value.includes(ac.area)));
   }
 
   filterByCartypes() {
@@ -221,6 +233,7 @@ export class BranchesLookupComponent implements OnInit, OnChanges, OnDestroy {
   clearSearch() {
     this.searchBranchControl.reset();
     this.carTypeControl.reset();
+    this.areaControl.reset();
     this.checkboxesFormGroup.reset();
     this.AllClients$.next(this.AllClients);
   }

@@ -72,6 +72,25 @@
               </mat-select>
             </mat-form-field>
 
+            <mat-form-field
+              appearance="fill"
+              color="primary"
+              dir="rtl"
+              style="text-align: right; max-height: 40px; margin-right: 10px"
+            >
+              <mat-label dir="rtl">אזור</mat-label>
+              <mat-select
+                dir="rtl"
+                multiple
+                [formControl]="areaControl"
+                (selectionChange)="searchBranches()"
+              >
+                <mat-option *ngFor="let area of areas" [value]="area" dir="rtl">
+                  {{ area }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
             <div class="flex justify-evenly checkboxes" style="flex: 1">
               <div
                 class="flex checkboxes-wrapper justify-align-evenly"
@@ -108,6 +127,26 @@
                 selected: mikumSelected === ac.mikum
               }"
             >
+              <div class="shop__card-area" *ngIf="ac.area">{{ ac.area }}</div>
+              <a
+                class="shop__card-map"
+                *ngIf="ac.address || ac.city"
+                [href]="
+                  'https://www.google.com/maps/search/?api=1&query=' +
+                  (ac.address || '') +
+                  ' ' +
+                  (ac.city || '')
+                "
+                target="_blank"
+                (click)="$event.stopPropagation()"
+                title="ניווט לכתובת בגוגל מפות"
+              >
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                  <path
+                    d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"
+                  />
+                </svg>
+              </a>
               <div class="flex rtl" style="height: 48px">
                 <div class="shop__card-title" style="flex: 3">
                   <div class="shop__card-title-text">{{ ac.mikumname }}</div>
