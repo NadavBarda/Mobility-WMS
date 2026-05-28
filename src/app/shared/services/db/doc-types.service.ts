@@ -21,6 +21,8 @@ export class DocTypesDbService {
   }
 
   private prepareDocTypes(docTypes: any[]) {
+    console.log(docTypes);
+
     const preparedDocTypes: any[] = [];
     for (const d of docTypes) {
       if (d.DocType === undefined || !d.ClientID) continue;

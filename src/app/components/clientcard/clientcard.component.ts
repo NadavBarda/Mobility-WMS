@@ -199,6 +199,8 @@ export class ClientcardComponent implements OnInit, OnDestroy {
       ) {
         if (await this._docTypesDb.hasDocTypes()) {
           const allDoctypes = (await this._docTypesDb.getAllDocTypes()) as AllDocTypes[];
+          console.log(allDoctypes);
+
           // console.log(allDoctypes);
           this.DocTypePerClient = allDoctypes.filter(
             (doc) => doc.ClientID === this.OneClientInfo.ClientId
