@@ -81,6 +81,7 @@ import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 import { SpecPricesDbService } from 'src/app/shared/services/db/spec-prices.service';
 import { ProductsPricesDbService } from 'src/app/shared/services/db/products-prices.service';
 import { DebtsDbService } from 'src/app/shared/services/db/debts.service';
+import { Logger } from 'src/app/shared/utils/logger';
 
 export const TEUDA_TYPES = [
   DEFAULT_VIRTUAL_DOCTYPE.toString(),
@@ -5119,21 +5120,42 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
       this.Status = 'מעדכן מוצרי לקוחות...';
       await new Promise<void>((resolve, reject) => {
-        this._ss
-          .GetAllPricesAll()
-          .pipe(catchError(() => throwError(() => resolve())))
-          .subscribe({
-            next: (res) => {
-              if (typeof res === 'string' || !res.recordset) return resolve();
-              this.SpecPriceSs = res.recordset;
-              this._ss.V_AllProducts2CompWithNumOfTimes = res.recordset;
+        this._ss.GetAllPricesAll().subscribe({
+          next: async (res) => {
+            Logger.log('GetAllPricesAll - Received response:', res);
 
-              // [IndexedDB Migration] Saving SpecPriceSs to IndexedDB
-              this._specPricesDbService.saveSpecPricesToDB(this.SpecPriceSs).then(() => {
-                resolve();
-              });
-            },
-          });
+            if (typeof res === 'string') {
+              Logger.warn('GetAllPricesAll - Response is a string:', res);
+              return resolve();
+            }
+            if (!res || !res.recordset) {
+              Logger.warn('GetAllPricesAll - Response has no recordset:', res);
+              return resolve();
+            }
+
+            this.SpecPriceSs = res.recordset;
+            this._ss.V_AllProducts2CompWithNumOfTimes = res.recordset;
+            Logger.log(
+              'GetAllPricesAll - Recordset size:',
+              this.SpecPriceSs ? this.SpecPriceSs.length : 0
+            );
+
+            try {
+              console.time('saveSpecPricesToDB');
+              await this._specPricesDbService.saveSpecPricesToDB(this.SpecPriceSs);
+              console.timeEnd('saveSpecPricesToDB');
+              Logger.log('GetAllPricesAll - Successfully saved to Dexie IndexedDB!');
+            } catch (error) {
+              Logger.error('GetAllPricesAll - Dexie save error:', error);
+            }
+
+            resolve();
+          },
+          error: (err) => {
+            console.error('GetAllPricesAll Error: \n', err);
+            resolve();
+          },
+        });
       });
 
       this.Status = 'מעדכן מחירונים...';
