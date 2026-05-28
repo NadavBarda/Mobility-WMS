@@ -106,17 +106,14 @@ export class DailyReportEachComponent implements OnInit, OnDestroy, AfterViewIni
     this.agentInfo.hazaon = Number(localStorage.getItem('hazaon'));
     this.agentInfo.reton = Number(localStorage.getItem('reton'));
 
-    if (localStorage.getItem('AllDocTypesSave') !== null) {
-      this.DocTypePerClient = [];
-      const AllDocTypesSave = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave')));
+    const AllDocTypesSave = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave') || '[]'));
 
+    if (AllDocTypesSave.length) {
       const { Client_Id, TeudaCompany: company } = this.TeudotDetailsEach[0];
 
-      for (let x = 0; x < AllDocTypesSave.length; x++) {
-        if (AllDocTypesSave[x].Company == company && AllDocTypesSave[x].ClientID == Client_Id) {
-          this.DocTypePerClient.push(AllDocTypesSave[x]);
-        }
-      }
+      this.DocTypePerClient = AllDocTypesSave.filter(
+        (doc) => doc.Company == company && doc.ClientID == Client_Id
+      );
     }
 
     console.log({

@@ -250,12 +250,12 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
         });
     }
 
-    if (localStorage.getItem('AllDocTypesSave') !== null) {
-      const AllDocTypesSave = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave')));
+    const rawDocs = localStorage.getItem('AllDocTypesSave');
+    const clientInfo = this.EachClientEachOrder?.[0];
 
-      const { DocCustCode: Client_Id, Company: company } = this.EachClientEachOrder[0];
-
-      console.log(AllDocTypesSave[0]);
+    if (rawDocs && clientInfo) {
+      const AllDocTypesSave = JSON.parse(decompress(rawDocs)) || [];
+      const { DocCustCode: Client_Id, Company: company } = clientInfo;
 
       const doctypeNames = AllDocTypesSave.reduce((acc, row) => {
         if (row.Company == company && row.ClientID == Client_Id) {
@@ -263,8 +263,6 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
         }
         return acc;
       }, {});
-
-      console.log(doctypeNames);
 
       this.doctypeNames$.next(doctypeNames);
     }

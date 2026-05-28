@@ -402,8 +402,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
       this.AllProductsSearch = this.AllProducts;
     }
 
-    if ('AllDocTypesSave' in localStorage) {
-      this.AllDocTypesSave = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave')));
+    const AllDocTypesSave = localStorage.getItem('AllDocTypesSave');
+
+    if (AllDocTypesSave !== null) {
+      this.AllDocTypesSave = JSON.parse(decompress(AllDocTypesSave));
       this._doctype.buildDoctypeNamesRecord(this.AllDocTypesSave);
     }
 
@@ -2003,10 +2005,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
         this.shopFilterPop = true;
         this.DocTypePerClient = [];
 
-        if (localStorage.getItem('AllDocTypesSave') !== null) {
-          this.DocTypePerClient = JSON.parse(
-            decompress(localStorage.getItem('AllDocTypesSave'))
-          ).filter((d) => d.Company === company && d.ClientID === ClientId);
+        const AllDocTypesSave = localStorage.getItem('AllDocTypesSave');
+
+        if (AllDocTypesSave !== null) {
+          this.DocTypePerClient = JSON.parse(decompress(AllDocTypesSave)).filter(
+            (d) => d.Company === company && d.ClientID === ClientId
+          );
 
           if (this._ss.isLocalhost) {
             // this.DocTypePerClient.push({
@@ -4735,10 +4739,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
   handleGetDoctypeParametersBeforeNavigateToProducts() {
     const { company, ClientId } = this._ss.OneClientInfo;
 
-    if (localStorage.getItem('AllDocTypesSave') !== null) {
+    const AllDocTypesSave = localStorage.getItem('AllDocTypesSave');
+
+    if (AllDocTypesSave !== null) {
       this.DocTypePerClient = [];
-      this.AllDocTypesSave = decompress(localStorage.getItem('AllDocTypesSave'));
-      this.AllDocTypesSave = JSON.parse(this.AllDocTypesSave);
+      this.AllDocTypesSave = JSON.parse(decompress(AllDocTypesSave));
 
       this.handleFillDoctypeParametersAndNavigateToProducts();
     } else {
