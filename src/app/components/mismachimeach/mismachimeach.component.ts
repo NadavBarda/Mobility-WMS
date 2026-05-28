@@ -1,4 +1,5 @@
-import { AfterViewInit, Component, Input, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, Input, OnInit, ViewChild, inject } from '@angular/core';
+import { DocTypesDbService } from 'src/app/shared/services/db/doc-types.service';
 import { StoreService } from 'src/app/services/store.service';
 import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 import { Router } from '@angular/router';
@@ -50,6 +51,8 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
     public _device: DeviceInfoService,
     private productsDbService: ProductsDbService
   ) {}
+
+  private docTypesDbService = inject(DocTypesDbService);
 
   public EachClientEachOrder: MismachimEachWithItemPicName[] = [];
   EachClientEachOrder$ = new BehaviorSubject<MismachimEachWithItemPicName[]>([]);
@@ -219,7 +222,7 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
       });
   }
 
-  markAndSetUpInitialValues() {
+  async markAndSetUpInitialValues() {
     this.markProductsWithItemPicName();
 
     if (this.canDuplicate) {
@@ -250,11 +253,10 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
         });
     }
 
-    const rawDocs = localStorage.getItem('AllDocTypesSave');
     const clientInfo = this.EachClientEachOrder?.[0];
 
-    if (rawDocs && clientInfo) {
-      const AllDocTypesSave = JSON.parse(decompress(rawDocs)) || [];
+    if (clientInfo && (await this.docTypesDbService.hasDocTypes())) {
+      const AllDocTypesSave = await this.docTypesDbService.getAllDocTypes();
       const { DocCustCode: Client_Id, Company: company } = clientInfo;
 
       const doctypeNames = AllDocTypesSave.reduce((acc, row) => {

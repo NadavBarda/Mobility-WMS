@@ -1,4 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
+import { DocTypesDbService } from 'src/app/shared/services/db/doc-types.service';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, Validators } from '@angular/forms';
@@ -14,6 +15,7 @@ export class DailyreportComponent implements OnInit {
   _ss = inject(StoreService);
   private router = inject(Router);
   private fb = inject(FormBuilder);
+  private docTypesDbService = inject(DocTypesDbService);
   constructor() {}
 
   public form = this.fb.group({
@@ -47,7 +49,7 @@ export class DailyreportComponent implements OnInit {
 
   canSeePrice = true;
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
     if (this._ss.CustomerInformation === null) {
       if (localStorage.getItem('CustomerInformation') !== null) {
@@ -78,12 +80,9 @@ export class DailyreportComponent implements OnInit {
       this.router.navigate(['login']);
     }
 
-    const doctypesFromLocalStorage = localStorage.getItem('AllDocTypesSave');
-
-    if (!this.allDoctypeNames && doctypesFromLocalStorage) {
-      this.allDoctypeNames = this._ss.allDoctypeNames = JSON.parse(
-        decompress(doctypesFromLocalStorage)
-      );
+    if (!this.allDoctypeNames && (await this.docTypesDbService.hasDocTypes())) {
+      this.allDoctypeNames = this._ss.allDoctypeNames =
+        await this.docTypesDbService.getAllDocTypes();
     }
 
     const teudaNames = new Set<string>();

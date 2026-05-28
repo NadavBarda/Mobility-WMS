@@ -1,4 +1,5 @@
 import { decompress } from 'lz-string';
+import { DocTypesDbService } from 'src/app/shared/services/db/doc-types.service';
 import { Router } from '@angular/router';
 import { Order } from 'src/app/Interfaces/order';
 import { TextService } from 'src/app/services/text.service';
@@ -30,6 +31,7 @@ export class DailyReportEachComponent implements OnInit, OnDestroy, AfterViewIni
   _text = inject(TextService);
   private router = inject(Router);
   private clientService = inject(ClientService);
+  private docTypesDbService = inject(DocTypesDbService);
   constructor() {}
 
   public TeudotDetailsEach: DailyReportEachTeuda[] = this._ss.TeudotDetailsEach || [
@@ -106,9 +108,8 @@ export class DailyReportEachComponent implements OnInit, OnDestroy, AfterViewIni
     this.agentInfo.hazaon = Number(localStorage.getItem('hazaon'));
     this.agentInfo.reton = Number(localStorage.getItem('reton'));
 
-    const AllDocTypesSave = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave') || '[]'));
-
-    if (AllDocTypesSave.length) {
+    if (await this.docTypesDbService.hasDocTypes()) {
+      const AllDocTypesSave = await this.docTypesDbService.getAllDocTypes();
       const { Client_Id, TeudaCompany: company } = this.TeudotDetailsEach[0];
 
       this.DocTypePerClient = AllDocTypesSave.filter(

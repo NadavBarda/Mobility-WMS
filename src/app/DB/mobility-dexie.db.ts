@@ -10,11 +10,12 @@ export class MobilityDexieDB extends Dexie {
   [DbStores.SpecPrices]!: Table<any, string>;
   [DbStores.ProductsPrices]!: Table<any, string>;
   [DbStores.Debts]!: Table<any, string>;
+  [DbStores.DocTypes]!: Table<any, string>;
 
   constructor() {
     super('MobilityDB');
-    // Using version 30 to prevent VersionError from downgrading existing v29 database
-    this.version(30).stores({
+    // Using version 31 to prevent VersionError from downgrading existing v30 database
+    this.version(31).stores({
       [DbStores.Clients]: 'UniqueId',
       [DbStores.Users]: 'id',
       [DbStores.ClientMivzas]: 'UniqueId',
@@ -23,6 +24,7 @@ export class MobilityDexieDB extends Dexie {
       [DbStores.SpecPrices]: 'UniqueId, ClientId',
       [DbStores.ProductsPrices]: 'UniqueId, ClientId',
       [DbStores.Debts]: 'UniqueId, DebtCustCode',
+      [DbStores.DocTypes]: 'UniqueId',
     });
   }
 }

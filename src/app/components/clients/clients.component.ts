@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, ViewChild, inject } from '@angular/core';
+import { DocTypesDbService } from 'src/app/shared/services/db/doc-types.service';
 import { SaleService } from 'src/app/features/client/services/sale.service';
 import { StoreService } from 'src/app/services/store.service';
 import { Router, TitleStrategy } from '@angular/router';
@@ -132,6 +133,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
   private _specPricesDbService = inject(SpecPricesDbService);
   private _productsPricesDbService = inject(ProductsPricesDbService);
   private _debtsDbService = inject(DebtsDbService);
+  private _docTypesDbService = inject(DocTypesDbService);
 
   constructor() {}
 
@@ -402,12 +404,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
       this.AllProductsSearch = this.AllProducts;
     }
 
-    const AllDocTypesSave = localStorage.getItem('AllDocTypesSave');
-
-    if (AllDocTypesSave !== null) {
-      this.AllDocTypesSave = JSON.parse(decompress(AllDocTypesSave));
+    // [IndexedDB Migration] Loading AllDocTypesSave from IndexedDB
+    if (await this._docTypesDbService.hasDocTypes()) {
+      this.AllDocTypesSave = await this._docTypesDbService.getAllDocTypes();
       this._doctype.buildDoctypeNamesRecord(this.AllDocTypesSave);
     }
+    // Proactively clear legacy localStorage key to free up quota
+    localStorage.removeItem('AllDocTypesSave');
 
     if (!this._doctype.doctypesDefinitions.length && 'DocTypesDefinitions' in localStorage) {
       const doctypesDefinitions = localStorage.getItem('DocTypesDefinitions');
@@ -1921,7 +1924,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
   Ordonvar;
   Retonvar;
 
-  MoveToProductsAzmana(ClientId, company, DocType, DocTypeName) {
+  async MoveToProductsAzmana(ClientId, company, DocType, DocTypeName) {
     for (let x = 0; x < this.AllClients.length; x++) {
       if (this.AllClients[x].ClientId === ClientId) {
         this._ss.OneClientInfo = this.AllClients[x];
@@ -2005,46 +2008,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
         this.shopFilterPop = true;
         this.DocTypePerClient = [];
 
-        const AllDocTypesSave = localStorage.getItem('AllDocTypesSave');
-
-        if (AllDocTypesSave !== null) {
-          this.DocTypePerClient = JSON.parse(decompress(AllDocTypesSave)).filter(
+        if (await this._docTypesDbService.hasDocTypes()) {
+          const docTypes = await this._docTypesDbService.getAllDocTypes();
+          this.DocTypePerClient = docTypes.filter(
             (d) => d.Company === company && d.ClientID === ClientId
           );
 
           if (this._ss.isLocalhost) {
-            // this.DocTypePerClient.push({
-            // 	CheckMinPrice: 1,
-            // 	NoObligoCheck: 0,
-            // 	OpenBodd: 0,
-            // 	MustCustRem1: 0,
-            // 	MustCustRem2: 0,
-            // 	MustCustRem3: 0,
-            // 	MustCustRem4: 0,
-            // 	AgentID: '10',
-            // 	ClientID: '6404',
-            // 	DocType: SERVICE_CALL_DOCTYPE_TECHNOTIRE,
-            // 	DocName: 'קריאת שירות',
-            // 	IsShrion: 0,
-            // 	Company: 1,
-            // 	Show: 1,
-            // });
-            // this.DocTypePerClient.push({
-            // 	CheckMinPrice: 1,
-            // 	NoObligoCheck: 0,
-            // 	OpenBodd: 0,
-            // 	MustCustRem1: 0,
-            // 	MustCustRem2: 0,
-            // 	MustCustRem3: 0,
-            // 	MustCustRem4: 0,
-            // 	AgentID: '16',
-            // 	ClientID: 'אורן משי נתיבות',
-            // 	DocType: 310,
-            // 	DocName: 'אשראי',
-            // 	IsShrion: 0,
-            // 	Company: 1,
-            // 	Show: 1,
-            // });
           }
 
           this.OpenTeudaType(ClientId);
@@ -2052,7 +2022,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
           this.paintTeudaTypesPopup(ClientId, company);
         } else {
           this._ss.GetDocTypePerClientAll().subscribe(
-            (res) => {
+            async (res) => {
               this.DocTypePerClient = [];
               this.AllDocTypesSave = res;
               this.AllDocTypesSave = this.AllDocTypesSave.recordset;
@@ -2061,10 +2031,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                 this.AllDocTypesSave[x].Show = 1;
               }
 
-              localStorage.setItem(
-                'AllDocTypesSave',
-                compress(JSON.stringify(this.AllDocTypesSave))
-              );
+              await this._docTypesDbService.saveDocTypesToDB(this.AllDocTypesSave);
 
               for (let x = 0; x < this.AllDocTypesSave.length; x++) {
                 if (
@@ -4736,19 +4703,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
     }
   }
 
-  handleGetDoctypeParametersBeforeNavigateToProducts() {
+  async handleGetDoctypeParametersBeforeNavigateToProducts() {
     const { company, ClientId } = this._ss.OneClientInfo;
 
-    const AllDocTypesSave = localStorage.getItem('AllDocTypesSave');
-
-    if (AllDocTypesSave !== null) {
+    if (await this._docTypesDbService.hasDocTypes()) {
       this.DocTypePerClient = [];
-      this.AllDocTypesSave = JSON.parse(decompress(AllDocTypesSave));
+      this.AllDocTypesSave = await this._docTypesDbService.getAllDocTypes();
 
       this.handleFillDoctypeParametersAndNavigateToProducts();
     } else {
-      this._ss.GetDocTypePerClientAll().subscribe(
-        (res) => {
+      this._ss.GetDocTypePerClientAll().subscribe({
+        next: async (res) => {
           this.DocTypePerClient = [];
           this.AllDocTypesSave = res;
           this.AllDocTypesSave = this.AllDocTypesSave.recordset;
@@ -4757,11 +4722,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
             this.AllDocTypesSave[x].Show = 1;
           }
 
-          localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
+          await this._docTypesDbService.saveDocTypesToDB(this.AllDocTypesSave);
 
           this.handleFillDoctypeParametersAndNavigateToProducts();
         },
-        (err) => {
+        error: (err) => {
           this._ss.GetDoTypePerClient(ClientId, company).subscribe(
             (res) => {
               this.DocTypePerClient = [];
@@ -4777,8 +4742,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
               return;
             }
           );
-        }
-      );
+        },
+      });
     }
   }
 
@@ -4994,12 +4959,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
                 this.AllDocTypesSave[x].Show = 1;
               }
 
-              localStorage.setItem(
-                'AllDocTypesSave',
-                compress(JSON.stringify(this.AllDocTypesSave))
-              );
-
-              resolve();
+              // [IndexedDB Migration] Saving AllDocTypesSave to IndexedDB
+              this._docTypesDbService.saveDocTypesToDB(this.AllDocTypesSave).then(() => {
+                resolve();
+              });
             },
           });
       });

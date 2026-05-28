@@ -7,4 +7,5 @@ export enum DbStores {
   SpecPrices = 'specPriceStore',
   ProductsPrices = 'productsPricesStore',
   Debts = 'debtStore',
+  DocTypes = 'docTypesStore',
 }

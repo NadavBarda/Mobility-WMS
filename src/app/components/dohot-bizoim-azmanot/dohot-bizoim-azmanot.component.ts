@@ -1,4 +1,5 @@
 import { Component, OnInit, ViewChild, ElementRef, OnDestroy, inject } from '@angular/core';
+import { DocTypesDbService } from 'src/app/shared/services/db/doc-types.service';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
@@ -53,6 +54,7 @@ export class DohotBizoimAzmanotComponent implements OnInit, OnDestroy {
   router = inject(Router);
   private _bottomPopup = inject(BottomPopupService);
   private _excel = inject(ExcelService);
+  private _docTypesDbService = inject(DocTypesDbService);
   constructor() {}
 
   public form = this._fb.group({
@@ -153,7 +155,7 @@ export class DohotBizoimAzmanotComponent implements OnInit, OnDestroy {
     map((checkboxes) => checkboxes.some(Boolean))
   );
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     console.clear();
 
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -197,10 +199,8 @@ export class DohotBizoimAzmanotComponent implements OnInit, OnDestroy {
     }
 
     if (this.pageMode$.value !== 'reclamation') {
-      const docTypes = localStorage.getItem('AllDocTypesSave');
-
-      if (docTypes) {
-        this.docTypes = JSON.parse(decompress(docTypes));
+      if (await this._docTypesDbService.hasDocTypes()) {
+        this.docTypes = await this._docTypesDbService.getAllDocTypes();
       }
     }
 

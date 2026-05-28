@@ -1,4 +1,5 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { DocTypesDbService } from 'src/app/shared/services/db/doc-types.service';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
@@ -43,6 +44,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
   private sanitizer = inject(DomSanitizer);
   private productsDbService = inject(ProductsDbService);
   private _debtsDb = inject(DebtsDbService);
+  private _docTypesDb = inject(DocTypesDbService);
 
   constructor() {}
 
@@ -97,7 +99,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
   clientExtraData: ClientExtraData[] = [];
   openedDialogs = [];
 
-  ngOnInit(): void {
+  async ngOnInit() {
     this._mismachim.docTypes = [];
     this._mismachim.allMismachimClient = [];
     this._mismachim.scrollY = 0;
@@ -195,9 +197,8 @@ export class ClientcardComponent implements OnInit, OnDestroy {
         this.OneClientInfo.AO !== 1 &&
         this.OneClientInfo.AM !== 1
       ) {
-        const doctypesave = localStorage.getItem('AllDocTypesSave');
-        if (doctypesave) {
-          const allDoctypes = JSON.parse(decompress(doctypesave)) as AllDocTypes[];
+        if (await this._docTypesDb.hasDocTypes()) {
+          const allDoctypes = (await this._docTypesDb.getAllDocTypes()) as AllDocTypes[];
           // console.log(allDoctypes);
           this.DocTypePerClient = allDoctypes.filter(
             (doc) => doc.ClientID === this.OneClientInfo.ClientId

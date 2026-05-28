@@ -13,6 +13,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
+import { DocTypesDbService } from 'src/app/shared/services/db/doc-types.service';
 import { LoginResponse } from 'src/app/Interfaces/login-response';
 import { Order } from 'src/app/Interfaces/order';
 import { TextService } from 'src/app/services/text.service';
@@ -30,6 +31,7 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy, AfterViewIn
   _ss = inject(StoreService);
   private router = inject(Router);
   _text = inject(TextService);
+  private docTypesDbService = inject(DocTypesDbService);
   constructor() {}
 
   @ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
@@ -66,7 +68,7 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy, AfterViewIn
 
   destroy$ = new Subject<void>();
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     window.scrollTo(0, 0);
 
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -93,11 +95,9 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy, AfterViewIn
     this.agentInfo.hazaon = Number(localStorage.getItem('hazaon'));
     this.agentInfo.reton = Number(localStorage.getItem('reton'));
 
-    const AllDocTypesSave = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave') || '[]'));
-
-    if (AllDocTypesSave?.length) {
+    if (await this.docTypesDbService.hasDocTypes()) {
       this.DocTypePerClient = [];
-
+      const AllDocTypesSave = await this.docTypesDbService.getAllDocTypes();
       const { Client_Id, TeudaCompany: company } = this.EachClientEachOrder[0];
 
       this.DocTypePerClient = AllDocTypesSave.filter(
