@@ -103,6 +103,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
   private dialog = inject(MatDialog);
   private _userActivity = inject(UserActivityService);
 
+  currentUrl: string = '';
+
   constructor() {}
 
   minDate = new Date();
@@ -345,6 +347,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
       console.log(this.Admin);
     }
 
+    this.currentUrl = this.router.url;
+
     this.checkIfHasPrintingEndpoint();
 
     this._ss.OneClientInfoDebt = null;
@@ -483,7 +487,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
   }
 
   handleGetLikutDetails(task: LikutDisplayNewRoute) {
-    console.log(task);
+    const isNotFulfilled = this.currentUrl.includes('manage-not-fulfilled');
 
     let teudanumArray = [task.TeudaNum];
     if (this._ss.CustomerInformation.LikutGroupOnlyByID === '2') {
@@ -508,6 +512,10 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
         }, 0);
       },
       error: () => {
+        if (this.currentUrl.includes('manage-not-fulfilled')) {
+          alert(this._text.store.taskConnectionError);
+          this.router.navigate(['home'], { replaceUrl: true });
+        }
         alert(this._text.store.taskConnectionError);
         this.router.navigate(['home'], { replaceUrl: true });
       },
@@ -518,6 +526,23 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
       );
       return;
     }
+
+    if (isNotFulfilled) {
+      this.pipeADestroyer(this._ss.getLikutNotFulfilledByTeudaNumSub(teudanumArray)).subscribe({
+        next: (res) => {
+          if (typeof res === 'string') {
+            this.pipeADestroyer(this._ss.getLikutByTeudaNumSub(teudanumArray)).subscribe(callbacks);
+            return;
+          }
+          callbacks.next(res);
+        },
+        error: () => {
+          this.pipeADestroyer(this._ss.getLikutByTeudaNumSub(teudanumArray)).subscribe(callbacks);
+        },
+      });
+      return;
+    }
+
     this.pipeADestroyer(this._ss.getLikutByTeudaNumSub(teudanumArray)).subscribe(callbacks);
   }
 

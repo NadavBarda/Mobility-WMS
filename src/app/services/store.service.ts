@@ -2353,6 +2353,13 @@ export class StoreService {
     return this.post<LikutSubSQL>(`mobil/likut/get-all-sub-history`, { TeudaNum });
   }
 
+  getLikutNotFulfilledByTeudaNumSub(TeudaNum: string[]) {
+    // if (this.isDevelopment) {
+    // 	return this.postMock<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
+    // }
+    return this.post<LikutSubSQL>(`mobil/likut/get-all-sub-not-fulfilled`, { TeudaNum });
+  }
+
   printScans(body) {
     console.log(body);
     return this.http.post(
