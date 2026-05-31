@@ -5104,25 +5104,46 @@ export class ClientsComponent implements OnInit, OnDestroy {
       });
 
       this.Status = 'מעדכן מוצרי לקוחות...';
+      console.log("Starting 'מעדכן מוצרי לקוחות...' (GetAllPricesAll)");
       await new Promise<void>((resolve, reject) => {
-        this._ss
-          .GetAllPricesAll()
-          .pipe(catchError(() => throwError(() => resolve())))
-          .subscribe({
-            next: (res) => {
-              if (typeof res === 'string' || !res.recordset) return resolve();
-              this.SpecPriceSs = res.recordset;
+        this._ss.GetAllPricesAll().subscribe({
+          next: (res) => {
+            console.log('GetAllPricesAll - Received response:', res);
 
-              try {
-                // V_AllProducts2Comp
-                localStorage.setItem('SpecPriceSs', compress(JSON.stringify(this.SpecPriceSs)));
-              } catch (error) {
-                console.log(error);
-              }
+            if (typeof res === 'string') {
+              console.warn('GetAllPricesAll - Response is a string:', res);
+              return resolve();
+            }
+            if (!res || !res.recordset) {
+              console.warn('GetAllPricesAll - Response has no recordset:', res);
+              return resolve();
+            }
 
-              resolve();
-            },
-          });
+            this.SpecPriceSs = res.recordset;
+            console.log(
+              'GetAllPricesAll - Recordset size:',
+              this.SpecPriceSs ? this.SpecPriceSs.length : 0
+            );
+
+            try {
+              const compressedData = compress(JSON.stringify(this.SpecPriceSs));
+              console.log(
+                'GetAllPricesAll - Compressed successfully. Length:',
+                compressedData.length
+              );
+              localStorage.setItem('SpecPriceSs', compressedData);
+              console.log('GetAllPricesAll - Saved to localStorage successfully');
+            } catch (error) {
+              console.error('GetAllPricesAll - Error during compression/localStorage set:', error);
+            }
+
+            resolve();
+          },
+          error: (err) => {
+            console.error('GetAllPricesAll - Observable error occurred:', err);
+            resolve();
+          },
+        });
       });
 
       this.Status = 'מעדכן מחירונים...';
