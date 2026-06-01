@@ -82,6 +82,7 @@ import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 import { SpecPricesDbService } from 'src/app/shared/services/db/spec-prices.service';
 import { ProductsPricesDbService } from 'src/app/shared/services/db/products-prices.service';
 import { DebtsDbService } from 'src/app/shared/services/db/debts.service';
+import { FilterMigvanDbService } from 'src/app/shared/services/db/filter-migvan.service';
 import { Logger } from 'src/app/shared/utils/logger';
 
 export const TEUDA_TYPES = [
@@ -134,6 +135,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
   private _productsPricesDbService = inject(ProductsPricesDbService);
   private _debtsDbService = inject(DebtsDbService);
   private _docTypesDbService = inject(DocTypesDbService);
+  private _filterMigvanDbService = inject(FilterMigvanDbService);
 
   constructor() {}
 
@@ -370,15 +372,18 @@ export class ClientsComponent implements OnInit, OnDestroy {
       // Proactively clear legacy localStorage key to free up quota
       localStorage.removeItem('AllProductsPricess');
 
+      // [IndexedDB Migration] Loading FilterMigvan from IndexedDB
       if (!this._ss.FilterMigvan?.length) {
-        this._ss.FilterMigvan = [];
-
-        const ls3 = localStorage.getItem('_ss.FilterMigvan');
-
-        if (ls3 !== null) {
-          this._ss.FilterMigvan = JSON.parse(decompress(ls3));
+        const indexedMigvan = await this._filterMigvanDbService.getAllFilterMigvan();
+        if (indexedMigvan.length > 0) {
+          this._ss.FilterMigvan = indexedMigvan;
+        } else {
+          this._ss.FilterMigvan = [];
         }
       }
+
+      // Proactively clear legacy localStorage key to free up quota
+      localStorage.removeItem('_ss.FilterMigvan');
 
       this._ss.Mehironim = [];
 
@@ -5141,7 +5146,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
                 return resolve();
 
               try {
-                localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(res.recordset)));
+                this._filterMigvanDbService.saveFilterMigvanToDB(res.recordset).then(() => {
+                  this._ss.FilterMigvan = res.recordset;
+                });
               } catch (error) {
                 console.log(error);
               }
