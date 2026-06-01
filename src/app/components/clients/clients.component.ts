@@ -311,17 +311,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
   readonly arrowDown = icons['arrow-down'];
 
   async ngOnInit() {
-    // TODO: remove this
-    // if (
-    //   !this._storage.getAndParseFromStorage('AllClients', {
-    //     onlyCheckIfExist: true,
-    //   })
-    // ) {
-    //   alert('אנא עדכן נתונים');
-    //   this.router.navigate(['home']);
-    //   return;
-    // }
-
     if (this._ss.CompanyNum === null) {
       this._ss.CompanyNum = 1;
     }
@@ -2934,9 +2923,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
     // TODO What's going on here?
     this.CustDiscountShowVat += y;
 
-    //2
-    this.TODOS();
-
     if (this._ss.OneClientInfo.BCU === 1 && this.blockBeforeSendTeudaIfClientBlocked) {
       this.SentArray[
         this.SentArray.indexOf(
@@ -3104,7 +3090,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
             this._ss.OneClientInfo.company
         ) || '';
 
-      this.TODOS();
       // todo1
       if (
         localStorage.getItem(
@@ -3961,7 +3946,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
             this._ss.OneClientInfo.company
         ) || '';
 
-      this.TODOS();
       // todo1
       if (
         localStorage.getItem(
@@ -5708,7 +5692,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
     this._ss.openRemarksOnClientCardEntry = true;
     this.MoveToClientCard(clientId);
   }
-
 
   async insertThreeMockOrders() {
     try {
