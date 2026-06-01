@@ -5617,16 +5617,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   async handlePopulateProductHash() {
     if (!Object.getOwnPropertyNames(this.productsHash).length) {
-      // const products = localStorage.getItem('AllProducts');
-      // if (!products) {
-      //   localStorage.removeItem('lastupdate');
-      //   alert('ישנה תקלה, אנא עדכנו נתונים ונסו שנית');
-      //   this.router.navigate(['home']);
-      // }
-      // this.productsHash = JSON.parse(decompress(products)).reduce((prev, curr) => {
-      //   prev[(curr.ProductId || '').toLowerCase()] = curr;
-      //   return prev;
-      // }, {});
       await this._productsDbService.ensureProductsLoaded(this.router, this._ss, ['home']);
       this.productsHash = this._ss.AllProductsFromLocalStorageDictionaryByProductID;
     }
@@ -5719,14 +5709,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
     this.MoveToClientCard(clientId);
   }
 
-  TODOS() {
-    // 1
-    // TODO check if supposed to stay unassigned
-    //2
-    // This is a recursive loop which keeps calling Teuda() and SendOpenTeudotConfirm() which then calls SendingTeuda() back, until all teudot are sent.
-    // It should be clearer, and easier to work with, in case of changes/breakpoints insertion in the future.
-    // TODO Refactor process.
-  }
 
   async insertThreeMockOrders() {
     try {
