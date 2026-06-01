@@ -75,6 +75,7 @@ type LikutDisplayNewRoute = {
   TuedaErpDocNum?: string;
   AreaName?: string;
   Color?: string;
+  ID?: string;
 };
 
 type NewStatusFromNull = 'activate' | 'cancel';
@@ -102,6 +103,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
   private dialog = inject(MatDialog);
   private _userActivity = inject(UserActivityService);
   private clientService = inject(ClientService);
+
+  currentUrl: string = '';
 
   constructor() {}
 
@@ -345,6 +348,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
       console.log(this.Admin);
     }
 
+    this.currentUrl = this.router.url;
+
     this.checkIfHasPrintingEndpoint();
 
     this._ss.OneClientInfoDebt = null;
@@ -483,7 +488,12 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
   }
 
   handleGetLikutDetails(task: LikutDisplayNewRoute) {
-    const teudanumArray = [task.TeudaNum];
+    const isNotFulfilled = this.currentUrl.includes('manage-not-fulfilled');
+
+    let teudanumArray = [task.TeudaNum];
+    if (this._ss.CustomerInformation.LikutGroupOnlyByID === '2') {
+      teudanumArray = [task.ID];
+    }
     const callbacks = {
       next: (res) => {
         if (typeof res === 'string') {
@@ -503,6 +513,10 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
         }, 0);
       },
       error: () => {
+        if (this.currentUrl.includes('manage-not-fulfilled')) {
+          alert(this._text.store.taskConnectionError);
+          this.router.navigate(['home'], { replaceUrl: true });
+        }
         alert(this._text.store.taskConnectionError);
         this.router.navigate(['home'], { replaceUrl: true });
       },
@@ -513,6 +527,23 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
       );
       return;
     }
+
+    if (isNotFulfilled) {
+      this.pipeADestroyer(this._ss.getLikutNotFulfilledByTeudaNumSub(teudanumArray)).subscribe({
+        next: (res) => {
+          if (typeof res === 'string') {
+            this.pipeADestroyer(this._ss.getLikutByTeudaNumSub(teudanumArray)).subscribe(callbacks);
+            return;
+          }
+          callbacks.next(res);
+        },
+        error: () => {
+          this.pipeADestroyer(this._ss.getLikutByTeudaNumSub(teudanumArray)).subscribe(callbacks);
+        },
+      });
+      return;
+    }
+
     this.pipeADestroyer(this._ss.getLikutByTeudaNumSub(teudanumArray)).subscribe(callbacks);
   }
 
@@ -921,6 +952,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
         TuedaErpDocNum,
         AreaName,
         Color,
+        ID,
       } = innerValues;
 
       agentsSet.add(User_Name);
@@ -945,6 +977,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
         TuedaErpDocNum: string;
         AreaName?: string;
         Color?: string;
+        ID: string;
       } = {
         Client_Id,
         LikutStatus,
@@ -959,6 +992,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
         TeudaSupplyDate,
         TuedaErpDocNum: TuedaErpDocNum || '',
         Color,
+        ID,
       };
 
       if (AreaName) {

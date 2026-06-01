@@ -198,7 +198,7 @@ export class StoreService {
   OrderInProcess = false;
 
   //! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-  VersionNumber = 'V680.6';
+  VersionNumber = 'V680.9';
 
   SaveTeudotDohot = null;
 
@@ -2356,6 +2356,13 @@ export class StoreService {
 
   getLikutByTeudaNumSubHistory(TeudaNum: string[] | string) {
     return this.post<LikutSubSQL>(`mobil/likut/get-all-sub-history`, { TeudaNum });
+  }
+
+  getLikutNotFulfilledByTeudaNumSub(TeudaNum: string[]) {
+    // if (this.isDevelopment) {
+    // 	return this.postMock<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
+    // }
+    return this.post<LikutSubSQL>(`mobil/likut/get-all-sub-not-fulfilled`, { TeudaNum });
   }
 
   printScans(body) {

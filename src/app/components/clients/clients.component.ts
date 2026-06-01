@@ -5087,6 +5087,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
       });
 
       this.Status = 'מעדכן מוצרי לקוחות...';
+      console.log("Starting 'מעדכן מוצרי לקוחות...' (GetAllPricesAll)");
       await new Promise<void>((resolve, reject) => {
         this._ss.GetAllPricesAll().subscribe({
           next: async (res) => {
