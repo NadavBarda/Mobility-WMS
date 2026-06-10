@@ -1,0 +1,38 @@
+<h2 mat-dialog-title style="text-align: right; direction: rtl">חיפוש לפי פריט</h2>
+<mat-dialog-content style="direction: rtl">
+  <form [formGroup]="form" class="search-form" style="padding-top: 8px">
+    <mat-form-field appearance="outline" style="width: 100%; margin-bottom: 16px">
+      <mat-label>בחר פריט (חיפוש לפי קוד או שם)</mat-label>
+      <input
+        type="text"
+        matInput
+        formControlName="product"
+        [matAutocomplete]="auto"
+        placeholder="הקלד קוד או שם פריט..."
+      />
+      <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayProduct">
+        <mat-option *ngFor="let product of filteredProducts$ | async" [value]="product">
+          {{ product.ProductId }} - {{ product.Product_Name }}
+        </mat-option>
+      </mat-autocomplete>
+    </mat-form-field>
+
+    <div class="date-row" style="display: flex; gap: 16px; margin-bottom: 16px">
+      <mat-form-field appearance="outline" style="flex: 1">
+        <mat-label>תאריך התחלה</mat-label>
+        <input type="date" matInput formControlName="startDate" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" style="flex: 1">
+        <mat-label>תאריך סיום</mat-label>
+        <input type="date" matInput formControlName="endDate" />
+      </mat-form-field>
+    </div>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end" style="direction: rtl; gap: 8px; justify-content: flex-end">
+  <button mat-button (click)="cancel()">ביטול</button>
+  <button mat-raised-button color="primary" [disabled]="form.invalid || loading" (click)="submit()">
+    אישור
+  </button>
+</mat-dialog-actions>

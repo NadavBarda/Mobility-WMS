@@ -312,6 +312,13 @@ const routes: Routes = [
           ).then((m) => m.InventoryDashboardComponent),
       },
       {
+        path: 'search-by-product-results',
+        loadComponent: () =>
+          import(
+            './features/likut/components/search-by-product-results/search-by-product-results.component'
+          ).then((m) => m.SearchByProductResultsComponent),
+      },
+      {
         path: 'change-warehouse-order',
         loadComponent: () =>
           import(

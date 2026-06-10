@@ -1,0 +1,39 @@
+<div class="results-container" style="direction: rtl">
+  <header class="results-header">
+    <span class="back-icon" (click)="goBack()">➔</span>
+    <h1 class="page-title">איתור פעולות לפריט</h1>
+  </header>
+
+  <div class="search-summary-card">
+    <div class="summary-item">
+      <strong>קוד פריט:</strong> {{ searchByProductService.searchParams.ProductId }}
+    </div>
+    <div class="summary-item" *ngIf="searchByProductService.searchParams.start">
+      <strong>תאריך התחלה:</strong> {{ searchByProductService.searchParams.start }}
+    </div>
+    <div class="summary-item" *ngIf="searchByProductService.searchParams.end">
+      <strong>תאריך סיום:</strong> {{ searchByProductService.searchParams.end }}
+    </div>
+  </div>
+
+  <div class="loading-wrapper" *ngIf="searchByProductService.loading$ | async">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>טוען תוצאות...</p>
+  </div>
+
+  <ng-container *ngIf="!(searchByProductService.loading$ | async)">
+    <div class="no-results" *ngIf="(searchByProductService.results$ | async)?.length === 0">
+      <p>לא נמצאו תוצאות לחיפוש זה.</p>
+    </div>
+
+    <div
+      class="table-container"
+      *ngIf="((searchByProductService.results$ | async) || []).length > 0"
+    >
+      <app-tabulator-table
+        [tableData]="(searchByProductService.results$ | async) || []"
+        [columnNames]="(searchByProductService.columnNames$ | async) || []"
+      ></app-tabulator-table>
+    </div>
+  </ng-container>
+</div>

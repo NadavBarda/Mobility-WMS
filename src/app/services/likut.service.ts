@@ -1,5 +1,5 @@
 import { EventEmitter, inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
@@ -203,6 +203,7 @@ export class LikutService {
 
   canSeeInventory = false;
   canSeeMoveOrders = false;
+  canSeeSearchByProduct = false;
 
   canSeeMove = false;
 
@@ -411,6 +412,7 @@ export class LikutService {
     this.canSeeLikutVeterinaryReport ||= reportsSplit.includes('14');
     this.canSeeInventory ||= reportsSplit.includes('15');
     this.canSeeMoveOrders ||= reportsSplit.includes('16') && this.isLikutManager;
+    this.canSeeSearchByProduct ||= reportsSplit.includes('17') && this.isLikutManager;
 
     // if (environment.development) {
     // 	this.canSeeLikutScanBarcodeProductsManagement = true;
@@ -1297,5 +1299,10 @@ export class LikutService {
         rows: [],
       },
     };
+  }
+
+  searchByProduct(productId: string, start: string, end: string): Observable<any> {
+    const params = new HttpParams().set('ProductId', productId).set('start', start).set('end', end);
+    return this._ss.get<any>('mobil/likut/likut-search-by-prod', params);
   }
 }
