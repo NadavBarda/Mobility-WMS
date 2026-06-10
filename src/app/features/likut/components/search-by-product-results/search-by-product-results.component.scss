@@ -33,6 +33,18 @@
     margin: 0;
     text-align: center;
   }
+
+  .excel-btn {
+    position: absolute;
+    left: 20px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    height: 30px;
+
+    &:hover {
+      transform: scale(1.1);
+    }
+  }
 }
 
 .search-summary-card {

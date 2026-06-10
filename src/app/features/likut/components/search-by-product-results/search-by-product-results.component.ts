@@ -7,6 +7,7 @@ import { SearchByProductService } from '../../services/search-by-product.service
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatButtonModule } from '@angular/material/button';
 import { TabulatorTableComponent } from '../../../../shared/components/tabulator-table/tabulator-table.component';
+import { ExcelService } from '@services/excel.service';
 
 @Component({
   selector: 'app-search-by-product-results',
@@ -19,6 +20,7 @@ export class SearchByProductResultsComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   public searchByProductService = inject(SearchByProductService);
+  private excelService = inject(ExcelService);
   private destroy$ = new Subject<void>();
 
   ngOnInit(): void {
@@ -30,6 +32,33 @@ export class SearchByProductResultsComponent implements OnInit, OnDestroy {
       if (productId) {
         this.searchByProductService.fetchResults(productId, start, end);
       }
+    });
+  }
+
+  exportToExcel(): void {
+    const data = this.searchByProductService.results$.value;
+    if (!data.length) return;
+
+    const translatedData = data.map((row) => {
+      const translatedRow: any = {};
+      Object.keys(row).forEach((key) => {
+        const translatedKey = this.searchByProductService.headerTranslations[key];
+        if (translatedKey) {
+          if (key === 'Count') {
+            translatedRow[translatedKey] = this.searchByProductService.formatAction(row[key]);
+          } else if (key === 'Tokef') {
+            translatedRow[translatedKey] = this.searchByProductService.formatDate(row[key]);
+          } else {
+            translatedRow[translatedKey] = row[key];
+          }
+        }
+      });
+      return translatedRow;
+    });
+
+    this.excelService.downloadCustomExcel(translatedData, {
+      filename: `איתור_פעולות_לפריט_${this.searchByProductService.searchParams.ProductId}`,
+      sheetName: 'פעולות',
     });
   }
 
