@@ -2,9 +2,11 @@
   min-height: 100vh;
   font-family: "Rubik", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
+
 .table-container {
   padding: 0px 20px;
 }
+
 .results-header {
   display: flex;
   justify-content: center;
@@ -57,6 +59,8 @@
   }
 
   .excel-btn {
+    border: #1e293b solid 1px;
+    border-radius: 15%;
     margin-right: auto;
     cursor: pointer;
     transition: transform 0.2s ease;
