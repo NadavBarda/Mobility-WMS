@@ -1,0 +1,26 @@
+<h2 mat-dialog-title>בחר רכב</h2>
+<mat-dialog-content>
+  <div class="selection-count">
+    סה"כ הזמנות שנבחרו: <strong>{{ selectedCount }}</strong>
+  </div>
+  <div class="car-list-container">
+    <mat-selection-list
+      #carsList
+      [multiple]="false"
+      (selectionChange)="onSelectionChange(carsList.selectedOptions.selected)"
+    >
+      <mat-list-option *ngFor="let car of cars$ | async" [value]="car">
+        <div class="car-option">
+          <span class="car-num">{{ car.CarNum }}</span>
+          <span class="car-ton" *ngIf="car.CarTon">({{ car.CarTon }} טון)</span>
+        </div>
+      </mat-list-option>
+    </mat-selection-list>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">ביטול</button>
+  <button mat-raised-button color="primary" [disabled]="!selectedCar" (click)="confirm()">
+    אישור
+  </button>
+</mat-dialog-actions>

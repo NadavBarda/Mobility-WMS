@@ -625,6 +625,24 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
     );
   }
 
+  openSearchByProductPopup() {
+    import('../search-by-product-dialog/search-by-product-dialog.component').then(
+      ({ SearchByProductDialogComponent }) => {
+        const dialogRef = this.dialog.open(SearchByProductDialogComponent, {
+          width: '500px',
+          direction: 'rtl',
+        });
+        dialogRef.afterClosed().subscribe((result) => {
+          if (result) {
+            this.router.navigate(['likut', 'search-by-product-results'], {
+              queryParams: result,
+            });
+          }
+        });
+      }
+    );
+  }
+
   handleSfiraNavigation(route: string) {
     this.router.navigate(['likut', route, 'sfira']);
   }

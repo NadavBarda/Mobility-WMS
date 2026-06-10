@@ -8,6 +8,7 @@ import {
   TruckDistributionMainSQL,
   TruckDistributionUsers,
   TruckDistributionAssignmentUpdateAgent,
+  Car,
 } from '@interfaces/truck-distribution';
 import { RecordsetResponse } from '@interfaces/recordset-response';
 import { HttpService } from 'src/app/shared/services/http.service';
@@ -40,6 +41,7 @@ export class AssignDriverService {
   private _deliveryLines = new BehaviorSubject<DeliveryLine[]>([]);
   private _selectedDriver = new BehaviorSubject<TruckDistributionUsers | null>(null);
   private _selectedDocIds = new BehaviorSubject<string[]>([]);
+  private _cars = new BehaviorSubject<Car[]>([]);
 
   private _filterCriteria$ = new BehaviorSubject<FilterCriteria>(initialFilterCriteria);
 
@@ -48,7 +50,10 @@ export class AssignDriverService {
   public readonly deliveryLines$ = this._deliveryLines.asObservable();
   public readonly selectedDriver$ = this._selectedDriver.asObservable();
   public readonly selectedDocIds$ = this._selectedDocIds.asObservable();
+  public readonly cars$ = this._cars.asObservable();
   public readonly filterCriteria$ = this._filterCriteria$.asObservable();
+
+  public hasCarsList = false;
 
   public readonly filteredAssignments$ = combineLatest([
     this.assignments$,
@@ -62,6 +67,7 @@ export class AssignDriverService {
     this.refreshDrivers();
     this.refreshDeliveryLines();
     this.refreshAssignments();
+    this.refreshCars();
   }
 
   clearAll() {
@@ -79,6 +85,27 @@ export class AssignDriverService {
         this._drivers.next(recordset || []);
       }
     );
+  }
+
+  refreshCars(): void {
+    const url = `${this.baseUrl}/get-all-cars`;
+    this.httpService
+      .get<RecordsetResponse<Car>>(url)
+      .pipe(first())
+      .subscribe({
+        next: ({ recordset }) => {
+          this._cars.next(recordset || []);
+          this.hasCarsList = true;
+        },
+        error: (err: HttpErrorResponse) => {
+          console.error('Failed to fetch cars', err);
+          if (err && err.status >= 400 && err.status < 500) {
+            this.hasCarsList = false;
+          } else {
+            this.hasCarsList = true;
+          }
+        },
+      });
   }
 
   refreshDeliveryLines(): void {
@@ -137,7 +164,7 @@ export class AssignDriverService {
     this._filterCriteria$.next({ ...this._filterCriteria$.value, ...newCriteria });
   }
 
-  assignDriver() {
+  assignDriver(carNum?: string) {
     const driver = this._selectedDriver.value;
     const docIDs = this._selectedDocIds.value;
 
@@ -155,17 +182,32 @@ export class AssignDriverService {
       return;
     }
 
-    const body: TruckDistributionAssignmentUpdateAgent = {
-      AssignTo: driver.AgentID,
-      DocNum: docNums,
-    };
+    if (this.hasCarsList && carNum) {
+      const body = {
+        AssignTo: driver.AgentID,
+        CarNum: carNum,
+        DocNum: docNums,
+      };
 
-    const url = `${this.baseUrl}/set-assignment-agent-kanban`;
+      const url = `${this.baseUrl}/set-assignment-agent-and-car-Kanban`;
 
-    this.httpService.patch<void>(url, body).subscribe({
-      next: () => this.onSuccess(),
-      error: (err) => console.error('Failed to assign driver', err),
-    });
+      this.httpService.patch<void>(url, body).subscribe({
+        next: () => this.onSuccess(),
+        error: (err) => console.error('Failed to assign driver and car', err),
+      });
+    } else {
+      const body: TruckDistributionAssignmentUpdateAgent = {
+        AssignTo: driver.AgentID,
+        DocNum: docNums,
+      };
+
+      const url = `${this.baseUrl}/set-assignment-agent-kanban`;
+
+      this.httpService.patch<void>(url, body).subscribe({
+        next: () => this.onSuccess(),
+        error: (err) => console.error('Failed to assign driver', err),
+      });
+    }
   }
 
   onSuccess() {

@@ -11,6 +11,7 @@ import { TruckDistributionMainSQL } from '@interfaces/truck-distribution';
 import { AssignDriverHeaderComponent } from '../assign-driver-header/assign-driver-header.component';
 import { AssignDriverDialogComponent } from '../assign-driver-dialog/assign-driver-dialog.component';
 import { AssignDriverFiltersComponent } from '../assign-driver-filters/assign-driver-filters.component';
+import { AssignCarDialogComponent } from '../assign-car-dialog/assign-car-dialog.component';
 import { Subject, BehaviorSubject } from 'rxjs';
 import { map, startWith, takeUntil } from 'rxjs/operators';
 import { CanvasPopupComponent } from 'src/app/components/canvas-popup/canvas-popup.component';
@@ -87,6 +88,7 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
           term: values.search,
           lines: values.deliveryLines,
           dateRange: values.dateRange as any,
+          ...values.dateRange,
         });
       });
   }
@@ -163,7 +165,26 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
         if (!confirm) {
           return;
         }
-        this.assignDriverService.assignDriver();
+
+        if (this.assignDriverService.hasCarsList) {
+          const carDialogRef = this.dialog.open(AssignCarDialogComponent, {
+            width: '400px',
+            direction: 'rtl',
+          });
+
+          carDialogRef
+            .afterClosed()
+            .pipe(takeUntil(this.destroy$))
+            .subscribe((selectedCar) => {
+              if (selectedCar && selectedCar.CarNum) {
+                this.assignDriverService.assignDriver(selectedCar.CarNum);
+              } else {
+                this.assignDriverService.setSelectedDriver(null);
+              }
+            });
+        } else {
+          this.assignDriverService.assignDriver();
+        }
       });
   }
 

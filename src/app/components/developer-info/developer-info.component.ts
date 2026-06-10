@@ -84,6 +84,12 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
   shouldShowPDFPopup$ = new BehaviorSubject(false);
   destroy$ = new Subject<void>();
 
+  scalePort: any = null;
+  scaleReader: any = null;
+  scaleWeight = '';
+  scaleError = '';
+  isScaleConnected = false;
+
   async ngOnInit() {
     this.shouldShowPDFPopup$.pipe(takeUntil(this.destroy$)).subscribe((boolean) => {
       if (boolean) {
@@ -236,6 +242,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   ngOnDestroy(): void {
+    this.disconnectScale();
     if (this.mediaStream) {
       for (const track of this.mediaStream.getTracks()) {
         this.mediaStream.removeTrack(track);
@@ -522,5 +529,67 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 
   togglePDFPopup() {
     this.shouldShowPDFPopup$.next(!this.shouldShowPDFPopup$.value);
+  }
+
+  async connectScale() {
+    this.scaleError = '';
+    if (!('serial' in navigator)) {
+      this.scaleError = 'Web Serial API is not supported in this browser.';
+      console.error(this.scaleError);
+      return;
+    }
+
+    try {
+      this.scalePort = await (navigator as any).serial.requestPort();
+      await this.scalePort.open({
+        baudRate: 9600,
+        dataBits: 8,
+        stopBits: 1,
+        parity: 'none',
+      });
+
+      this.isScaleConnected = true;
+      this.scaleReader = this.scalePort.readable.getReader();
+      this.changeDetectorRef.markForCheck();
+
+      while (this.isScaleConnected) {
+        const { value, done } = await this.scaleReader.read();
+        if (done) {
+          break;
+        }
+        if (value) {
+          const text = new TextDecoder().decode(value);
+          console.log('Weight:', text);
+          this.scaleWeight = text;
+          this.changeDetectorRef.markForCheck();
+        }
+      }
+    } catch (err: any) {
+      console.error('Serial Connection Error:', err);
+      this.scaleError = err.message || 'Connection failed';
+      this.disconnectScale();
+    }
+  }
+
+  async disconnectScale() {
+    this.isScaleConnected = false;
+    if (this.scaleReader) {
+      try {
+        await this.scaleReader.cancel();
+        this.scaleReader.releaseLock();
+      } catch (e) {
+        console.error('Error cancelling reader:', e);
+      }
+      this.scaleReader = null;
+    }
+    if (this.scalePort) {
+      try {
+        await this.scalePort.close();
+      } catch (e) {
+        console.error('Error closing port:', e);
+      }
+      this.scalePort = null;
+    }
+    this.changeDetectorRef.markForCheck();
   }
 }
