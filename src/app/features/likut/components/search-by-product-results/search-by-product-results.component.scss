@@ -33,18 +33,6 @@
     margin: 0;
     text-align: center;
   }
-
-  .excel-btn {
-    position: absolute;
-    left: 20px;
-    cursor: pointer;
-    transition: transform 0.2s ease;
-    height: 30px;
-
-    &:hover {
-      transform: scale(1.1);
-    }
-  }
 }
 
 .search-summary-card {
@@ -53,6 +41,7 @@
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
   padding: 16px 24px;
   display: flex;
+  align-items: center;
   gap: 32px;
   margin-bottom: 24px;
   border: 1px solid #f1f5f9;
@@ -64,6 +53,17 @@
     strong {
       color: #64748b;
       margin-left: 6px;
+    }
+  }
+
+  .excel-btn {
+    margin-right: auto;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    height: 30px;
+
+    &:hover {
+      transform: scale(1.1);
     }
   }
 }
