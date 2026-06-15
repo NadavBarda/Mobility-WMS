@@ -116,11 +116,7 @@ export type LikutMekabelDisplay = {
 
 import { AudioService } from '@services/audio.service';
 import { LikutSaveService } from '../../features/likut/services/likut-save.service';
-import {
-  LIKUT_ACTIONS,
-  LIKUT_ACTIONS_MAP,
-  LikutActionsCode,
-} from 'src/app/constants/likut/actions';
+import { LIKUT_ACTIONS, LikutAction } from 'src/app/constants/likut/actions';
 
 @Component({
   selector: 'app-likut-task',
@@ -133,7 +129,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
   private _online = inject(OnlineStatusService);
   private _audio = inject(AudioService);
   private _likutSave = inject(LikutSaveService);
-  action: LikutActionsCode;
+  action: LikutAction;
   constructor(
     public _ss: StoreService,
     private _router: Router,
@@ -726,9 +722,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
   private setAction() {
     const actionParam = this.route.snapshot.queryParamMap.get('action');
-    this.action = LIKUT_ACTIONS_MAP[actionParam] || LIKUT_ACTIONS.None;
+    this.action = LIKUT_ACTIONS[actionParam] || LIKUT_ACTIONS.None;
 
-    if (this.action === LIKUT_ACTIONS_MAP[LIKUT_ACTIONS.StartChecking]) {
+    if (this.action === LIKUT_ACTIONS.StartChecking) {
       this.hideCheckboxAndPencil = false;
       this.hideCheckbox = false;
     }
