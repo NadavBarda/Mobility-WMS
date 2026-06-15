@@ -85,11 +85,12 @@ import { Time } from 'src/app/Utility/constants';
 import { WarehouseDialogComponent } from '@components/warehouse-dialog/warehouse-dialog.component';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 
-type SubAppNavigation =
+type SubAppNavigation = (
   | LikutNavigation
   | TruckLoadingNavigation
   | TruckDistributionNavigation
-  | RallyanceReclamationNavigation;
+  | RallyanceReclamationNavigation
+) & { action?: string };
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
@@ -598,12 +599,12 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
   }
 
   handleSubAppNavigation(options: SubAppNavigation) {
-    const { mode, route } = options;
+    const { mode, route, action } = options;
     if (route.includes('/')) {
-      this.router.navigate([mode, ...route.split('/')]);
+      this.router.navigate([mode, ...route.split('/')], { queryParams: action ? { action } : {} });
       return;
     }
-    this.router.navigate([mode, route]);
+    this.router.navigate([mode, route], { queryParams: action ? { action } : {} });
   }
 
   openWarehouseTransferPopup() {

@@ -128,6 +128,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
   private _online = inject(OnlineStatusService);
   private _audio = inject(AudioService);
   private _likutSave = inject(LikutSaveService);
+  action: string | null;
   constructor(
     public _ss: StoreService,
     private _router: Router,
@@ -144,7 +145,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     private _idb: IndexedDBService,
     private _acr: ActivatedRoute,
     private _barcode: BarcodeService,
-    private _scaleService: ScaleService
+    private _scaleService: ScaleService,
+    private route: ActivatedRoute
   ) {}
 
   isDevelopment = environment.development;
@@ -570,6 +572,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
   async ngOnInit() {
     let products: any = localStorage.getItem('AllProducts') || '';
     products = JSON.parse(decompress(products)) as Product2[] | '';
+
+    this.action = this.route.snapshot.queryParamMap.get('action');
+    console.log(this.action);
 
     if (!products || !this.Admin) {
       try {

@@ -7,7 +7,7 @@ import {
   inject,
 } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
@@ -129,8 +129,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
     public _receipts: ReceiptsService,
     private _cc: CreditCardService,
     private _userActivity: UserActivityService,
-    private httpService: HttpService
+    private httpService: HttpService,
+    private route: ActivatedRoute
   ) {}
+
+  action = '';
 
   form = this._fb.nonNullable.group({
     ClientSearch: [''],
@@ -298,6 +301,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
     this.resetParameters();
 
     this.handleLikutScannerFunctionality();
+    this.action = this.route.snapshot.queryParamMap.get('action');
+    console.log(this.action);
 
     if (this._ss.CustomerInformation === null) {
       if (localStorage.getItem('CustomerInformation') !== null) {
@@ -1798,10 +1803,14 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
       this._likut.handleRefreshAllMekabelFormGroups();
 
       if (this.isLikutKabalaReturn) {
-        this._router.navigate(['likut', 'tasks', 'mekabel-returns']);
+        this._router.navigate(['likut', 'tasks', 'mekabel-returns'], {
+          queryParams: { action: this.action },
+        });
         return;
       }
-      this._router.navigate(['likut', 'tasks', 'mekabel']);
+      this._router.navigate(['likut', 'tasks', 'mekabel'], {
+        queryParams: { action: this.action },
+      });
     } catch (error) {
       console.log(error);
       this._likut.resetLikutState();
@@ -1846,7 +1855,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
         await this.markLikutAsOpened(task);
       }
 
-      this._router.navigate(['likut', 'tasks']);
+      this._router.navigate(['likut', 'tasks'], { queryParams: { action: this.action } });
     } catch (error) {
       console.log(error);
       this._likut.resetLikutState();
@@ -1969,7 +1978,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
         console.log(6);
       } catch (err) {}
 
-      this._router.navigate(['truck-distribution', 'tasks']);
+      this._router.navigate(['truck-distribution', 'tasks'], {
+        queryParams: { action: this.action },
+      });
     } catch (error) {
       console.log(error);
       this._truckLoading.truckLoadOpened.sub = [];
@@ -2001,7 +2012,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
       this._truckLoading.truckLoadOpened = { task, sub: truckSub };
       await this.markTruckTaskAsOpenedOrFree(docnums);
 
-      this._router.navigate(['truck-loading', 'tasks']);
+      this._router.navigate(['truck-loading', 'tasks'], { queryParams: { action: this.action } });
     } catch (error) {
       console.log(error);
       this._truckLoading.truckLoadOpened.sub = [];
