@@ -8,6 +8,7 @@ import { AppStyleService } from './services/app-style.service';
 import { StoreService } from './services/store.service';
 import { OfflineImageService } from './shared/services/image-offline.service';
 import { ClientService } from '@services/client.service';
+import { ProductsDbService } from './shared/services/db/products.service';
 
 @Component({
   selector: 'app-root',
@@ -38,6 +39,7 @@ export class AppComponent implements OnInit {
   private _style = inject(AppStyleService);
   private offlineService = inject(OfflineImageService);
   private clientService = inject(ClientService);
+  private productsDb = inject(ProductsDbService);
 
   constructor() {}
 
@@ -100,10 +102,10 @@ export class AppComponent implements OnInit {
         this._ss.CustomerInformation.UpdateLogic === '3'
       ) {
         this._ss.GetAllProducts().subscribe({
-          next: (res) => {
+          next: async (res) => {
             if (typeof res === 'string') return;
 
-            localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+            await this.productsDb.saveProductsToDB(res.recordset);
           },
         });
       }
