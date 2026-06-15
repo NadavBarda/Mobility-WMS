@@ -574,7 +574,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     products = JSON.parse(decompress(products)) as Product2[] | '';
 
     this.action = this.route.snapshot.queryParamMap.get('action');
-    console.log(this.action);
+    console.log(this.action === 'התחל בדיקה');
 
     if (!products || !this.Admin) {
       try {
