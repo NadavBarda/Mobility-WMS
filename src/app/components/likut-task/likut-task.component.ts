@@ -116,7 +116,12 @@ export type LikutMekabelDisplay = {
 
 import { AudioService } from '@services/audio.service';
 import { LikutSaveService } from '../../features/likut/services/likut-save.service';
-import { LIKUT_ACTIONS, LikutAction } from 'src/app/constants/likut/actions';
+import {
+  ACTION,
+  LIKUT_ACTIONS,
+  LIKUT_ACTIONS_SET,
+  LikutAction,
+} from 'src/app/constants/likut/actions';
 
 @Component({
   selector: 'app-likut-task',
@@ -129,7 +134,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
   private _online = inject(OnlineStatusService);
   private _audio = inject(AudioService);
   private _likutSave = inject(LikutSaveService);
-  action: LikutAction;
+  action: LikutAction = LIKUT_ACTIONS.None;
   constructor(
     public _ss: StoreService,
     private _router: Router,
@@ -574,8 +579,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     let products: any = localStorage.getItem('AllProducts') || '';
     products = JSON.parse(decompress(products)) as Product2[] | '';
 
-    this.setAction();
-
     if (!products || !this.Admin) {
       try {
         if (!this.isTruckDistribution) {
@@ -718,18 +721,33 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
         this.isCompletionPopupShown$.next(true);
         this._audio.playAudio('scan-not-found');
       });
+
+    this.handleAction();
   }
 
-  private setAction() {
-    const actionParam = this.route.snapshot.queryParamMap.get('action');
-    this.action = LIKUT_ACTIONS[actionParam] || LIKUT_ACTIONS.None;
+  handleAction() {
+    this.setAction();
 
-    if (this.action === LIKUT_ACTIONS.StartChecking) {
-      this.hideCheckboxAndPencil = false;
-      this.hideCheckbox = false;
+    console.log(this.action);
+
+    switch (this.action) {
+      case LIKUT_ACTIONS.StartChecking:
+        this.hideCheckboxAndPencil = false;
+        this.hideCheckbox = false;
+        break;
+
+      default:
+        break;
     }
   }
 
+  private setAction() {
+    const rawAction = this.route.snapshot.queryParamMap.get(ACTION);
+
+    if (rawAction && LIKUT_ACTIONS_SET.has(rawAction)) {
+      this.action = rawAction as LIKUT_ACTIONS;
+    }
+  }
   handleFetchSavedScans() {
     if (this.isLikutMekabel) return;
 
