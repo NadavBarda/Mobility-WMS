@@ -122,6 +122,7 @@ import {
   LIKUT_ACTIONS_SET,
   LikutAction,
 } from 'src/app/constants/likut/actions';
+import { LikutTaskService } from 'src/app/features/likut/services/likut-task.service';
 
 @Component({
   selector: 'app-likut-task',
@@ -135,6 +136,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
   private _audio = inject(AudioService);
   private _likutSave = inject(LikutSaveService);
   action: LikutAction = LIKUT_ACTIONS.None;
+  readonly LIKUT_ACTIONS = LIKUT_ACTIONS;
   constructor(
     public _ss: StoreService,
     private _router: Router,
@@ -152,7 +154,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     private _acr: ActivatedRoute,
     private _barcode: BarcodeService,
     private _scaleService: ScaleService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private likutTaskService: LikutTaskService
   ) {}
 
   isDevelopment = environment.development;
@@ -1191,37 +1194,62 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     }
 
     this.currentlyEdittedTask = task;
+    console.log(1);
 
     if (this.isProductWithLikut(task)) {
+      console.log(2);
+
       task.opened = true;
       this.currentlyEdittedLikutTask$.next(task);
       this._likutScan.refreshFilter(task.likut);
       this.currentlyEdittedTaskPreviousCollectedValue = +task.likut.LikutQty;
       this.currentlyEdittedTaskPreviousCollectedPacksValue = +task.likut.LikutPackQty;
+
+      if (this.action === LIKUT_ACTIONS.StartChecking) {
+        this.fetchScans(task);
+      }
+
       if (target === 'pencil') {
         this.openDialog(task.likut, false);
       }
     }
     if (this.isProductWithTruckLoading(task) && this.isTruckLoading) {
+      console.log(3);
+
       task.truckTask.opened = true;
     }
+    console.log(4);
 
     this.form.controls.collected.reset();
     this.form.controls.collectedPacks.reset();
     this.form.controls.price.reset();
+    console.log(5);
 
     this.showHideProductDetailPopup(true);
+  }
 
-    // setTimeout(() => {
-    // 	if (this.isLikutScannerActive) return
-    // 	if (this.collectedInput) {
-    // 		this.collectedInput.nativeElement.focus();
-    // 		return;
-    // 	}
-    // 	if (this.collectedPacksInput) {
-    // 		this.collectedPacksInput.nativeElement.focus();
-    // 	}
-    // }, 0);
+  private fetchScans(task: LikutProductDisplayNewRoute) {
+    this.likutTaskService
+      .fetchAndProcessScans(task.likut.TeudaNum, task.likut.TeudaLineNum)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (fetchedScans) => {
+          const currentScans = this._likutScan.likutBarcodeScans$.value;
+          const filteredNewScans = fetchedScans.filter(
+            (newScan) =>
+              !currentScans.some(
+                (curr) =>
+                  curr.productId === newScan.productId &&
+                  curr.scanNum === newScan.scanNum &&
+                  curr.teudanum === newScan.teudanum &&
+                  curr.rowId === newScan.rowId
+              )
+          );
+          if (filteredNewScans.length > 0) {
+            this._likutScan.likutBarcodeScans$.next([...currentScans, ...filteredNewScans]);
+          }
+        },
+      });
   }
 
   handleLikutMekabelPopupOpen(task: LikutMekabelDisplay) {
