@@ -1663,6 +1663,14 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
   async moveToFinishTask() {
     const subPath = this.pageMode$.value;
 
+    const queryParams: Params = {};
+    if (this.isNewTask) {
+      queryParams['new'] = true;
+    }
+    if (this.action && this.action !== LIKUT_ACTIONS.None) {
+      queryParams['action'] = this.action;
+    }
+
     if (!this._likut.isCheckerAgent && !this.isTruckLoading) {
       // check at least 1 quantity
       let totalQuantities = 0;
@@ -1734,10 +1742,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
           )
           .subscribe({
             next: () => {
-              const queryParams: Params = {};
-              if (this.isNewTask) {
-                queryParams['new'] = true;
-              }
               this._router.navigate(['likut', 'finish', 'mekabel'], {
                 queryParams,
               });
@@ -1756,7 +1760,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
         return;
       }
 
-      this._router.navigate([subPath, 'finish']);
+      this._router.navigate([subPath, 'finish'], { queryParams });
       return;
     }
 
@@ -1819,7 +1823,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
       }
     }
 
-    this._router.navigate([subPath, 'finish']);
+    this._router.navigate([subPath, 'finish'], { queryParams });
   }
 
   private validateMekabelItemsQuantity(): boolean {
