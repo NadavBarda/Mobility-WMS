@@ -367,15 +367,22 @@ export class LikutManageVeterinaryReportComponent implements OnInit, OnDestroy {
     return this._util.pipeASubjectDestoryer(storeServiceMethod, this.destroy$);
   }
 
-  getRowStyle({ Color, ...rest }: LikutMainVeterinarySQLDisplay): { [key: string]: string } {
-    if (!Color) {
-      return { 'background-color': 'white' };
-    }
-    const cleanColor = Color.trim();
-    console.log(cleanColor);
+  getRowStyle({ Color, TotalLines }: LikutMainVeterinarySQLDisplay): Record<string, string> {
+    // 1. Initialize with strict types
+    const style: Record<string, string> = { 'background-color': 'white' };
 
-    return {
-      'background-color': `color-mix(in srgb, ${cleanColor} 30%, white)`,
-    };
+    // 2. Sanitize and apply background color mixing
+    const sanitizedColor = Color?.trim();
+    if (sanitizedColor) {
+      style['background-color'] = `color-mix(in srgb, ${sanitizedColor} 60%, white)`;
+    }
+
+    if (TotalLines === 1) {
+      style['border'] = '3px solid #ff4d4d';
+      style['box-shadow'] =
+        '4px 0px 8px rgba(255, 77, 77, 0.6), inset 0 0 4px rgba(255, 77, 77, 0.3)';
+    }
+
+    return style;
   }
 }
