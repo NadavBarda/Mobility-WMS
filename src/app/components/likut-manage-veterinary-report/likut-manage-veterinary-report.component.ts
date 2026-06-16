@@ -366,4 +366,16 @@ export class LikutManageVeterinaryReportComponent implements OnInit, OnDestroy {
   pipeADestroyer<T>(storeServiceMethod: Observable<T>) {
     return this._util.pipeASubjectDestoryer(storeServiceMethod, this.destroy$);
   }
+
+  getRowStyle({ Color, ...rest }: LikutMainVeterinarySQLDisplay): { [key: string]: string } {
+    if (!Color) {
+      return { 'background-color': 'white' };
+    }
+    const cleanColor = Color.trim();
+    console.log(cleanColor);
+
+    return {
+      'background-color': `color-mix(in srgb, ${cleanColor} 30%, white)`,
+    };
+  }
 }
