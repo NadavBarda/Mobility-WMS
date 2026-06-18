@@ -17,33 +17,14 @@ export class LikutTaskService {
   /**
    * Fetches raw scan data from the server.
    */
-  public fetchScans(teudaNum: string, lineNum: number): Observable<any> {
-    const body = {
-      TeudaNum: teudaNum,
-      TeudaLineNum: lineNum,
-    };
-    return this.http.post('/mobil/likut/get-sub-scans', body);
-  }
-
-  /**
-   * Fetches scans and maps them to standard LikutBarcodeScanItem items.
-   */
-  public fetchAndProcessScans(
-    teudaNum: string,
-    lineNum: number
-  ): Observable<LikutBarcodeScanItem[]> {
-    return this.fetchScans(teudaNum, lineNum).pipe(
-      map((res: any) => {
-        if (!res?.data) return [];
-        return res.data.map((scan: any) => this.mapToScanItem(scan));
-      })
-    );
+  public fetchScans(teudaNum: string): Observable<any> {
+    return this.http.get(`/mobil/likut/subscan/${teudaNum}`);
   }
 
   /**
    * Maps raw API data into the strongly-typed LikutBarcodeScanItem structure.
    */
-  private mapToScanItem(scan: any): LikutBarcodeScanItem {
+  public mapToScanItem(scan: any): LikutBarcodeScanItem {
     return {
       uuid: scan.uuid || uuidv4(),
       timestamp: new Date(scan.ScanTime).getTime(),

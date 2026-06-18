@@ -579,6 +579,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
   totalQ;
   async ngOnInit() {
+    this.setAction();
     let products: any = localStorage.getItem('AllProducts') || '';
     products = JSON.parse(decompress(products)) as Product2[] | '';
 
@@ -648,6 +649,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
       this.populateCheckboxState(mode);
 
       this.handleFetchSavedScans();
+      this.handleFetchOfficialScans();
     }
 
     this.populateValidQuantitiesState();
@@ -757,6 +759,107 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     const task = this._likut.likutOpenedNewRoutesState.task;
     Object.values(task.teudot).forEach((teuda) => {
       this._likutSave.fetchSavedScans(teuda.TeudaNum);
+    });
+  }
+
+  handleFetchOfficialScans() {
+    if (this.action !== LIKUT_ACTIONS.StartChecking) return;
+    const teudaNums = new Set<string>();
+    if (this.isLikutMekabel) {
+      if (this._likut.likutMekabelOpenedState?.main?.rows) {
+        this._likut.likutMekabelOpenedState.main.rows.forEach((row) => {
+          if (row.TeudaNum) teudaNums.add(row.TeudaNum);
+        });
+      }
+    } else {
+      if (this._likut.likutOpenedNewRoutesState?.task?.teudot) {
+        Object.values(this._likut.likutOpenedNewRoutesState.task.teudot).forEach((teuda) => {
+          if (teuda.TeudaNum) teudaNums.add(teuda.TeudaNum);
+        });
+      }
+    }
+
+    teudaNums.forEach((teudaNum) => {
+      this.likutTaskService
+        .fetchScans(`'${teudaNum}'`)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (res: any) => {
+            const scansList: any[] = Array.isArray(res) ? res : res?.data || res?.recordset || [];
+            if (scansList.length <= 0) return;
+
+            if (this._likut.likutOpenedNewRoutesState?.sub) {
+              this._likut.likutOpenedNewRoutesState.sub.forEach((subProduct) => {
+                const hasScansForLine = scansList.some(
+                  (scan) =>
+                    String(scan.RowId) === String(subProduct.TeudaLineNum) &&
+                    scan.DocId === subProduct.TeudaNum
+                );
+                if (hasScansForLine) {
+                  subProduct.LikutQty = 0;
+                  subProduct.LikutPackQty = 0;
+                }
+              });
+            }
+
+            const currentProducts = this.likutProductDisplayNewRoutes$.value;
+            const updatedProducts = currentProducts.map((prod) => {
+              const hasScansForLine = scansList.some(
+                (scan) =>
+                  String(scan.RowId) === String(prod.likut.TeudaLineNum) &&
+                  scan.DocId === prod.likut.TeudaNum
+              );
+              if (hasScansForLine) {
+                return {
+                  ...prod,
+                  likut: {
+                    ...prod.likut,
+                    LikutQty: 0,
+                    LikutPackQty: 0,
+                  },
+                };
+              }
+              return prod;
+            });
+            this.likutProductDisplayNewRoutes$.next(updatedProducts);
+
+            // Map of list to aggregate the scans by RowId
+            const scansByRow = new Map<string, any[]>();
+            scansList.forEach((scan) => {
+              const rowId = String(scan.RowId);
+              if (!scansByRow.has(rowId)) {
+                scansByRow.set(rowId, []);
+              }
+              scansByRow.get(rowId).push(scan);
+            });
+
+            // Convert and push into the scan service
+            const processedScans: LikutBarcodeScanItem[] = [];
+            scansByRow.forEach((scans, rowId) => {
+              scans.forEach((scan) => {
+                processedScans.push(this.likutTaskService.mapToScanItem(scan));
+              });
+            });
+
+            const currentScans = this._likutScan.likutBarcodeScans$.value;
+            const filteredNewScans = processedScans.filter(
+              (newScan) =>
+                !currentScans.some(
+                  (curr) =>
+                    curr.productId === newScan.productId &&
+                    curr.scanNum === newScan.scanNum &&
+                    curr.teudanum === newScan.teudanum &&
+                    curr.rowId === newScan.rowId
+                )
+            );
+            if (filteredNewScans.length > 0) {
+              this._likutScan.likutBarcodeScans$.next([...currentScans, ...filteredNewScans]);
+            }
+          },
+          error: (err) => {
+            console.error('Failed to fetch scans for teudaNum:', teudaNum, err);
+          },
+        });
     });
   }
 
@@ -1205,10 +1308,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
       this.currentlyEdittedTaskPreviousCollectedValue = +task.likut.LikutQty;
       this.currentlyEdittedTaskPreviousCollectedPacksValue = +task.likut.LikutPackQty;
 
-      if (this.action === LIKUT_ACTIONS.StartChecking) {
-        this.fetchScans(task);
-      }
-
       if (target === 'pencil') {
         this.openDialog(task.likut, false);
       }
@@ -1226,30 +1325,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     console.log(5);
 
     this.showHideProductDetailPopup(true);
-  }
-
-  private fetchScans(task: LikutProductDisplayNewRoute) {
-    this.likutTaskService
-      .fetchAndProcessScans(task.likut.TeudaNum, task.likut.TeudaLineNum)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (fetchedScans) => {
-          const currentScans = this._likutScan.likutBarcodeScans$.value;
-          const filteredNewScans = fetchedScans.filter(
-            (newScan) =>
-              !currentScans.some(
-                (curr) =>
-                  curr.productId === newScan.productId &&
-                  curr.scanNum === newScan.scanNum &&
-                  curr.teudanum === newScan.teudanum &&
-                  curr.rowId === newScan.rowId
-              )
-          );
-          if (filteredNewScans.length > 0) {
-            this._likutScan.likutBarcodeScans$.next([...currentScans, ...filteredNewScans]);
-          }
-        },
-      });
   }
 
   handleLikutMekabelPopupOpen(task: LikutMekabelDisplay) {
