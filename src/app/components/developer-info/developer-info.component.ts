@@ -31,6 +31,7 @@ import {
 } from 'rxjs';
 import SignaturePad from 'signature_pad';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
+import { WebUsbScale } from '../../Utility/web-usb-scale';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { liveQuery } from 'dexie';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
@@ -53,6 +54,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
   private readonly _geolocation$ = inject(GeolocationService);
   readonly domSanitizer = inject(DomSanitizer);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
+  public scaleValue = new BehaviorSubject<number | null>(null);
 
   supportedInputTypes = Array.from(getSupportedInputTypes()).join(', ');
   supportsPassiveEventListeners = supportsPassiveEventListeners();
@@ -89,6 +91,8 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
   scaleWeight = '';
   scaleError = '';
   isScaleConnected = false;
+  capturedWeight: number | null = null;
+  private webUsbScale: WebUsbScale | null = null;
 
   async ngOnInit() {
     this.shouldShowPDFPopup$.pipe(takeUntil(this.destroy$)).subscribe((boolean) => {
@@ -462,46 +466,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
     window.open(window.URL.createObjectURL(this.takeScreenshot()));
   }
 
-  async downloadPDF() {
-    /*
-		const pdfBytes = await this.http.get(this.pdfSRC, { responseType: 'arraybuffer' }).toPromise();
-
-		const pdfDoc = await PDFDocument.load(pdfBytes);
-		const [page] = pdfDoc.getPages();
-
-		const imageDataUri = this.signaturePad.toDataURL();
-
-		const image = await pdfDoc.embedPng(imageDataUri);
-		const imageSize = image.scale(0.5); // Adjust the scale as needed
-
-		const { width } = page.getSize();
-		const xOffset = width - imageSize.width - 10; // Adjust the positioning as needed
-		const yOffset = 10;
-
-		page.drawImage(image, {
-			x: xOffset,
-			y: yOffset,
-			width: imageSize.width,
-			height: imageSize.height,
-			opacity: 1,
-		});
-
-		const modifiedPdfBytes = await pdfDoc.save();
-
-		const blob = new Blob([modifiedPdfBytes], { type: 'application/pdf' });
-		const formData = new FormData();
-		formData.append('pdfFile', blob, 'modified_document.pdf'); // 'pdfFile' is the field name expected by the server
-
-		this.http.post('http://localhost:1000/upload', formData).subscribe({
-			next: response => {
-				console.log('File uploaded successfully!', response);
-			},
-			error: error => {
-				console.error('Error uploading file:', error);
-			},
-		});
-	 */
-  }
+  async downloadPDF() {}
 
   async handleShare() {
     try {
@@ -531,6 +496,38 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
     this.shouldShowPDFPopup$.next(!this.shouldShowPDFPopup$.value);
   }
 
+  async connectScaleWebUSB() {
+    this.scaleError = '';
+
+    if (!this.webUsbScale) {
+      this.webUsbScale = new WebUsbScale(
+        {},
+        (weight) => {
+          this.scaleValue.next(weight);
+          this.changeDetectorRef.markForCheck();
+        },
+        (error) => {
+          this.scaleError = error;
+          this.changeDetectorRef.markForCheck();
+        },
+        (connected) => {
+          this.isScaleConnected = connected;
+          this.changeDetectorRef.markForCheck();
+        }
+      );
+    }
+
+    try {
+      await this.webUsbScale.connect();
+    } catch (err: any) {
+      console.error('WebUSB connection error from component:', err);
+    }
+  }
+
+  captureScaleWeight() {
+    this.capturedWeight = this.scaleValue.value;
+  }
+
   async connectScale() {
     this.scaleError = '';
     if (!('serial' in navigator)) {
@@ -540,7 +537,17 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
     }
 
     try {
-      this.scalePort = await (navigator as any).serial.requestPort();
+      // 1. Correctly filter by Vendor/Product ID using Hex numbers inside an array
+      this.scalePort = await (navigator as any).serial.requestPort({
+        filters: [
+          {
+            usbVendorId: 0x067b, // Prolific Technology, Inc.
+            usbProductId: 0x23a3, // PL2303 Serial Port
+          },
+        ],
+      });
+
+      // 2. Open the port with only the connection configuration properties
       await this.scalePort.open({
         baudRate: 9600,
         dataBits: 8,
@@ -573,6 +580,15 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 
   async disconnectScale() {
     this.isScaleConnected = false;
+
+    if (this.webUsbScale) {
+      try {
+        await this.webUsbScale.disconnect();
+      } catch (e) {
+        console.error('Error disconnecting WebUSB scale:', e);
+      }
+    }
+
     if (this.scaleReader) {
       try {
         await this.scaleReader.cancel();
