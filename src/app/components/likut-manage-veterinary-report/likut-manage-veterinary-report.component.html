@@ -208,7 +208,7 @@
                   <th>אריזות</th>
                   <th>תוקף</th>
                 </tr>
-                <tr *ngFor="let sub of allSubHistory">
+                <tr *ngFor="let sub of allSubHistory" [class.mild-green-border]="sub.Source === 0">
                   <td *ngIf="+sub.RowId === +pte.TeudaLineNum">{{ sub.ScanNum }}</td>
                   <td *ngIf="+sub.RowId === +pte.TeudaLineNum">{{ sub.QTY }}</td>
                   <td *ngIf="+sub.RowId === +pte.TeudaLineNum">{{ sub.PackQTY }}</td>
