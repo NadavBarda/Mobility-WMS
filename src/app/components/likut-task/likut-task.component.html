@@ -1011,19 +1011,13 @@
               class="row flex justify-center gap"
               style="margin-top: 10px"
               *ngIf="
-                isLikutScannerActive &&
-                !checkboxState[lineIdentifier({ mode: 'likut', task: currentlyEdittedTask.likut })]
+                (isLikutScannerActive &&
+                  !checkboxState[
+                    lineIdentifier({ mode: 'likut', task: currentlyEdittedTask.likut })
+                  ]) ||
+                this.action === LIKUT_ACTIONS.StartChecking
               "
             >
-              <!-- <button
-								mat-raised-button
-								*ngIf="isLikutScannerActive"
-								[disabled]="(anyScansForCurrentItem$ | async) === false"
-								color="primary"
-								(click)="_likut.handleOpenScanHistoryPopup(currentlyEdittedTask.likut.Barcode)"
-							>
-								סריקות
-							</button> -->
               <button
                 mat-raised-button
                 color="primary"

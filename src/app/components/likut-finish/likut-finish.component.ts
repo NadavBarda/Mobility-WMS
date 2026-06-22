@@ -63,6 +63,7 @@ import {
   LikutExtra,
   LikutFinishService,
 } from 'src/app/features/likut/services/likut-finish.service';
+import { ACTION, LIKUT_ACTIONS, LikutAction } from 'src/app/constants/likut/actions';
 
 type TruckDistributionOpened = {
   sub: TruckDistributionSubSQL[];
@@ -183,6 +184,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
   isLikutScannerActive =
     this.isLikut && this._likut.hasScannerBehavior && !this._likut.isCheckerAgent;
+  action: LikutAction = LIKUT_ACTIONS.None;
 
   isLikutMekabelOrderTeudaType =
     this.isLikutMekabel && this._likut.isKabalaTeudaTypeOrder(this._likut.getCurrentTeudaType());
@@ -262,6 +264,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
   teudaName = this._text.store.teudaName;
 
   ngOnInit() {
+    const rawAction = this._acr.snapshot.queryParamMap.get(ACTION);
+    if (rawAction) {
+      this.action = rawAction as LIKUT_ACTIONS;
+    }
     this._truckLoading.refreshAllAdminTypes();
     this._likut.refreshAllAdminTypes();
 
@@ -601,6 +607,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     if (this.isTruckDistribution) {
+      console.log(5);
       if (this.form.invalid) {
         this.form.markAllAsTouched();
         return;
@@ -648,7 +655,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
     this.taskStatus = Math.max(Number(this.taskStatus), 1).toString();
 
     // TODO combine method `withoutScans` and `finishPayloadBody` into one method, then simply extend body payload with scans, if included in the task
-    if (this.isLikutScannerActive) {
+    if (this.isLikutScannerActive || this.action === LIKUT_ACTIONS.StartChecking) {
       body = this._likut.buildLikutFinishWithoutScansPayloadBody(
         formValues,
         this.signaturePad,

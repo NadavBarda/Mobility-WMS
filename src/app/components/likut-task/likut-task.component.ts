@@ -116,6 +116,13 @@ export type LikutMekabelDisplay = {
 
 import { AudioService } from '@services/audio.service';
 import { LikutSaveService } from '../../features/likut/services/likut-save.service';
+import {
+  ACTION,
+  LIKUT_ACTIONS,
+  LIKUT_ACTIONS_SET,
+  LikutAction,
+} from 'src/app/constants/likut/actions';
+import { LikutTaskService } from 'src/app/features/likut/services/likut-task.service';
 
 @Component({
   selector: 'app-likut-task',
@@ -128,6 +135,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
   private _online = inject(OnlineStatusService);
   private _audio = inject(AudioService);
   private _likutSave = inject(LikutSaveService);
+  action: LikutAction = LIKUT_ACTIONS.None;
+  readonly LIKUT_ACTIONS = LIKUT_ACTIONS;
   constructor(
     public _ss: StoreService,
     private _router: Router,
@@ -144,7 +153,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     private _idb: IndexedDBService,
     private _acr: ActivatedRoute,
     private _barcode: BarcodeService,
-    private _scaleService: ScaleService
+    private _scaleService: ScaleService,
+    private route: ActivatedRoute,
+    private likutTaskService: LikutTaskService
   ) {}
 
   isDevelopment = environment.development;
@@ -416,8 +427,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
   readonly showBarcodeFromLikut = this._likut.getBarcodeFromSubTable;
   showEitur: boolean | null = null;
   readonly showTeudaItemRemark = this._likut.showTeudaItemRemark;
-  readonly hideCheckboxAndPencil = this._likut.hideCheckboxAndPencil;
-  readonly hideCheckbox = this._likut.hideCheckbox;
+  hideCheckboxAndPencil = this._likut.hideCheckboxAndPencil;
+  hideCheckbox = this._likut.hideCheckbox;
   readonly hidePriceAndDiscountForMekabel = this._likut.hidePriceAndDiscountForMekabel;
   readonly disablePopupInputsAndButtons = this._likut.disablePopupInputsAndButtons;
 
@@ -568,6 +579,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
   totalQ;
   async ngOnInit() {
+    this.setAction();
     let products: any = localStorage.getItem('AllProducts') || '';
     products = JSON.parse(decompress(products)) as Product2[] | '';
 
@@ -637,6 +649,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
       this.populateCheckboxState(mode);
 
       this.handleFetchSavedScans();
+      this.handleFetchOfficialScans();
     }
 
     this.populateValidQuantitiesState();
@@ -713,14 +726,141 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
         this.isCompletionPopupShown$.next(true);
         this._audio.playAudio('scan-not-found');
       });
+
+    this.handleAction();
+  }
+
+  handleAction() {
+    this.setAction();
+
+    console.log(this.action);
+
+    switch (this.action) {
+      case LIKUT_ACTIONS.StartChecking:
+        this.hideCheckboxAndPencil = false;
+        this.hideCheckbox = false;
+        break;
+
+      default:
+        break;
+    }
+  }
+
+  private setAction() {
+    const rawAction = this.route.snapshot.queryParamMap.get(ACTION);
+
+    if (rawAction && LIKUT_ACTIONS_SET.has(rawAction)) {
+      this.action = rawAction as LIKUT_ACTIONS;
+    }
   }
   handleFetchSavedScans() {
-    if (!this.isLikutMekabel) {
-      const task = this._likut.likutOpenedNewRoutesState.task;
-      Object.values(task.teudot).forEach((teuda) => {
-        this._likutSave.fetchSavedScans(teuda.TeudaNum);
-      });
+    if (this.isLikutMekabel) return;
+
+    const task = this._likut.likutOpenedNewRoutesState.task;
+    Object.values(task.teudot).forEach((teuda) => {
+      this._likutSave.fetchSavedScans(teuda.TeudaNum);
+    });
+  }
+
+  handleFetchOfficialScans() {
+    if (this.action !== LIKUT_ACTIONS.StartChecking) return;
+    const teudaNums = new Set<string>();
+    if (this.isLikutMekabel) {
+      if (this._likut.likutMekabelOpenedState?.main?.rows) {
+        this._likut.likutMekabelOpenedState.main.rows.forEach((row) => {
+          if (row.TeudaNum) teudaNums.add(row.TeudaNum);
+        });
+      }
+    } else {
+      if (this._likut.likutOpenedNewRoutesState?.task?.teudot) {
+        Object.values(this._likut.likutOpenedNewRoutesState.task.teudot).forEach((teuda) => {
+          if (teuda.TeudaNum) teudaNums.add(teuda.TeudaNum);
+        });
+      }
     }
+
+    teudaNums.forEach((teudaNum) => {
+      this.likutTaskService
+        .fetchScans(`'${teudaNum}'`)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (res: any) => {
+            const scansList: any[] = Array.isArray(res) ? res : res?.data || res?.recordset || [];
+            if (scansList.length <= 0) return;
+
+            if (this._likut.likutOpenedNewRoutesState?.sub) {
+              this._likut.likutOpenedNewRoutesState.sub.forEach((subProduct) => {
+                const hasScansForLine = scansList.some(
+                  (scan) =>
+                    String(scan.RowId) === String(subProduct.TeudaLineNum) &&
+                    scan.DocId === subProduct.TeudaNum
+                );
+                if (hasScansForLine) {
+                  subProduct.LikutQty = 0;
+                  subProduct.LikutPackQty = 0;
+                }
+              });
+            }
+
+            const currentProducts = this.likutProductDisplayNewRoutes$.value;
+            const updatedProducts = currentProducts.map((prod) => {
+              const hasScansForLine = scansList.some(
+                (scan) =>
+                  String(scan.RowId) === String(prod.likut.TeudaLineNum) &&
+                  scan.DocId === prod.likut.TeudaNum
+              );
+              if (hasScansForLine) {
+                return {
+                  ...prod,
+                  likut: {
+                    ...prod.likut,
+                    LikutQty: 0,
+                    LikutPackQty: 0,
+                  },
+                };
+              }
+              return prod;
+            });
+            this.likutProductDisplayNewRoutes$.next(updatedProducts);
+
+            // Map of list to aggregate the scans by RowId
+            const scansByRow = new Map<string, any[]>();
+            scansList.forEach((scan) => {
+              const rowId = String(scan.RowId);
+              if (!scansByRow.has(rowId)) {
+                scansByRow.set(rowId, []);
+              }
+              scansByRow.get(rowId).push(scan);
+            });
+
+            // Convert and push into the scan service
+            const processedScans: LikutBarcodeScanItem[] = [];
+            scansByRow.forEach((scans, rowId) => {
+              scans.forEach((scan) => {
+                processedScans.push(this.likutTaskService.mapToScanItem(scan));
+              });
+            });
+
+            const currentScans = this._likutScan.likutBarcodeScans$.value;
+            const filteredNewScans = processedScans.filter(
+              (newScan) =>
+                !currentScans.some(
+                  (curr) =>
+                    curr.productId === newScan.productId &&
+                    curr.scanNum === newScan.scanNum &&
+                    curr.teudanum === newScan.teudanum &&
+                    curr.rowId === newScan.rowId
+                )
+            );
+            if (filteredNewScans.length > 0) {
+              this._likutScan.likutBarcodeScans$.next([...currentScans, ...filteredNewScans]);
+            }
+          },
+          error: (err) => {
+            console.error('Failed to fetch scans for teudaNum:', teudaNum, err);
+          },
+        });
+    });
   }
 
   openDialog(currentTask, isSurface: boolean) {
@@ -1157,37 +1297,34 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     }
 
     this.currentlyEdittedTask = task;
+    console.log(1);
 
     if (this.isProductWithLikut(task)) {
+      console.log(2);
+
       task.opened = true;
       this.currentlyEdittedLikutTask$.next(task);
       this._likutScan.refreshFilter(task.likut);
       this.currentlyEdittedTaskPreviousCollectedValue = +task.likut.LikutQty;
       this.currentlyEdittedTaskPreviousCollectedPacksValue = +task.likut.LikutPackQty;
+
       if (target === 'pencil') {
         this.openDialog(task.likut, false);
       }
     }
     if (this.isProductWithTruckLoading(task) && this.isTruckLoading) {
+      console.log(3);
+
       task.truckTask.opened = true;
     }
+    console.log(4);
 
     this.form.controls.collected.reset();
     this.form.controls.collectedPacks.reset();
     this.form.controls.price.reset();
+    console.log(5);
 
     this.showHideProductDetailPopup(true);
-
-    // setTimeout(() => {
-    // 	if (this.isLikutScannerActive) return
-    // 	if (this.collectedInput) {
-    // 		this.collectedInput.nativeElement.focus();
-    // 		return;
-    // 	}
-    // 	if (this.collectedPacksInput) {
-    // 		this.collectedPacksInput.nativeElement.focus();
-    // 	}
-    // }, 0);
   }
 
   handleLikutMekabelPopupOpen(task: LikutMekabelDisplay) {
@@ -1601,6 +1738,14 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
   async moveToFinishTask() {
     const subPath = this.pageMode$.value;
 
+    const queryParams: Params = {};
+    if (this.isNewTask) {
+      queryParams['new'] = true;
+    }
+    if (this.action && this.action !== LIKUT_ACTIONS.None) {
+      queryParams['action'] = this.action;
+    }
+
     if (!this._likut.isCheckerAgent && !this.isTruckLoading) {
       // check at least 1 quantity
       let totalQuantities = 0;
@@ -1672,10 +1817,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
           )
           .subscribe({
             next: () => {
-              const queryParams: Params = {};
-              if (this.isNewTask) {
-                queryParams['new'] = true;
-              }
               this._router.navigate(['likut', 'finish', 'mekabel'], {
                 queryParams,
               });
@@ -1694,7 +1835,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
         return;
       }
 
-      this._router.navigate([subPath, 'finish']);
+      this._router.navigate([subPath, 'finish'], { queryParams });
       return;
     }
 
@@ -1757,7 +1898,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
       }
     }
 
-    this._router.navigate([subPath, 'finish']);
+    this._router.navigate([subPath, 'finish'], { queryParams });
   }
 
   private validateMekabelItemsQuantity(): boolean {

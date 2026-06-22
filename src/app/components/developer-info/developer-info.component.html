@@ -1,4 +1,4 @@
-<h2>Platform information:</h2>
+<h2>Platform information v3:</h2>
 <p>Is Android Webview: {{ _device.isWebview$ | async }}</p>
 <p>Is Browser: {{ platform.isBrowser }}</p>
 <p>Is Android: {{ platform.ANDROID }}</p>
@@ -99,7 +99,7 @@
     </div>
 
     <div style="display: flex; gap: 10px; margin-top: 10px">
-      <button class="primary-button" *ngIf="!isScaleConnected" (click)="connectScale()">
+      <button class="primary-button" *ngIf="!isScaleConnected" (click)="connectScaleWebUSB()">
         Connect Scale
       </button>
       <button
@@ -117,7 +117,29 @@
       >
         Disconnect
       </button>
+      <button class="primary-button" *ngIf="isScaleConnected" (click)="captureScaleWeight()">
+        Capture Weight
+      </button>
     </div>
+
+    <div
+      *ngIf="capturedWeight !== null"
+      style="
+        margin: 15px 0;
+        padding: 10px;
+        background: rgba(0, 150, 136, 0.2);
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 1.2rem;
+      "
+    >
+      <strong>Captured Weight:</strong> {{ capturedWeight }}
+    </div>
+
+    <ng-container *ngIf="scaleValue | async as value">
+      <p>Scale Value:</p>
+      <p>{{ value }}</p>
+    </ng-container>
   </div>
   <hr />
   <h2>Share Test</h2>
