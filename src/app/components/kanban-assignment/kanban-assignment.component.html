@@ -441,6 +441,11 @@
                           <span data-draggable="true">
                             <span data-draggable="true">סה"כ תעודות: {{ item.totalTeudot }}</span>
                           </span>
+                          <span
+                            class="text-over"
+                            *ngIf="item.status | taskTextVisibility : _likut.Admin"
+                            >{{ item.status | taskText : "likut" }}</span
+                          >
                         </div>
                       </div>
                     </div>
