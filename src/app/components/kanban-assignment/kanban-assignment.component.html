@@ -427,9 +427,12 @@
                           (click)="toggleOpenTaskPopup(item)"
                           cdkDrag
                           [ngClass]="{
-                            inaccessible: (item.status | taskTextVisibility : _likut.Admin)
+                            inaccessible:
+                              (item.status | taskTextVisibility : _likut.Admin) || +item.status > 1
                           }"
-                          [cdkDragDisabled]="item.status | taskTextVisibility : _likut.Admin"
+                          [cdkDragDisabled]="
+                            (item.status | taskTextVisibility : _likut.Admin) || +item.status > 1
+                          "
                         >
                           <div data-draggable="true" class="flex row justify-between">
                             <div class="right-side">
@@ -443,7 +446,9 @@
                           </span>
                           <span
                             class="text-over"
-                            *ngIf="item.status | taskTextVisibility : _likut.Admin"
+                            *ngIf="
+                              (item.status | taskTextVisibility : _likut.Admin) || +item.status > 1
+                            "
                             >{{ item.status | taskText : "likut" }}</span
                           >
                         </div>
@@ -480,7 +485,9 @@
                             class="rtl example-box"
                             [ngClass]="{
                               inaccessible:
-                                item.OpenedBy || (item.status | taskTextVisibility : _likut.Admin)
+                                item.OpenedBy ||
+                                (item.status | taskTextVisibility : _likut.Admin) ||
+                                +item.status > 1
                             }"
                             [ngStyle]="{ 'background-color': item.colorForBackground || null }"
                             data-draggable="true"
@@ -488,7 +495,9 @@
                             (click)="toggleOpenTaskPopup(item)"
                             cdkDrag
                             [cdkDragDisabled]="
-                              item.OpenedBy || (item.status | taskTextVisibility : _likut.Admin)
+                              item.OpenedBy ||
+                              (item.status | taskTextVisibility : _likut.Admin) ||
+                              +item.status > 1
                             "
                           >
                             <div class="flex row justify-between">
@@ -514,7 +523,10 @@
                             </div>
                             <span
                               class="text-over"
-                              *ngIf="item.status | taskTextVisibility : _likut.Admin"
+                              *ngIf="
+                                (item.status | taskTextVisibility : _likut.Admin) ||
+                                +item.status > 1
+                              "
                               >{{ item.status | taskText : "likut" }}</span
                             >
                           </div>
