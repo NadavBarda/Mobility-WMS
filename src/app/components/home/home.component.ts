@@ -71,11 +71,12 @@ import { ScanDialogComponent } from '@components/scan-dialog/scan-dialog.compone
 import { Time } from 'src/app/Utility/constants';
 import { WarehouseDialogComponent } from '@components/warehouse-dialog/warehouse-dialog.component';
 
-type SubAppNavigation =
+type SubAppNavigation = (
   | LikutNavigation
   | TruckLoadingNavigation
   | TruckDistributionNavigation
-  | RallyanceReclamationNavigation;
+  | RallyanceReclamationNavigation
+) & { action?: string };
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
@@ -576,12 +577,12 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
   }
 
   handleSubAppNavigation(options: SubAppNavigation) {
-    const { mode, route } = options;
+    const { mode, route, action } = options;
     if (route.includes('/')) {
-      this.router.navigate([mode, ...route.split('/')]);
+      this.router.navigate([mode, ...route.split('/')], { queryParams: action ? { action } : {} });
       return;
     }
-    this.router.navigate([mode, route]);
+    this.router.navigate([mode, route], { queryParams: action ? { action } : {} });
   }
 
   openWarehouseTransferPopup() {
@@ -596,6 +597,24 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
                 originId: originWarehouse.WarehouseId,
                 destId: destWarehouse.WarehouseId,
               },
+            });
+          }
+        });
+      }
+    );
+  }
+
+  openSearchByProductPopup() {
+    import('../search-by-product-dialog/search-by-product-dialog.component').then(
+      ({ SearchByProductDialogComponent }) => {
+        const dialogRef = this.dialog.open(SearchByProductDialogComponent, {
+          width: '500px',
+          direction: 'rtl',
+        });
+        dialogRef.afterClosed().subscribe((result) => {
+          if (result) {
+            this.router.navigate(['likut', 'search-by-product-results'], {
+              queryParams: result,
             });
           }
         });

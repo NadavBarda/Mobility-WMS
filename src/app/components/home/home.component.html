@@ -417,8 +417,20 @@
                     <div
                       class="menu__item no-margin"
                       tabindex="0"
-                      (click)="handleSubAppNavigation({ mode: 'likut', route: 'clients' })"
-                      (keydown.enter)="handleSubAppNavigation({ mode: 'likut', route: 'clients' })"
+                      (click)="
+                        handleSubAppNavigation({
+                          mode: 'likut',
+                          route: 'clients',
+                          action: _text.store.homeScreenAction
+                        })
+                      "
+                      (keydown.enter)="
+                        handleSubAppNavigation({
+                          mode: 'likut',
+                          route: 'clients',
+                          action: _text.store.homeScreenAction
+                        })
+                      "
                     >
                       <img src="/assets/images/customers.svg" alt="mobility" />
                       <div class="menu__item-text menu__item-text-higher-line-height">
@@ -539,6 +551,17 @@
                 >
                   <img src="/assets/images/reports.svg" alt="mobility" />
                   <div class="menu__item-text menu__item-text-higher-line-height">הזמנת העברה</div>
+                </div>
+                <div
+                  class="menu__item no-margin"
+                  tabindex="0"
+                  *ngIf="_likut.canSeeSearchByProduct"
+                  (click)="openSearchByProductPopup()"
+                >
+                  <img src="/assets/images/reports.svg" alt="mobility" />
+                  <div class="menu__item-text menu__item-text-higher-line-height">
+                    איתור פעולות לפריט
+                  </div>
                 </div>
 
                 <div

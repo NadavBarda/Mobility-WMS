@@ -1877,6 +1877,13 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
       let teudaValue = arrayToFilter[i][columnName];
 
+      if (columnName === 'Status') {
+        teudaValue =
+          arrayToFilter[i]['TeudaStatus'] != null
+            ? arrayToFilter[i]['TeudaStatus']
+            : arrayToFilter[i]['Status'];
+      }
+
       if (columnName === 'clientID') {
         teudaValue = arrayToFilter[i][this.clientIdKey];
       }

@@ -356,3 +356,13 @@ export type DeliveryLine = {
 export interface TruckUsersResponse {
   recordset: TruckDistributionUsers[];
 }
+
+export interface Car {
+  CarId: string;
+  CarNum: string;
+  Extra1: any;
+  Extra2: any;
+  Haluka: any;
+  CarTon: number;
+  Sug: any;
+}

@@ -1,4 +1,4 @@
-<h2>Platform information:</h2>
+<h2>Platform information v3:</h2>
 <p>Is Android Webview: {{ _device.isWebview$ | async }}</p>
 <p>Is Browser: {{ platform.isBrowser }}</p>
 <p>Is Android: {{ platform.ANDROID }}</p>
@@ -15,7 +15,7 @@
 
 <p>MatIcon Example</p>
 <div style="background: black; height: 20px; width: 20px">
-	<mat-icon>barcode</mat-icon>
+  <mat-icon>barcode</mat-icon>
 </div>
 
 <p>User Agent:{{ userAgent }}</p>
@@ -23,79 +23,184 @@
 <p>Location: {{ location | json }}</p>
 
 <div class="buttons-wrapper">
-	<hr />
-	<h2>Single position</h2>
-	<button class="primary-button" (click)="getCurrentPosition()">Get position</button>
+  <hr />
+  <h2>Single position</h2>
+  <button class="primary-button" (click)="getCurrentPosition()">Get position</button>
 
-	<iframe *ngIf="!!currentPositionUrl" width="425" height="350" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" [src]="currentPositionUrl"></iframe>
+  <iframe
+    *ngIf="!!currentPositionUrl"
+    width="425"
+    height="350"
+    frameborder="0"
+    scrolling="no"
+    marginheight="0"
+    marginwidth="0"
+    [src]="currentPositionUrl"
+  ></iframe>
 
-	<hr />
-	<h2>Image Upload</h2>
-	<input type="file" name="picture" accept="image/*" capture="user" #file />
-	<button class="primary-button" (click)="getFile(file)">console log element</button>
+  <hr />
+  <h2>Image Upload</h2>
+  <input type="file" name="picture" accept="image/*" capture="user" #file />
+  <button class="primary-button" (click)="getFile(file)">console log element</button>
 
-	<hr />
-	<h2>Print Dialog</h2>
-	<!-- <button class="primary-button" (click)="showSampleImageForZoom = !showSampleImageForZoom">Show Image</button> -->
-	<button class="primary-button" (click)="openPrintDialog()">Open Print Dialog</button>
-	<hr />
-	<h2>Bluetooth Test</h2>
-	<!-- <button class="primary-button" (click)="showSampleImageForZoom = !showSampleImageForZoom">Show Image</button> -->
-	<button class="primary-button" (click)="requestBluetoothDevice()">Open Bluetooth Dialog</button>
-	<hr />
-	<h2>Share Test</h2>
-	<!-- <button class="primary-button" (click)="showSampleImageForZoom = !showSampleImageForZoom">Show Image</button> -->
-	<button class="primary-button" (click)="handleShare()">Share MDN Article</button>
+  <hr />
+  <h2>Print Dialog</h2>
+  <!-- <button class="primary-button" (click)="showSampleImageForZoom = !showSampleImageForZoom">Show Image</button> -->
+  <button class="primary-button" (click)="openPrintDialog()">Open Print Dialog</button>
+  <hr />
+  <h2>Bluetooth Test</h2>
+  <!-- <button class="primary-button" (click)="showSampleImageForZoom = !showSampleImageForZoom">Show Image</button> -->
+  <button class="primary-button" (click)="requestBluetoothDevice()">Open Bluetooth Dialog</button>
+  <hr />
+  <h2>Scale Test (Web Serial)</h2>
+  <div
+    class="scale-container"
+    style="
+      margin: 10px 0;
+      padding: 15px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    "
+  >
+    <div style="margin-bottom: 10px; display: flex; align-items: center; gap: 10px">
+      <span style="font-weight: 600">Status:</span>
+      <span [style.color]="isScaleConnected ? '#4caf50' : '#888'" style="font-weight: bold">
+        {{ isScaleConnected ? "Connected" : "Disconnected" }}
+      </span>
+    </div>
 
-	<hr />
-	<h2>Image Zoom</h2>
-	<!-- <button class="primary-button" (click)="showSampleImageForZoom = !showSampleImageForZoom">Show Image</button> -->
-	<div class="image-wrapper">
-		<!-- <pan-zoom [config]="panZoomConfig"> -->
-		<img #imageElement [src]="sampleImageURL" alt="image" />
-		<!-- </pan-zoom> -->
-	</div>
+    <div
+      *ngIf="scaleWeight"
+      style="
+        margin: 15px 0;
+        padding: 10px;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 1.2rem;
+      "
+    >
+      <strong>Weight:</strong> {{ scaleWeight }}
+    </div>
 
-	<hr />
-	<h2>DB Test</h2>
-	<input [formControl]="name" type="text" placeholder="Add New Entry" />
-	<button (click)="addEntry()">Add Entry</button>
-	<hr />
-	<h2>Download Image</h2>
-	<button class="primary-button"><a [href]="downloadImageURL">Download</a></button>
+    <div
+      *ngIf="scaleError"
+      style="
+        margin: 10px 0;
+        padding: 10px;
+        background: rgba(244, 67, 54, 0.1);
+        border-left: 4px solid #f44336;
+        color: #ff8a80;
+        font-size: 0.9rem;
+      "
+    >
+      {{ scaleError }}
+    </div>
 
-	<!-- <div>
+    <div style="display: flex; gap: 10px; margin-top: 10px">
+      <button class="primary-button" *ngIf="!isScaleConnected" (click)="connectScaleWebUSB()">
+        Connect Scale
+      </button>
+      <button
+        class="primary-button warn-button"
+        *ngIf="isScaleConnected"
+        (click)="disconnectScale()"
+        style="
+          background-color: #f44336;
+          color: white;
+          border: none;
+          padding: 8px 16px;
+          border-radius: 4px;
+          cursor: pointer;
+        "
+      >
+        Disconnect
+      </button>
+      <button class="primary-button" *ngIf="isScaleConnected" (click)="captureScaleWeight()">
+        Capture Weight
+      </button>
+    </div>
+
+    <div
+      *ngIf="capturedWeight !== null"
+      style="
+        margin: 15px 0;
+        padding: 10px;
+        background: rgba(0, 150, 136, 0.2);
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 1.2rem;
+      "
+    >
+      <strong>Captured Weight:</strong> {{ capturedWeight }}
+    </div>
+
+    <ng-container *ngIf="scaleValue | async as value">
+      <p>Scale Value:</p>
+      <p>{{ value }}</p>
+    </ng-container>
+  </div>
+  <hr />
+  <h2>Share Test</h2>
+  <!-- <button class="primary-button" (click)="showSampleImageForZoom = !showSampleImageForZoom">Show Image</button> -->
+  <button class="primary-button" (click)="handleShare()">Share MDN Article</button>
+
+  <hr />
+  <h2>Image Zoom</h2>
+  <!-- <button class="primary-button" (click)="showSampleImageForZoom = !showSampleImageForZoom">Show Image</button> -->
+  <div class="image-wrapper">
+    <!-- <pan-zoom [config]="panZoomConfig"> -->
+    <img #imageElement [src]="sampleImageURL" alt="image" />
+    <!-- </pan-zoom> -->
+  </div>
+
+  <hr />
+  <h2>DB Test</h2>
+  <input [formControl]="name" type="text" placeholder="Add New Entry" />
+  <button (click)="addEntry()">Add Entry</button>
+  <hr />
+  <h2>Download Image</h2>
+  <button class="primary-button"><a [href]="downloadImageURL">Download</a></button>
+
+  <!-- <div>
 		<p>Total Entries: {{ ((entries$ | async) || '').length }}</p>
 		<button (click)="startDelete()">Start Deletion</button>
 		<p *ngIf="count">Total deleted: {{ count }}</p>
 	</div> -->
 
-	<!-- <div *ngFor="let entry of entries$ | async">
+  <!-- <div *ngFor="let entry of entries$ | async">
 		<p>{{ entry.data.name }}</p>
 		<div>
 			<button (click)="_idb.deleteData('myData', entry.id)">delete</button>
 			<button (click)="deleteAfterXSeconds(entry.id)">delete after 10 seconds</button>
 		</div>
 	</div> -->
-	<hr />
+  <hr />
 
-	<h2>Barcode Scanning Test</h2>
+  <h2>Barcode Scanning Test</h2>
 
-	<div class="row">
-		<button (click)="start()" class="btn btn-primary">Play</button>
-		<button (click)="toggleControls()" class="btn btn-success">Toggle Controls</button>
-		<button (click)="pause()" class="btn btn-warning">Pause</button>
-		<button (click)="resume()" class="btn btn-info">Resume</button>
-		<button (click)="detectedCode = ''" class="btn btn-info">reset barcode</button>
-		<!-- <button (click)="sound()" class="btn btn-danger">Play with Sound</button> -->
-	</div>
-	<video #videoElement *ngIf="supportsVideo; else noVideo" id="video" width="380" height="480"></video>
-	<ng-template #noVideo>
-		<h4>Video not supported</h4>
-	</ng-template>
-	<div id="results"></div>
+  <div class="row">
+    <button (click)="start()" class="btn btn-primary">Play</button>
+    <button (click)="toggleControls()" class="btn btn-success">Toggle Controls</button>
+    <button (click)="pause()" class="btn btn-warning">Pause</button>
+    <button (click)="resume()" class="btn btn-info">Resume</button>
+    <button (click)="detectedCode = ''" class="btn btn-info">reset barcode</button>
+    <!-- <button (click)="sound()" class="btn btn-danger">Play with Sound</button> -->
+  </div>
+  <video
+    #videoElement
+    *ngIf="supportsVideo; else noVideo"
+    id="video"
+    width="380"
+    height="480"
+  ></video>
+  <ng-template #noVideo>
+    <h4>Video not supported</h4>
+  </ng-template>
+  <div id="results"></div>
 
-	<!-- <div class="row">
+  <!-- <div class="row">
 			<div class="col-md-12">
 			  <div class="text-center">
 				 <h3>
@@ -105,13 +210,15 @@
 			</div>
 		 </div> -->
 
-	<h2>PDF Document</h2>
-	<button class="primary-button" (click)="generate()">Show Screenshot Of Page</button>
-	<button class="primary-button" (click)="togglePDFPopup()">Show PDF Content</button>
+  <h2>PDF Document</h2>
+  <button class="primary-button" (click)="generate()">Show Screenshot Of Page</button>
+  <button class="primary-button" (click)="togglePDFPopup()">Show PDF Content</button>
 
-	<div class="pdf-wrapper">
-		<!-- <canvas style="border: 1px black solid; background-color: #fff" *ngIf="shouldShow" id="signature"></canvas> -->
-		<!-- <app-canvas-popup [pdfSRCInput$]="pdfSRC" *ngIf="shouldShowPDFPopup$ | async" (closeEvent)="togglePDFPopup()"></app-canvas-popup> -->
-	</div>
-	<button class="primary-button" *ngIf="shouldShowPDFPopup$ | async" (click)="downloadPDF()">Download PDF</button>
+  <div class="pdf-wrapper">
+    <!-- <canvas style="border: 1px black solid; background-color: #fff" *ngIf="shouldShow" id="signature"></canvas> -->
+    <!-- <app-canvas-popup [pdfSRCInput$]="pdfSRC" *ngIf="shouldShowPDFPopup$ | async" (closeEvent)="togglePDFPopup()"></app-canvas-popup> -->
+  </div>
+  <button class="primary-button" *ngIf="shouldShowPDFPopup$ | async" (click)="downloadPDF()">
+    Download PDF
+  </button>
 </div>
