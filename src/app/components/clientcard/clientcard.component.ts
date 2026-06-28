@@ -183,7 +183,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
       next: (res) => {
         if (typeof res === 'string') return;
 
-        this.clientExtraData = res.recordset;
+        this.clientExtraData = res?.recordset || [];
       },
       error: () => {},
     });
@@ -247,8 +247,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
           .subscribe({
             next: (res) => {
               clearTimeout(this.timeoutID);
-              this._ss.OneClientInfoDebt = res;
-              this._ss.OneClientInfoDebt = this._ss.OneClientInfoDebt.recordset;
+              this._ss.OneClientInfoDebt = res?.recordset || [];
               this.LoadingHovot = true;
 
               this.handleAutoMovesAfterLoad('after-hovot');
@@ -288,7 +287,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
               return;
             }
 
-            this.receipts = this._receipts.receipts = res.recordset;
+            this.receipts = this._receipts.receipts = res?.recordset || [];
           },
         });
 
@@ -299,12 +298,8 @@ export class ClientcardComponent implements OnInit, OnDestroy {
           .subscribe(
             (res) => {
               this.ForLenghtError = res;
-              this._ss.AllOrdersDetailsClient = this.ForLenghtError.recordset;
-              if (
-                this._ss.AllOrdersDetailsClient !== null &&
-                this._ss.AllOrdersDetailsClient !== undefined &&
-                this._ss.AllOrdersDetailsClient.length !== 0
-              ) {
+              this._ss.AllOrdersDetailsClient = this.ForLenghtError?.recordset || [];
+              if (this._ss.AllOrdersDetailsClient && this._ss.AllOrdersDetailsClient.length !== 0) {
                 for (let x = 0; x < this._ss.AllOrdersDetailsClient.length; x++) {
                   if (
                     this._ss.AllOrdersDetailsClient[x].Client_Id === this._ss.OneClientInfo.ClientId
@@ -453,8 +448,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
     if (this.HelpChecksShow === 0) {
       this._ss.GetAllOpenChecksPerClient().subscribe(
         (res) => {
-          this.ChecksShow = res;
-          this.ChecksShow = this.ChecksShow.recordset;
+          this.ChecksShow = res?.recordset || [];
           this.HelpChecksShow = 1;
 
           let splitStringDateDDMMYY = (date: string) => date.split('/').reverse().join();
@@ -707,7 +701,9 @@ export class ClientcardComponent implements OnInit, OnDestroy {
             next: (res: any) => {
               if (typeof res === 'string') return;
 
-              localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
+              if (res?.recordset) {
+                localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
+              }
             },
             error: () => {
               this._bottomPopup.show('שגיאה בטעינת המשימות', { options: { duration: 5000 } });

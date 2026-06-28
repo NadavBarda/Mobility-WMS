@@ -607,11 +607,11 @@ export class StoreService {
     return this.get<DocTypeDefinitions>('mobil/user/docstype');
   }
 
-  GetOneClientInfoDebt(ClientId) {
+  GetOneClientInfoDebt(ClientId): Observable<SQLResponse<AllDebts>> {
     ClientId = encodeURIComponent(ClientId);
     return this.get<AllDebts>(
       `mobil/user/clients/one/debt/${ClientId}/${this.AgentIdConnected}/${this.OneClientInfo.company}`
-    );
+    ) as any;
   }
 
   GetAllClientsInfoDebt() {
@@ -789,7 +789,7 @@ export class StoreService {
   GetAllOpenChecksPerClient() {
     const client = encodeURIComponent(this.OneClientInfo.ClientId);
 
-    return this.http.get(
+    return this.http.get<any>(
       this.CustomerInformation.CustServer +
         '/mobil/user/checks/' +
         client +

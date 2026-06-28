@@ -137,7 +137,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
   private _docTypesDbService = inject(DocTypesDbService);
   private _filterMigvanDbService = inject(FilterMigvanDbService);
 
-  constructor() {}
+  constructor() {
+    console.log('🏗️ [ClientsComponent] Constructor starting');
+    (window as any).dummyClientsComponent = {
+      message: 'ClientsComponent constructed successfully',
+      timestamp: new Date().toISOString(),
+      instance: this,
+    };
+    console.log(
+      '🏗️ [ClientsComponent] Constructor finished, dummy object exposed on window.dummyClientsComponent'
+    );
+  }
 
   readonly form = this.fb.group({
     ClientSearch: ['', Validators.required],
@@ -313,6 +323,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
   readonly arrowDown = icons['arrow-down'];
 
   async ngOnInit() {
+    console.log('🏁 [Clients-ngOnInit] start ngOnInit');
+    console.time('⏳ Total ngOnInit Time');
+
     if (this._ss.CompanyNum === null) {
       this._ss.CompanyNum = 1;
     }
@@ -330,6 +343,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     this.clientRemarks = structuredClone(this._ss.clientRemarks);
 
+    console.time('⏳ Step 1: Services refresh');
     this._receipts.refreshReceiptsParameters();
     this._dohot.resetAll();
     this._docMin.refresh();
@@ -339,15 +353,18 @@ export class ClientsComponent implements OnInit, OnDestroy {
     this.hasMinDocTeuda = this._docMin.hasMinDocTeuda;
 
     this.online = window.navigator.onLine;
+    console.timeEnd('⏳ Step 1: Services refresh');
 
     if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) {
       this.router.navigate(['login']);
+      console.timeEnd('⏳ Total ngOnInit Time');
       return;
     }
 
     this._user.initiateUserLoggedStatusCheck();
 
     if (localStorage.getItem('Updating') === null) {
+      console.time('⏳ Step 2: IndexedDB cache loading');
       const AllProductsPricess = localStorage.getItem('AllProductsPricess');
 
       // [IndexedDB Migration] Loading SpecPriceSs from IndexedDB
@@ -393,9 +410,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
         this._ss.Mehironim = JSON.parse(decompress(ls4));
       }
 
+      console.time('⏳ Step 3: Loading products list');
       await this._productsDbService.ensureProductsLoaded(this.router, this._ss);
       this.AllProducts = this._ss.AllProductsFromLocalStorage;
       this.AllProductsSearch = this.AllProducts;
+      console.timeEnd('⏳ Step 3: Loading products list');
+      console.timeEnd('⏳ Step 2: IndexedDB cache loading');
     }
 
     // [IndexedDB Migration] Loading AllDocTypesSave from IndexedDB
@@ -460,8 +480,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
     }
 
     if (localStorage.getItem('lastupdate') === null) {
-      console.log('lastupdate is null');
-
       this.router.navigate(['home']);
       return;
     }
@@ -507,7 +525,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
+    console.time('⏳ Step 4: Fetch Clients from local DB');
     const clientData = await firstValueFrom(this._client.getAllClientsFromDB());
+    console.timeEnd('⏳ Step 4: Fetch Clients from local DB');
 
     if (!clientData) {
       alert('אנא עדכן נתונים');
@@ -669,9 +689,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
       }, 150);
     });
 
+    console.log(this.Updating);
+
     if (this.Updating !== 'false') {
+      console.log('🔄 [Clients-ngOnInit] Redirecting to updateAllLocalStorage');
+      console.timeEnd('⏳ Total ngOnInit Time');
       await this.updateAllLocalStorage();
+      return;
     }
+    console.log(this.Updating);
     this._alert.handleAlertLogic(msgTypeTypes.afterUpdateLocal);
     this._alert.handleAlertLogic(msgTypeTypes.newImage);
 
@@ -879,9 +905,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
     // 	}
     // });
     if (this.Updating === 'false') {
+      console.log('here');
+      console.time('⏳ Step 6: GeneralFunction & Mivza');
       await this.GeneralFunction();
       this.saleService.getMivzaAll();
+      console.timeEnd('⏳ Step 6: GeneralFunction & Mivza');
       this.Loading = false;
+      console.log('✅ [Clients-ngOnInit] Loading finished, page visible');
 
       setTimeout(() => {
         const selectedIndex = this.AllClients.findIndex(
@@ -892,6 +922,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
         }
       }, 100);
     }
+    console.timeEnd('⏳ Total ngOnInit Time');
   }
 
   ngOnDestroy(): void {
@@ -1939,8 +1970,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     this._ss.ClientForRETURN = ClientId;
     if (this._ss.SpecPriceSs !== null) {
-      alert('מצטערים ארעה שגיאה,אנא נסה שנית');
-      window.location.reload();
+      this.showError('מצטערים ארעה שגיאה,אנא נסה שנית');
       return;
     }
     if (this._ss.OneClientInfo.AO === 1 || this._ss.OneClientInfo.AM === 1) {
@@ -2210,14 +2240,18 @@ export class ClientsComponent implements OnInit, OnDestroy {
     }
   }
 
+  private showError(message: string) {
+    alert(message);
+    window.location.reload();
+  }
+
   MoveToProductsAhzara(client) {
     const { ClientId, DocType, AO, AM } = client;
 
     if (DocType === 0 || AO === 1 || AM === 1) return;
 
     if (this._ss.SpecPriceSs !== null) {
-      alert('מצטערים ארעה שגיאה,אנא נסה שנית');
-      window.location.reload();
+      this.showError('מצטערים ארעה שגיאה,אנא נסה שנית');
     } else {
       this.handleSettingUpItemExtraArrays();
 
@@ -2250,8 +2284,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
   MoveToClientCard(ClientId) {
     if (this._b2b.isB2BAgent$.value) return;
     if (this._ss.SpecPriceSs !== null) {
-      alert('מצטערים ארעה שגיאה,אנא נסה שנית');
-      window.location.reload();
+      this.showError('מצטערים ארעה שגיאה,אנא נסה שנית');
     } else {
       this.handleSettingUpItemExtraArrays();
 
@@ -2272,8 +2305,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
     this._ss.AutoMoveHovot = 1;
 
     if (this._ss.SpecPriceSs !== null) {
-      alert('מצטערים ארעה שגיאה,אנא נסה שנית');
-      window.location.reload();
+      this.showError('מצטערים ארעה שגיאה,אנא נסה שנית');
     } else {
       this.handleSettingUpItemExtraArrays();
 
@@ -5585,6 +5617,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
           this.router.navigate([route], { replaceUrl: true });
           return;
         }
+        console.log('reload 1');
+
         window.location.reload();
       }, 700);
     } catch (error) {
@@ -5601,6 +5635,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
           this.router.navigate([route], { replaceUrl: true });
           return;
         }
+        console.log('reload 2');
         window.location.reload();
       }, 300);
     }
