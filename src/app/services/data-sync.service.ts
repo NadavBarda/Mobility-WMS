@@ -112,8 +112,13 @@ export class DataSyncService {
       this.syncStatus$.next('מעדכן הערות...');
       await this.syncSelectHearot();
 
+      this.syncStatus$.next('מעדכן מבצעי קבוצה...');
+      await this.syncGroupDiscounts();
+
+      this.syncStatus$.next('מעדכן מבצעים...');
+      await this.syncSpecials(allSpecials$);
+
       // Remaining sync steps will be added here sequentially...
-      // - Group discounts
       // - Document special products
       // - Alerts
       // - Original stock, Concentrated products, Min Teuda parameters
@@ -476,8 +481,63 @@ export class DataSyncService {
     }
   }
 
-  private async syncGroupDiscounts(): Promise<void> {}
-  private async syncSpecials(allSpecials$: BehaviorSubject<any[]>): Promise<void> {}
+  private async syncGroupDiscounts() {
+    try {
+      const res = await firstValueFrom(
+        this._ss
+          .GetGroupDiscounts()
+          .pipe(catchError(() => throwError(() => new Error('Failed to get group discounts'))))
+      );
+
+      if (isSuccessResponse(res) && res.recordset) {
+        localStorage.setItem('allGroupDiscounts', compress(JSON.stringify(res.recordset)));
+      }
+    } catch (error) {
+      console.error('Error syncing GroupDiscounts:', error);
+    }
+  }
+  private async syncSpecials(allSpecials$: BehaviorSubject<any[]>) {
+    try {
+      const specialsRes = await firstValueFrom(
+        this._ss
+          .getAllSpecials()
+          .pipe(catchError(() => throwError(() => new Error('Failed to get specials'))))
+      );
+
+      if (isSuccessResponse(specialsRes) && specialsRes.recordset) {
+        this._ss.allSpecials = specialsRes.recordset;
+        allSpecials$.next(this._ss.allSpecials);
+        localStorage.setItem('allSpecials', compress(JSON.stringify(this._ss.allSpecials)));
+      }
+
+      const fatherRes = await firstValueFrom(
+        this._ss
+          .getAllFatherSpecials()
+          .pipe(catchError(() => throwError(() => new Error('Failed to get father specials'))))
+      );
+
+      if (isSuccessResponse(fatherRes) && fatherRes.recordset) {
+        this._ss.allFatherSpecials = fatherRes.recordset;
+        localStorage.setItem(
+          'allFatherSpecials',
+          compress(JSON.stringify(this._ss.allFatherSpecials))
+        );
+      }
+
+      const sonRes = await firstValueFrom(
+        this._ss
+          .getAllSonSpecials()
+          .pipe(catchError(() => throwError(() => new Error('Failed to get son specials'))))
+      );
+
+      if (isSuccessResponse(sonRes) && sonRes.recordset) {
+        this._ss.allSonSpecials = sonRes.recordset;
+        localStorage.setItem('allSonSpecials', compress(JSON.stringify(this._ss.allSonSpecials)));
+      }
+    } catch (error) {
+      console.error('Error syncing specials:', error);
+    }
+  }
   private async syncDocSpecialProducts(): Promise<void> {}
   private async syncAlerts(): Promise<void> {}
   private async syncStocksAndMinTeuda(): Promise<void> {}

@@ -5266,7 +5266,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
           });
       });
 
-      this.Status = 'מעדכן מחירונים...';
+      this.Status = 'מעדכן מבצעי קבוצה...';
       await new Promise<void>((resolve) => {
         this._ss
           .GetGroupDiscounts()
