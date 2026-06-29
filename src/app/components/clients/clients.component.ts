@@ -4931,7 +4931,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     try {
       // 1. Convert Observable to Promise for easier async/await handling
-      const res = await lastValueFrom(this._ss.GetAllProducts());
+      const res = await firstValueFrom(this._ss.GetAllProducts());
 
       // 2. Validation: Ensure we have a valid object and not an error string
       if (typeof res === 'string' || !res?.recordset?.[0]) {
