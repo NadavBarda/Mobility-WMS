@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Subject, firstValueFrom, throwError } from 'rxjs';
+import { BehaviorSubject, Subject, firstValueFrom, throwError, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { compress, decompress } from 'lz-string';
 
@@ -118,13 +118,19 @@ export class DataSyncService {
       this.syncStatus$.next('מעדכן מבצעים...');
       await this.syncSpecials(allSpecials$);
 
-      // Remaining sync steps will be added here sequentially...
-      // - Document special products
-      // - Alerts
-      // - Original stock, Concentrated products, Min Teuda parameters
-      // - Packs quantities and Reclamation reasons
-      // - Pending open receipts delivery
-      // - Required products and bank lists
+      this.syncStatus$.next('מעדכן תעודות מיוחדות...');
+      await this.syncDocSpecialProducts();
+
+      this.syncStatus$.next('מעדכן התראות...');
+      await this.syncAlerts();
+
+      await this.syncStocksAndMinTeuda();
+
+      await this.syncPacksAndReclamation();
+
+      await this.syncPendingReceipts();
+
+      await this.syncMustIncludeAndBanks();
     } finally {
       this.isSyncing$.next(false);
       this.syncStatus$.next('');
@@ -538,9 +544,223 @@ export class DataSyncService {
       console.error('Error syncing specials:', error);
     }
   }
-  private async syncDocSpecialProducts(): Promise<void> {}
-  private async syncAlerts(): Promise<void> {}
-  private async syncStocksAndMinTeuda(): Promise<void> {}
-  private async syncPendingReceipts(): Promise<void> {}
-  private async syncMustIncludeAndBanks(): Promise<void> {}
+  private async syncDocSpecialProducts() {
+    try {
+      const res = await firstValueFrom(
+        this._ss
+          .getDocSpecialProducts()
+          .pipe(catchError(() => throwError(() => new Error('Failed to get doc special products'))))
+      );
+
+      if (isSuccessResponse(res) && res.recordset) {
+        localStorage.setItem('DocSpecialProducts', compress(JSON.stringify(res.recordset)));
+      }
+    } catch (error) {
+      console.error('Error syncing DocSpecialProducts:', error);
+    }
+  }
+
+  private async syncAlerts() {
+    try {
+      const res = await firstValueFrom(
+        this._ss
+          .getAlerts()
+          .pipe(catchError(() => throwError(() => new Error('Failed to get alerts'))))
+      );
+
+      if (isSuccessResponse(res) && res.recordset) {
+        this._alert.Alerts = res.recordset.map((alert: any) => ({
+          ...alert,
+          JSON: typeof alert.JSON === 'string' ? JSON.parse(alert.JSON) : alert.JSON,
+        }));
+        localStorage.setItem('Alerts', compress(JSON.stringify(this._alert.Alerts)));
+      }
+    } catch (error) {
+      console.error('Error syncing alerts:', error);
+    }
+  }
+  private async syncStocksAndMinTeuda() {
+    try {
+      if (this._ss.CustomerInformation?.GetOriginalStock === '1') {
+        this.syncStatus$.next('מעדכן מלאי...');
+        const stockRes = await firstValueFrom(
+          this._ss
+            .getStockFromStockTable()
+            .pipe(catchError(() => throwError(() => new Error('Failed to get original stock'))))
+        );
+
+        if (isSuccessResponse(stockRes) && stockRes.recordset) {
+          localStorage.setItem('StockOriginal', compress(JSON.stringify(stockRes.recordset)));
+        }
+      }
+
+      if (this._ss.CustomerInformation?.ConcentratedProducts === '1') {
+        this.syncStatus$.next('מעדכן מוצרים מרכזים...');
+        const concentrateRes = await firstValueFrom(
+          this._ss
+            .getConcentrateProducts()
+            .pipe(
+              catchError(() => throwError(() => new Error('Failed to get concentrated products')))
+            )
+        );
+
+        if (isSuccessResponse(concentrateRes) && concentrateRes.recordset) {
+          localStorage.setItem('Concentrate', compress(JSON.stringify(concentrateRes.recordset)));
+        }
+      }
+
+      if (this._ss.CustomerInformation?.HasDocMinTeuda === '1') {
+        this.syncStatus$.next('מעדכן מינימום תעודה...');
+        const minTeudaRes = await firstValueFrom(
+          this._ss
+            .getAllDocMinTeuda()
+            .pipe(catchError(() => throwError(() => new Error('Failed to get min doc teuda'))))
+        );
+
+        if (isSuccessResponse(minTeudaRes) && minTeudaRes.recordset) {
+          this._docMin.storeMinDocTeuda(minTeudaRes.recordset);
+        }
+      }
+    } catch (error) {
+      console.error('Error syncing Stocks and MinTeuda:', error);
+    }
+  }
+  private async syncPacksAndReclamation() {
+    try {
+      if (this._ss.CustomerInformation?.ProductWeightType === '1') {
+        this.syncStatus$.next('מעדכן כמויות לאריזה/קופסה...');
+        const packsRes = await firstValueFrom(
+          this._ss
+            .getItemPacks()
+            .pipe(catchError(() => throwError(() => new Error('Failed to get item packs'))))
+        );
+
+        if (isSuccessResponse(packsRes) && packsRes.recordset) {
+          localStorage.setItem('ItemPacks', compress(JSON.stringify(packsRes.recordset)));
+        }
+      }
+
+      if (this._ss.CustomerInformation?.HasRallyanceReclamation === '1') {
+        this.syncStatus$.next('מעדכן סיבות רקלמציה...');
+        const reclamationRes = await firstValueFrom(
+          this._reclamation
+            .getAllReclamationReasons()
+            .pipe(
+              catchError(() => throwError(() => new Error('Failed to get reclamation reasons')))
+            )
+        );
+
+        if (isSuccessResponse(reclamationRes) && reclamationRes.recordset) {
+          localStorage.setItem(
+            this._reclamation.reasonsStorageName,
+            compress(JSON.stringify(reclamationRes.recordset))
+          );
+        }
+      }
+    } catch (error) {
+      console.error('Error syncing Packs and Reclamation:', error);
+    }
+  }
+
+  private async syncPendingReceipts() {
+    if (!this._receipts.sendAllOpenReceiptsOnMorningDBUpdate) return;
+
+    this.syncStatus$.next('שולח קבלות פתוחות...');
+
+    const ls = localStorage['receiptsToSend'];
+    if (!ls) return;
+
+    try {
+      this._receipts.receiptsWaitingToBeSent = JSON.parse(decompress(ls));
+    } catch (e) {
+      console.error('Error parsing receiptsToSend:', e);
+      return;
+    }
+
+    for (const rcpt of this._receipts.receiptsWaitingToBeSent) {
+      const rcptWithoutName = { ...rcpt };
+      delete rcptWithoutName.Client_Name;
+
+      try {
+        await firstValueFrom(
+          this._receipts.postNewReceipt(rcptWithoutName).pipe(
+            catchError((http) => {
+              if (http.error?.msg === 'duplicate docnum detected') {
+                return of(null);
+              }
+              return throwError(() => http);
+            })
+          )
+        );
+
+        rcpt.failed = false;
+
+        this._receipts.receiptsWaitingToBeSent = this._receipts.receiptsWaitingToBeSent.filter(
+          (rcp) => rcp.DocNum !== rcpt.DocNum
+        );
+
+        if (this._receipts.receiptsWaitingToBeSent.length) {
+          const compressed = compress(JSON.stringify(this._receipts.receiptsWaitingToBeSent));
+          localStorage['receiptsToSend'] = compressed;
+        } else {
+          localStorage.removeItem('receiptsToSend');
+          this._receipts.chequesArray = [];
+        }
+      } catch (err) {
+        rcpt.failed = true;
+      }
+    }
+  }
+  private async syncMustIncludeAndBanks() {
+    try {
+      if (this._ss.CustomerInformation?.MustIncludeProducts === '1') {
+        this.syncStatus$.next('מעדכן מוצרי חובה...');
+        const res = await firstValueFrom(
+          this._mustIncludeProducts.getMustIncludeProducts().pipe(catchError(() => of(null)))
+        );
+
+        if (
+          res &&
+          res !== 'ConnectionError' &&
+          res !== 'RequestError' &&
+          'recordset' in res &&
+          res.recordset.length
+        ) {
+          this._mustIncludeProducts.replaceStoredMustIncludeProducts(res.recordset);
+        }
+      }
+
+      if (this._ss.CustomerInformation?.HasProductMinimumQuantity === '1') {
+        this.syncStatus$.next('מעדכן כמות מינימום...');
+        const res = await firstValueFrom(
+          this._ss.getProductsMinimumQuantity().pipe(catchError(() => of(null)))
+        );
+
+        if (
+          res &&
+          res !== 'ConnectionError' &&
+          res !== 'RequestError' &&
+          'recordset' in res &&
+          res.recordset.length
+        ) {
+          localStorage.setItem('ProductsMinimumQuantity', compress(JSON.stringify(res.recordset)));
+        }
+      }
+
+      if (this._receipts.useBanksList) {
+        this.syncStatus$.next('מוריד רשימת בנקים...');
+        const res = await firstValueFrom(
+          this._receipts
+            .getBanksList()
+            .pipe(catchError(() => throwError(() => new Error('Failed to get bank list'))))
+        );
+
+        if (isSuccessResponse(res) && res.recordset) {
+          localStorage.setItem('Banks', compress(JSON.stringify(res.recordset)));
+        }
+      }
+    } catch (error) {
+      console.error('Error syncing MustInclude and Banks:', error);
+    }
+  }
 }
