@@ -70,66 +70,27 @@ export class DataSyncService {
   ): Promise<void> {
     this.isSyncing$.next(true);
     try {
-      this.syncStatus$.next('מנקה זיכרון...');
       await this.clearInitialStorage(manualUpdate);
-
-      this.syncStatus$.next('מעדכן מוצרים...');
       const getAllMGroups = await this.syncProducts(date);
-
-      this.syncStatus$.next('מעדכן סוגי תעודות...');
       await this.syncDocTypes();
-
-      this.syncStatus$.next('מעדכן תת-מחלקות וקבוצות...');
       await this.syncMGroups(getAllMGroups);
-
-      this.syncStatus$.next('מעדכן הערות...');
       await this.syncHearot();
-
-      this.syncStatus$.next('מעדכן מחירים...');
       await this.syncPrices();
-
-      this.syncStatus$.next('מעדכן שריונים...');
       await this.syncShirion();
-
-      this.syncStatus$.next('מעדכן חובות לקוחות...');
       await this.syncDebts();
-
-      this.syncStatus$.next('מעדכן מוצרי לקוחות...');
       await this.syncSpecPrices();
-
-      this.syncStatus$.next('מעדכן מחירונים...');
       await this.syncMehironim();
-
-      this.syncStatus$.next('מעדכן מגוונים...');
       await this.syncMigvan();
-
-      this.syncStatus$.next('מעדכן מסלולים...');
       await this.syncMaslol();
-
-      this.syncStatus$.next('מעדכן נתונים...');
       await this.syncCustomerAndSession();
-
-      this.syncStatus$.next('מעדכן הערות...');
       await this.syncSelectHearot();
-
-      this.syncStatus$.next('מעדכן מבצעי קבוצה...');
       await this.syncGroupDiscounts();
-
-      this.syncStatus$.next('מעדכן מבצעים...');
       await this.syncSpecials(allSpecials$);
-
-      this.syncStatus$.next('מעדכן תעודות מיוחדות...');
       await this.syncDocSpecialProducts();
-
-      this.syncStatus$.next('מעדכן התראות...');
       await this.syncAlerts();
-
       await this.syncStocksAndMinTeuda();
-
       await this.syncPacksAndReclamation();
-
       await this.syncPendingReceipts();
-
       await this.syncMustIncludeAndBanks();
     } finally {
       this.isSyncing$.next(false);
@@ -140,6 +101,7 @@ export class DataSyncService {
   // --- Sub-methods for granular sync (to be populated during implementation) ---
 
   private async clearInitialStorage(manualUpdate: string): Promise<void> {
+    this.syncStatus$.next('מנקה זיכרון...');
     localStorage.removeItem('ManualUpdate');
     localStorage.removeItem('Updating');
     localStorage.removeItem('SelectHearot');
@@ -153,6 +115,7 @@ export class DataSyncService {
     }
   }
   private async syncProducts(date: Date): Promise<boolean> {
+    this.syncStatus$.next('מעדכן מוצרים...');
     try {
       const res = await firstValueFrom(this._ss.GetAllProducts(false));
 
@@ -184,6 +147,7 @@ export class DataSyncService {
     }
   }
   private async syncDocTypes(): Promise<void> {
+    this.syncStatus$.next('מעדכן סוגי תעודות...');
     localStorage.setItem('alerted', '{}');
 
     try {
@@ -229,6 +193,7 @@ export class DataSyncService {
   private async syncMGroups(getAllMGroups: boolean) {
     if (!getAllMGroups) return;
 
+    this.syncStatus$.next('מעדכן תת-מחלקות וקבוצות...');
     try {
       const res = await firstValueFrom(
         this._ss.getAllMGroups().pipe(
@@ -246,6 +211,7 @@ export class DataSyncService {
     }
   }
   private async syncHearot() {
+    this.syncStatus$.next('מעדכן הערות...');
     try {
       const res = await firstValueFrom(
         this._ss.GetHearotForTeuda().pipe(
@@ -271,6 +237,7 @@ export class DataSyncService {
     }
   }
   private async syncPrices() {
+    this.syncStatus$.next('מעדכן מחירים...');
     try {
       const res = await firstValueFrom(
         this._ss.GetAllProductsandpricesnew().pipe(
@@ -290,6 +257,7 @@ export class DataSyncService {
     }
   }
   private async syncShirion() {
+    this.syncStatus$.next('מעדכן שריונים...');
     try {
       const res = await firstValueFrom(
         this._ss.GetAllPricesShirionAll().pipe(
@@ -307,6 +275,7 @@ export class DataSyncService {
     }
   }
   private async syncDebts() {
+    this.syncStatus$.next('מעדכן חובות לקוחות...');
     try {
       const res = await firstValueFrom(
         this._ss.GetAllClientsInfoDebt().pipe(
@@ -325,6 +294,7 @@ export class DataSyncService {
     }
   }
   private async syncSpecPrices() {
+    this.syncStatus$.next('מעדכן מוצרי לקוחות...');
     try {
       const res = await firstValueFrom(
         this._ss.GetAllPricesAll().pipe(
@@ -344,6 +314,7 @@ export class DataSyncService {
     }
   }
   private async syncMehironim() {
+    this.syncStatus$.next('מעדכן מחירונים...');
     try {
       const res = await firstValueFrom(
         this._ss.GetPricesNew().pipe(
@@ -362,6 +333,7 @@ export class DataSyncService {
   }
 
   private async syncMigvan() {
+    this.syncStatus$.next('מעדכן מגוונים...');
     try {
       const res = await firstValueFrom(
         this._ss.GetMigvanFilterNew().pipe(
@@ -381,6 +353,7 @@ export class DataSyncService {
   }
 
   private async syncMaslol() {
+    this.syncStatus$.next('מעדכן מסלולים...');
     try {
       const res = await firstValueFrom(
         this._ss.GetMaslol().pipe(
@@ -399,6 +372,7 @@ export class DataSyncService {
   }
 
   private async syncCustomerAndSession() {
+    this.syncStatus$.next('מעדכן נתונים...');
     await this.syncCustomerInfo();
     await this.refreshAgentSession();
   }
@@ -471,6 +445,7 @@ export class DataSyncService {
     }
   }
   private async syncSelectHearot() {
+    this.syncStatus$.next('מעדכן הערות...');
     try {
       const res = await firstValueFrom(
         this._ss
@@ -488,6 +463,7 @@ export class DataSyncService {
   }
 
   private async syncGroupDiscounts() {
+    this.syncStatus$.next('מעדכן מבצעי קבוצה...');
     try {
       const res = await firstValueFrom(
         this._ss
@@ -503,6 +479,7 @@ export class DataSyncService {
     }
   }
   private async syncSpecials(allSpecials$: BehaviorSubject<any[]>) {
+    this.syncStatus$.next('מעדכן מבצעים...');
     try {
       const specialsRes = await firstValueFrom(
         this._ss
@@ -545,6 +522,7 @@ export class DataSyncService {
     }
   }
   private async syncDocSpecialProducts() {
+    this.syncStatus$.next('מעדכן תעודות מיוחדות...');
     try {
       const res = await firstValueFrom(
         this._ss
@@ -561,6 +539,7 @@ export class DataSyncService {
   }
 
   private async syncAlerts() {
+    this.syncStatus$.next('מעדכן התראות...');
     try {
       const res = await firstValueFrom(
         this._ss
