@@ -84,6 +84,7 @@ import { ProductsPricesDbService } from 'src/app/shared/services/db/products-pri
 import { DebtsDbService } from 'src/app/shared/services/db/debts.service';
 import { FilterMigvanDbService } from 'src/app/shared/services/db/filter-migvan.service';
 import { Logger } from 'src/app/shared/utils/logger';
+import { DataSyncService } from '@services/data-sync.service';
 
 export const TEUDA_TYPES = [
   DEFAULT_VIRTUAL_DOCTYPE.toString(),
@@ -136,6 +137,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
   private _debtsDbService = inject(DebtsDbService);
   private _docTypesDbService = inject(DocTypesDbService);
   private _filterMigvanDbService = inject(FilterMigvanDbService);
+  private dataSyncService = inject(DataSyncService);
 
   constructor() {
     console.log('🏗️ [ClientsComponent] Constructor starting');
@@ -325,6 +327,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
   async ngOnInit() {
     console.log('🏁 [Clients-ngOnInit] start ngOnInit');
     console.time('⏳ Total ngOnInit Time');
+
+    this.initListeners();
 
     if (this._ss.CompanyNum === null) {
       this._ss.CompanyNum = 1;
@@ -923,6 +927,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
       }, 100);
     }
     console.timeEnd('⏳ Total ngOnInit Time');
+  }
+
+  initListeners() {
+    this.dataSyncService.docTypes$.pipe(takeUntil(this.destroy$)).subscribe((docTypes) => {
+      this.AllDocTypesSave = docTypes;
+    });
   }
 
   ngOnDestroy(): void {
@@ -4931,7 +4941,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     try {
       // 1. Convert Observable to Promise for easier async/await handling
-      const res = await firstValueFrom(this._ss.GetAllProducts());
+      const res = await firstValueFrom(this._ss.GetAllProducts(false));
 
       // 2. Validation: Ensure we have a valid object and not an error string
       if (typeof res === 'string' || !res?.recordset?.[0]) {
@@ -4944,7 +4954,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
       getAllMGroups = keys.includes('MGroup');
 
-      // await this._productsDbService.saveProductsToDB(recordset);
+      await this._productsDbService.saveProductsToDB(recordset);
 
       const now = this.Date.toISOString();
       localStorage.setItem('lastupdate', JSON.stringify(now));

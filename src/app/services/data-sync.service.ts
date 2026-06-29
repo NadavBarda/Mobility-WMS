@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject, firstValueFrom, throwError } from 'rxjs';
+import { BehaviorSubject, Subject, firstValueFrom, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { compress, decompress } from 'lz-string';
 
@@ -15,6 +15,7 @@ import { ReclamationService } from './reclamation.service';
 import { MustIncludeProductsService } from './must-include-products.service';
 import { B2bService } from './b2b.service';
 import { TextService } from './text.service';
+import { isSuccessResponse } from '../Interfaces/SQL-interfaces';
 
 // Db Services
 import { DocTypesDbService } from '../shared/services/db/doc-types.service';
@@ -52,6 +53,7 @@ export class DataSyncService {
   // State Observables for status reporting during sync
   public syncStatus$ = new BehaviorSubject<string>('');
   public isSyncing$ = new BehaviorSubject<boolean>(false);
+  public docTypes$ = new Subject<any[]>();
 
   /**
    * Orchestrates the complete data synchronization process.
@@ -66,36 +68,130 @@ export class DataSyncService {
     date: Date,
     allSpecials$: BehaviorSubject<any[]>
   ): Promise<void> {
-    // SKELETON: To be implemented.
-    // This will orchestrate the sequential updates of:
-    // - Products
-    // - Doctypes definitions and client specific doctypes
-    // - MGroups (Sub-departments)
-    // - Hearot (Notes) for Teudot
-    // - All products prices
-    // - Shirion products
-    // - Client debts
-    // - Special client prices
-    // - Mehironim (Price lists)
-    // - Migvan (Assortment filters)
-    // - Maslul (Routes)
-    // - Customer & user session information / Relogin
-    // - Group discounts
-    // - Document special products
-    // - Alerts
-    // - Original stock, Concentrated products, Min Teuda parameters
-    // - Packs quantities and Reclamation reasons
-    // - Pending open receipts delivery
-    // - Required products and bank lists
+    this.isSyncing$.next(true);
+    try {
+      this.syncStatus$.next('מנקה זיכרון...');
+      await this.clearInitialStorage(manualUpdate);
+
+      this.syncStatus$.next('מעדכן מוצרים...');
+      const getAllMGroups = await this.syncProducts(date);
+
+      this.syncStatus$.next('מעדכן סוגי תעודות...');
+      await this.syncDocTypes();
+
+      // Remaining sync steps will be added here sequentially...
+      // - MGroups (Sub-departments)
+      // - Hearot (Notes) for Teudot
+      // - All products prices
+      // - Shirion products
+      // - Client debts
+      // - Special client prices
+      // - Mehironim (Price lists)
+      // - Migvan (Assortment filters)
+      // - Maslul (Routes)
+      // - Customer & user session information / Relogin
+      // - Group discounts
+      // - Document special products
+      // - Alerts
+      // - Original stock, Concentrated products, Min Teuda parameters
+      // - Packs quantities and Reclamation reasons
+      // - Pending open receipts delivery
+      // - Required products and bank lists
+    } finally {
+      this.isSyncing$.next(false);
+      this.syncStatus$.next('');
+    }
   }
 
   // --- Sub-methods for granular sync (to be populated during implementation) ---
 
-  private async clearInitialStorage(manualUpdate: string): Promise<void> {}
-  private async syncProducts(date: Date): Promise<boolean> {
-    return true;
+  private async clearInitialStorage(manualUpdate: string): Promise<void> {
+    localStorage.removeItem('ManualUpdate');
+    localStorage.removeItem('Updating');
+    localStorage.removeItem('SelectHearot');
+    localStorage.removeItem('SpecPriceSs');
+    localStorage.removeItem('AllProductsPricess');
+
+    if (manualUpdate === 'false') {
+      localStorage.removeItem('DailyOrder');
+      localStorage.removeItem('FinishBikor');
+      localStorage.removeItem('LocalSaveTrucksSent');
+    }
   }
-  private async syncDocTypes(): Promise<void> {}
+  private async syncProducts(date: Date): Promise<boolean> {
+    try {
+      const res = await firstValueFrom(this._ss.GetAllProducts(false));
+
+      if (!isSuccessResponse(res) || !res.recordset?.[0]) {
+        throw new Error('Invalid response format');
+      }
+
+      const recordset = res.recordset;
+      const keys = Object.keys(recordset[0]);
+      const getAllMGroups = keys.includes('MGroup');
+
+      await this._productsDbService.saveProductsToDB(recordset);
+
+      const now = date.toISOString();
+      localStorage.setItem('lastupdate', JSON.stringify(now));
+      localStorage.setItem('refresh', JSON.stringify(now));
+
+      return getAllMGroups;
+    } catch (error) {
+      alert('תקלה בשרת, לא עודכנו מוצרים חדשים');
+
+      if (this._ss.isMovingToDohot) {
+        const suffix = this._b2b.isB2BAgent$.value ? '-b2b' : '';
+        this.router.navigate([`dohot${suffix}`], { replaceUrl: true });
+      } else {
+        window.location.reload();
+      }
+      throw error;
+    }
+  }
+  private async syncDocTypes(): Promise<void> {
+    localStorage.setItem('alerted', '{}');
+
+    try {
+      const res = await firstValueFrom(
+        this._ss.GetDocTypePerClientAll().pipe(
+          catchError((err) => {
+            // Log or handle error locally if needed
+            return throwError(() => new Error('Failed to get doc types'));
+          })
+        )
+      );
+
+      if (isSuccessResponse(res) && res.recordset) {
+        const allDocTypesSave = res.recordset;
+
+        // Mutate or map the array cleanly
+        allDocTypesSave.forEach((item: any) => (item.Show = 1));
+
+        this._ss.allDoctypeNames = allDocTypesSave;
+        this.docTypes$.next(allDocTypesSave);
+
+        // Await the IndexedDB/DB save operation
+        await this._docTypesDbService.saveDocTypesToDB(allDocTypesSave);
+      }
+    } catch (error) {
+      // Handle the thrown error or failed promise resolution here
+      console.error(error);
+    }
+
+    try {
+      const res = await firstValueFrom(this._ss.GetAllDoctypesDefinitions());
+
+      if (!isSuccessResponse(res) || !res.recordset) {
+        return;
+      }
+
+      this._doctype.doctypesDefinitions = res.recordset;
+      localStorage.setItem('DocTypesDefinitions', compress(JSON.stringify(res.recordset)));
+    } catch (error) {
+      console.error('Failed to load doctype definitions', error);
+    }
+  }
   private async syncMGroups(): Promise<void> {}
   private async syncHearot(): Promise<void> {}
   private async syncPrices(): Promise<void> {}
