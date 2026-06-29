@@ -583,50 +583,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const newAllClients: AllClientsLocal[] = [];
-
-    if (this._ss.AllClientsHold !== null && !this.isSuppliersPage$.value) {
-      for (let x = 0; x < this._ss.AllClientsHold.length; x++) {
-        this._ss.AllClientsHold[x].Azmana = false;
-        this._ss.AllClientsHold[x].Ahzara = false;
-        this._ss.AllClientsHold[x].Azaha = false;
-        this._ss.AllClientsHold[x].Knisa = 'false';
-        this._ss.AllClientsHold[x].Exit = 'false';
-      }
-
-      for (let x = 0; x < this._ss.AllClientsHold.length; x++) {
-        for (let y = 0; y < this.PendingBikor.length; y++) {
-          if (this.PendingBikor[y].Knisa === this._ss.AllClientsHold[x].ClientId) {
-            this._ss.AllClientsHold[x].Knisa = 'true';
-            this.ShowKnisa = true;
-          }
-        }
-        for (let y = 0; y < this.FinishBikor.length; y++) {
-          if (this.FinishBikor[y].Exit === this._ss.AllClientsHold[x].ClientId) {
-            this._ss.AllClientsHold[x].Exit = 'true';
-          }
-        }
-
-        newAllClients.push(this._ss.AllClientsHold[x]);
-      }
-    } else {
-      for (let x = 0; x < this.AllClientsSearch.length; x++) {
-        for (let y = 0; y < this.PendingBikor.length; y++) {
-          if (this.PendingBikor[y].Knisa === this.AllClientsSearch[x].ClientId) {
-            this.AllClientsSearch[x].Knisa = 'true';
-            this.ShowKnisa = true;
-          }
-        }
-        for (let y = 0; y < this.FinishBikor.length; y++) {
-          if (this.FinishBikor[y].Exit === this.AllClientsSearch[x].ClientId) {
-            this.AllClientsSearch[x].Exit = 'true';
-          }
-        }
-
-        newAllClients.push(this.AllClientsSearch[x]);
-      }
-    }
-    this.AllClients = newAllClients;
+    this.initializeAllClients();
 
     if (this.canFilterByOriginalAgent) {
       this.orgAgents.valueChanges
@@ -916,6 +873,38 @@ export class ClientsComponent implements OnInit, OnDestroy {
       }, 100);
     }
     console.timeEnd('⏳ Total ngOnInit Time');
+  }
+
+  private initializeAllClients(): void {
+    const useHold = this._ss.AllClientsHold !== null && !this.isSuppliersPage$.value;
+    const sourceClients = useHold ? this._ss.AllClientsHold! : this.AllClientsSearch;
+
+    const pendingIds = new Set(this.PendingBikor.map((b) => b.Knisa));
+    const finishedIds = new Set(this.FinishBikor.map((b) => b.Exit));
+
+    this.AllClients = sourceClients.map((client) => {
+      const updated = {
+        ...client,
+        ...(useHold && {
+          Azmana: false,
+          Ahzara: false,
+          Azaha: false,
+          Knisa: 'false',
+          Exit: 'false',
+        }),
+      };
+
+      if (pendingIds.has(updated.ClientId)) {
+        updated.Knisa = 'true';
+      }
+      if (finishedIds.has(updated.ClientId)) {
+        updated.Exit = 'true';
+      }
+
+      return updated;
+    });
+
+    this.ShowKnisa = this.AllClients.some((c) => c.Knisa === 'true') || this.ShowKnisa;
   }
 
   initListeners() {
