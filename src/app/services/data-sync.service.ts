@@ -79,11 +79,19 @@ export class DataSyncService {
       this.syncStatus$.next('מעדכן סוגי תעודות...');
       await this.syncDocTypes();
 
+      this.syncStatus$.next('מעדכן תת-מחלקות וקבוצות...');
+      await this.syncMGroups(getAllMGroups);
+
+      this.syncStatus$.next('מעדכן הערות...');
+      await this.syncHearot();
+
+      this.syncStatus$.next('מעדכן מחירים...');
+      await this.syncPrices();
+
+      this.syncStatus$.next('מעדכן שריונים...');
+      await this.syncShirion();
+
       // Remaining sync steps will be added here sequentially...
-      // - MGroups (Sub-departments)
-      // - Hearot (Notes) for Teudot
-      // - All products prices
-      // - Shirion products
       // - Client debts
       // - Special client prices
       // - Mehironim (Price lists)
@@ -192,10 +200,86 @@ export class DataSyncService {
       console.error('Failed to load doctype definitions', error);
     }
   }
-  private async syncMGroups(): Promise<void> {}
-  private async syncHearot(): Promise<void> {}
-  private async syncPrices(): Promise<void> {}
-  private async syncShirion(): Promise<void> {}
+  private async syncMGroups(getAllMGroups: boolean) {
+    if (!getAllMGroups) return;
+
+    try {
+      const res = await firstValueFrom(
+        this._ss.getAllMGroups().pipe(
+          catchError(() => {
+            return throwError(() => new Error('Failed to get MGroups'));
+          })
+        )
+      );
+
+      if (isSuccessResponse(res) && res.recordset) {
+        localStorage.setItem('MGroups', compress(JSON.stringify(res.recordset)));
+      }
+    } catch (error) {
+      console.error('Error syncing MGroups:', error);
+    }
+  }
+  private async syncHearot() {
+    try {
+      const res = await firstValueFrom(
+        this._ss.GetHearotForTeuda().pipe(
+          catchError(() => {
+            return throwError(() => new Error('Failed to get Hearot'));
+          })
+        )
+      );
+
+      if (!isSuccessResponse(res)) {
+        return;
+      }
+
+      if (!res.recordset?.length) {
+        this._ss.HearotHeadForTeuda = null;
+        return;
+      }
+
+      this._ss.HearotHeadForTeuda = res.recordset;
+      localStorage.setItem('HearotHeadForTeuda', compress(JSON.stringify(res.recordset)));
+    } catch (error) {
+      console.error('Error syncing Hearot:', error);
+    }
+  }
+  private async syncPrices() {
+    try {
+      const res = await firstValueFrom(
+        this._ss.GetAllProductsandpricesnew().pipe(
+          catchError(() => {
+            return throwError(() => new Error('Failed to get product prices'));
+          })
+        )
+      );
+
+      if (isSuccessResponse(res) && res.recordset) {
+        const allProductsPrices = res.recordset;
+        this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices = allProductsPrices;
+        await this._productsPricesDbService.saveProductsPricesToDB(allProductsPrices);
+      }
+    } catch (error) {
+      console.error('Error syncing product prices:', error);
+    }
+  }
+  private async syncShirion() {
+    try {
+      const res = await firstValueFrom(
+        this._ss.GetAllPricesShirionAll().pipe(
+          catchError(() => {
+            return throwError(() => new Error('Failed to get Shirion products'));
+          })
+        )
+      );
+
+      if (isSuccessResponse(res) && res.recordset) {
+        localStorage.setItem('ShirionProducts', compress(JSON.stringify(res.recordset)));
+      }
+    } catch (error) {
+      console.error('Error syncing Shirion products:', error);
+    }
+  }
   private async syncDebts(): Promise<void> {}
   private async syncSpecPrices(): Promise<void> {}
   private async syncMehironim(): Promise<void> {}

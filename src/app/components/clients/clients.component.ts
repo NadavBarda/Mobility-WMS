@@ -216,8 +216,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   AllDocTypesSave;
 
-  ShirionProducts;
-
   SpecPriceSs: GetAllPricesAll[];
 
   LoadingClient = false;
@@ -931,6 +929,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   initListeners() {
     this.dataSyncService.docTypes$.pipe(takeUntil(this.destroy$)).subscribe((docTypes) => {
+      this.DocTypePerClient = [];
       this.AllDocTypesSave = docTypes;
     });
   }
@@ -5080,12 +5079,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
             next: (res: any) => {
               if (!res.recordset) return resolve();
 
-              this.ShirionProducts = res.recordset;
-
-              localStorage.setItem(
-                'ShirionProducts',
-                compress(JSON.stringify(this.ShirionProducts))
-              );
+              localStorage.setItem('ShirionProducts', compress(JSON.stringify(res.recordset)));
 
               resolve();
             },
