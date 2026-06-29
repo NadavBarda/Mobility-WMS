@@ -71,27 +71,40 @@ export class DataSyncService {
     this.isSyncing$.next(true);
     try {
       await this.clearInitialStorage(manualUpdate);
-      const getAllMGroups = await this.syncProducts(date);
-      await this.syncDocTypes();
-      await this.syncMGroups(getAllMGroups);
-      await this.syncHearot();
-      await this.syncPrices();
-      await this.syncShirion();
-      await this.syncDebts();
-      await this.syncSpecPrices();
-      await this.syncMehironim();
-      await this.syncMigvan();
-      await this.syncMaslol();
-      await this.syncCustomerAndSession();
-      await this.syncSelectHearot();
-      await this.syncGroupDiscounts();
-      await this.syncSpecials(allSpecials$);
-      await this.syncDocSpecialProducts();
-      await this.syncAlerts();
-      await this.syncStocksAndMinTeuda();
-      await this.syncPacksAndReclamation();
-      await this.syncPendingReceipts();
-      await this.syncMustIncludeAndBanks();
+
+      this.syncStatus$.next('מעדכן נתוני בסיס...');
+
+      // We must await these first. syncProducts returns a required flag,
+      // and syncCustomerAndSession updates the user/customer parameters
+      // that are critical for the subsequent methods.
+      const [getAllMGroups] = await Promise.all([
+        this.syncProducts(date), //indepented
+        this.syncCustomerAndSession(), //indepented
+      ]);
+
+      this.syncStatus$.next('מעדכן נתונים במקביל...');
+
+      await Promise.all([
+        this.syncDocTypes(), //independent
+        this.syncMGroups(getAllMGroups), //indepented
+        this.syncHearot(), //indepented
+        this.syncPrices(), //indepented
+        this.syncShirion(), //indepented
+        this.syncDebts(), //indepented
+        this.syncSpecPrices(), //independent
+        this.syncMehironim(), //independent
+        this.syncMigvan(), //independent
+        this.syncMaslol(), //independent
+        this.syncSelectHearot(), //independent
+        this.syncGroupDiscounts(), //independent
+        this.syncSpecials(allSpecials$),
+        this.syncDocSpecialProducts(),
+        this.syncAlerts(),
+        this.syncStocksAndMinTeuda(),
+        this.syncPacksAndReclamation(),
+        this.syncPendingReceipts(),
+        this.syncMustIncludeAndBanks(),
+      ]);
     } finally {
       this.isSyncing$.next(false);
       this.syncStatus$.next('');
@@ -114,6 +127,8 @@ export class DataSyncService {
       localStorage.removeItem('LocalSaveTrucksSent');
     }
   }
+
+  //indepented
   private async syncProducts(date: Date): Promise<boolean> {
     this.syncStatus$.next('מעדכן מוצרים...');
     try {
@@ -146,8 +161,9 @@ export class DataSyncService {
       throw error;
     }
   }
+
+  //indepented
   private async syncDocTypes(): Promise<void> {
-    this.syncStatus$.next('מעדכן סוגי תעודות...');
     localStorage.setItem('alerted', '{}');
 
     try {
@@ -193,7 +209,6 @@ export class DataSyncService {
   private async syncMGroups(getAllMGroups: boolean) {
     if (!getAllMGroups) return;
 
-    this.syncStatus$.next('מעדכן תת-מחלקות וקבוצות...');
     try {
       const res = await firstValueFrom(
         this._ss.getAllMGroups().pipe(
@@ -210,8 +225,8 @@ export class DataSyncService {
       console.error('Error syncing MGroups:', error);
     }
   }
+  //independent
   private async syncHearot() {
-    this.syncStatus$.next('מעדכן הערות...');
     try {
       const res = await firstValueFrom(
         this._ss.GetHearotForTeuda().pipe(
@@ -236,8 +251,8 @@ export class DataSyncService {
       console.error('Error syncing Hearot:', error);
     }
   }
+  //independent
   private async syncPrices() {
-    this.syncStatus$.next('מעדכן מחירים...');
     try {
       const res = await firstValueFrom(
         this._ss.GetAllProductsandpricesnew().pipe(
@@ -246,18 +261,19 @@ export class DataSyncService {
           })
         )
       );
-
-      if (isSuccessResponse(res) && res.recordset) {
-        const allProductsPrices = res.recordset;
-        this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices = allProductsPrices;
-        await this._productsPricesDbService.saveProductsPricesToDB(allProductsPrices);
+      if (!isSuccessResponse(res) || !res.recordset) {
+        return;
       }
+
+      const allProductsPrices = res.recordset;
+      this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices = allProductsPrices;
+      await this._productsPricesDbService.saveProductsPricesToDB(allProductsPrices);
     } catch (error) {
       console.error('Error syncing product prices:', error);
     }
   }
+  //independent
   private async syncShirion() {
-    this.syncStatus$.next('מעדכן שריונים...');
     try {
       const res = await firstValueFrom(
         this._ss.GetAllPricesShirionAll().pipe(
@@ -274,8 +290,8 @@ export class DataSyncService {
       console.error('Error syncing Shirion products:', error);
     }
   }
+  //independent
   private async syncDebts() {
-    this.syncStatus$.next('מעדכן חובות לקוחות...');
     try {
       const res = await firstValueFrom(
         this._ss.GetAllClientsInfoDebt().pipe(
@@ -293,8 +309,8 @@ export class DataSyncService {
       console.error('[DebtsSync] Error saving debts to IndexedDB:', error);
     }
   }
+  //independent
   private async syncSpecPrices() {
-    this.syncStatus$.next('מעדכן מוצרי לקוחות...');
     try {
       const res = await firstValueFrom(
         this._ss.GetAllPricesAll().pipe(
@@ -313,8 +329,8 @@ export class DataSyncService {
       console.error('Error saving special prices to DB:', error);
     }
   }
+  //independent
   private async syncMehironim() {
-    this.syncStatus$.next('מעדכן מחירונים...');
     try {
       const res = await firstValueFrom(
         this._ss.GetPricesNew().pipe(
@@ -331,9 +347,8 @@ export class DataSyncService {
       console.error('Error syncing Mehironim:', error);
     }
   }
-
+  //independent
   private async syncMigvan() {
-    this.syncStatus$.next('מעדכן מגוונים...');
     try {
       const res = await firstValueFrom(
         this._ss.GetMigvanFilterNew().pipe(
@@ -352,8 +367,8 @@ export class DataSyncService {
     }
   }
 
+  //independent
   private async syncMaslol() {
-    this.syncStatus$.next('מעדכן מסלולים...');
     try {
       const res = await firstValueFrom(
         this._ss.GetMaslol().pipe(
@@ -372,7 +387,6 @@ export class DataSyncService {
   }
 
   private async syncCustomerAndSession() {
-    this.syncStatus$.next('מעדכן נתונים...');
     await this.syncCustomerInfo();
     await this.refreshAgentSession();
   }
@@ -444,8 +458,9 @@ export class DataSyncService {
       console.error('Error refreshing agent session:', error);
     }
   }
+
+  //independent
   private async syncSelectHearot() {
-    this.syncStatus$.next('מעדכן הערות...');
     try {
       const res = await firstValueFrom(
         this._ss
@@ -462,8 +477,8 @@ export class DataSyncService {
     }
   }
 
+  //independent
   private async syncGroupDiscounts() {
-    this.syncStatus$.next('מעדכן מבצעי קבוצה...');
     try {
       const res = await firstValueFrom(
         this._ss
@@ -479,7 +494,6 @@ export class DataSyncService {
     }
   }
   private async syncSpecials(allSpecials$: BehaviorSubject<any[]>) {
-    this.syncStatus$.next('מעדכן מבצעים...');
     try {
       const specialsRes = await firstValueFrom(
         this._ss
@@ -522,7 +536,6 @@ export class DataSyncService {
     }
   }
   private async syncDocSpecialProducts() {
-    this.syncStatus$.next('מעדכן תעודות מיוחדות...');
     try {
       const res = await firstValueFrom(
         this._ss
@@ -539,7 +552,6 @@ export class DataSyncService {
   }
 
   private async syncAlerts() {
-    this.syncStatus$.next('מעדכן התראות...');
     try {
       const res = await firstValueFrom(
         this._ss
