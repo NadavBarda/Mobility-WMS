@@ -91,13 +91,25 @@ export class DataSyncService {
       this.syncStatus$.next('מעדכן שריונים...');
       await this.syncShirion();
 
+      this.syncStatus$.next('מעדכן חובות לקוחות...');
+      await this.syncDebts();
+
+      this.syncStatus$.next('מעדכן מוצרי לקוחות...');
+      await this.syncSpecPrices();
+
+      this.syncStatus$.next('מעדכן מחירונים...');
+      await this.syncMehironim();
+
+      this.syncStatus$.next('מעדכן מגוונים...');
+      await this.syncMigvan();
+
+      this.syncStatus$.next('מעדכן מסלולים...');
+      await this.syncMaslol();
+
+      this.syncStatus$.next('מעדכן נתונים...');
+      await this.syncCustomerAndSession();
+
       // Remaining sync steps will be added here sequentially...
-      // - Client debts
-      // - Special client prices
-      // - Mehironim (Price lists)
-      // - Migvan (Assortment filters)
-      // - Maslul (Routes)
-      // - Customer & user session information / Relogin
       // - Group discounts
       // - Document special products
       // - Alerts
@@ -280,12 +292,170 @@ export class DataSyncService {
       console.error('Error syncing Shirion products:', error);
     }
   }
-  private async syncDebts(): Promise<void> {}
-  private async syncSpecPrices(): Promise<void> {}
-  private async syncMehironim(): Promise<void> {}
-  private async syncMigvan(): Promise<void> {}
-  private async syncMaslol(): Promise<void> {}
-  private async syncCustomerAndSession(): Promise<void> {}
+  private async syncDebts() {
+    try {
+      const res = await firstValueFrom(
+        this._ss.GetAllClientsInfoDebt().pipe(
+          catchError((err) => {
+            console.error('[DebtsSync] Error fetching debts from API:', err);
+            return throwError(() => new Error('Failed to get client debts'));
+          })
+        )
+      );
+
+      if (isSuccessResponse(res) && res.recordset) {
+        await this._debtsDbService.saveDebtsToDB(res.recordset);
+      }
+    } catch (error) {
+      console.error('[DebtsSync] Error saving debts to IndexedDB:', error);
+    }
+  }
+  private async syncSpecPrices() {
+    try {
+      const res = await firstValueFrom(
+        this._ss.GetAllPricesAll().pipe(
+          catchError((err) => {
+            console.error('GetAllPricesAll Error: \n', err);
+            return throwError(() => new Error('Failed to get client special prices'));
+          })
+        )
+      );
+
+      if (isSuccessResponse(res) && res.recordset) {
+        this._ss.V_AllProducts2CompWithNumOfTimes = res.recordset;
+        await this._specPricesDbService.saveSpecPricesToDB(res.recordset);
+      }
+    } catch (error) {
+      console.error('Error saving special prices to DB:', error);
+    }
+  }
+  private async syncMehironim() {
+    try {
+      const res = await firstValueFrom(
+        this._ss.GetPricesNew().pipe(
+          catchError(() => {
+            return throwError(() => new Error('Failed to get price lists'));
+          })
+        )
+      );
+
+      if (isSuccessResponse(res) && res.recordset) {
+        localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(res.recordset)));
+      }
+    } catch (error) {
+      console.error('Error syncing Mehironim:', error);
+    }
+  }
+
+  private async syncMigvan() {
+    try {
+      const res = await firstValueFrom(
+        this._ss.GetMigvanFilterNew().pipe(
+          catchError(() => {
+            return throwError(() => new Error('Failed to get Migvan filters'));
+          })
+        )
+      );
+
+      if (isSuccessResponse(res) && res.recordset) {
+        await this._filterMigvanDbService.saveFilterMigvanToDB(res.recordset);
+        this._ss.FilterMigvan = res.recordset;
+      }
+    } catch (error) {
+      console.error('Error syncing Migvan:', error);
+    }
+  }
+
+  private async syncMaslol() {
+    try {
+      const res = await firstValueFrom(
+        this._ss.GetMaslol().pipe(
+          catchError(() => {
+            return throwError(() => new Error('Failed to get routes'));
+          })
+        )
+      );
+
+      if (isSuccessResponse(res) && res.recordset) {
+        localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
+      }
+    } catch (error) {
+      console.error('Error syncing Maslul:', error);
+    }
+  }
+
+  private async syncCustomerAndSession() {
+    await this.syncCustomerInfo();
+    await this.refreshAgentSession();
+  }
+
+  private async syncCustomerInfo() {
+    if (!this._ss.CustomerInformation?.CustNum) return;
+
+    try {
+      const res = (await firstValueFrom(
+        this._ss
+          .GetCustInfo({ CustomerNumber: this._ss.CustomerInformation.CustNum, bypassMFA: true })
+          .pipe(catchError(() => throwError(() => new Error('Failed to get customer info'))))
+      )) as any;
+
+      if (isSuccessResponse(res) && 'recordset' in res && res.recordset?.[0]) {
+        this._ss.CustomerInformation = res.recordset[0];
+        localStorage.setItem(
+          'CustomerInformation',
+          compress(JSON.stringify(this._ss.CustomerInformation))
+        );
+        this._receipts.refreshReceiptsParameters();
+        this._text.refreshCustomerParameters();
+      }
+    } catch (error) {
+      console.error('Error syncing customer info:', error);
+    }
+  }
+
+  private async refreshAgentSession() {
+    const agentId = localStorage.getItem('AgentId');
+    const password = localStorage.getItem('Password');
+
+    if (!agentId || !password) return;
+
+    try {
+      const loginRes = await firstValueFrom(
+        this._ss
+          .loginService(agentId, password)
+          .pipe(catchError(() => throwError(() => new Error('Failed to login service'))))
+      );
+
+      if (isSuccessResponse(loginRes) && loginRes.recordset?.[0]) {
+        const verifiedUser = loginRes.recordset[0];
+
+        this._ss.UserNameConnected = verifiedUser.UserName;
+        this._ss.AgentIdConnected = verifiedUser.AgentID;
+
+        localStorage.setItem('HasMultipleCompanys', verifiedUser.AgentExtra2);
+        localStorage.setItem('UserName', verifiedUser.UserName);
+        localStorage.setItem('SeeTotalPrice', verifiedUser.AgentExtra1);
+        localStorage.setItem('OrderStatus', verifiedUser.AgentPhoneMobile);
+        localStorage.setItem('Admin', verifiedUser.Admin);
+        localStorage.setItem('HasMainGroup', String(verifiedUser.HasMainGroup));
+        localStorage.setItem('IsHistFirst', String(verifiedUser.IsHistFirst));
+        localStorage.setItem('hazaon', String(verifiedUser.hazaon));
+        localStorage.setItem('ordon', String(verifiedUser.ordon));
+        localStorage.setItem('reton', String(verifiedUser.reton));
+        localStorage.setItem('ShowProfit', String(verifiedUser.ShowProfit));
+        localStorage.setItem('AddProduct', String(verifiedUser.AddProduct));
+        localStorage.setItem('CustNum', String(verifiedUser.CustNum));
+        localStorage.setItem('IgnorMinPrice', String(verifiedUser.IgnorMinPrice));
+
+        if (verifiedUser.Email) {
+          localStorage.setItem('AgentEmail', verifiedUser.Email);
+          this._user.updateEmail(verifiedUser.Email);
+        }
+      }
+    } catch (error) {
+      console.error('Error refreshing agent session:', error);
+    }
+  }
   private async syncGroupDiscounts(): Promise<void> {}
   private async syncSpecials(allSpecials$: BehaviorSubject<any[]>): Promise<void> {}
   private async syncDocSpecialProducts(): Promise<void> {}

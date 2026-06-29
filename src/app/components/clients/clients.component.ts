@@ -216,8 +216,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   AllDocTypesSave;
 
-  SpecPriceSs: GetAllPricesAll[];
-
   LoadingClient = false;
 
   ManualUpdate = localStorage.getItem('ManualUpdate') ?? 'false';
@@ -369,15 +367,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
       console.time('⏳ Step 2: IndexedDB cache loading');
       const AllProductsPricess = localStorage.getItem('AllProductsPricess');
 
-      // [IndexedDB Migration] Loading SpecPriceSs from IndexedDB
       if (this._ss.V_AllProducts2CompWithNumOfTimes === null) {
         const specPrices = await this._specPricesDbService.getAllSpecPrices();
         if (specPrices.length > 0) {
           this._ss.V_AllProducts2CompWithNumOfTimes = specPrices;
         }
       }
-
-      // Proactively clear legacy localStorage key to free up quota
       localStorage.removeItem('SpecPriceSs');
 
       // [IndexedDB Migration] Loading AllProductsPricess from IndexedDB
@@ -5116,29 +5111,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
       await new Promise<void>((resolve, reject) => {
         this._ss.GetAllPricesAll().subscribe({
           next: async (res) => {
-            Logger.log('GetAllPricesAll - Received response:', res);
-
             if (typeof res === 'string') {
-              Logger.warn('GetAllPricesAll - Response is a string:', res);
               return resolve();
             }
             if (!res || !res.recordset) {
-              Logger.warn('GetAllPricesAll - Response has no recordset:', res);
               return resolve();
             }
 
-            this.SpecPriceSs = res.recordset;
             this._ss.V_AllProducts2CompWithNumOfTimes = res.recordset;
-            Logger.log(
-              'GetAllPricesAll - Recordset size:',
-              this.SpecPriceSs ? this.SpecPriceSs.length : 0
-            );
 
             try {
-              console.time('saveSpecPricesToDB');
-              await this._specPricesDbService.saveSpecPricesToDB(this.SpecPriceSs);
-              console.timeEnd('saveSpecPricesToDB');
-              Logger.log('GetAllPricesAll - Successfully saved to Dexie IndexedDB!');
+              await this._specPricesDbService.saveSpecPricesToDB(res.recordset);
             } catch (error) {
               Logger.error('GetAllPricesAll - Dexie save error:', error);
             }

@@ -1536,19 +1536,19 @@ export class StoreService {
   }
   //migvan(64) ---> (מגוון)
   GetMigvanFilterNew() {
-    return this.http.get(
+    return this.http.get<any>(
       this.CustomerInformation.CustServer + '/mobil/migvan/new/' + this.AgentIdConnected
     );
   }
   //prices(65) ---> (מחירונים)
   GetPricesNew() {
-    return this.http.get(
+    return this.http.get<any>(
       this.CustomerInformation.CustServer + '/mobil/prices/new/' + this.AgentIdConnected
     );
   }
   //prices(66) ---> (מסלולים)
   GetMaslol() {
-    return this.http.get(
+    return this.http.get<any>(
       this.CustomerInformation.CustServer + '/mobil/maslol/' + this.AgentIdConnected
     );
   }
