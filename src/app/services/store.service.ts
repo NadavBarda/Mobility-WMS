@@ -1512,7 +1512,7 @@ export class StoreService {
   //heara select for teuda (63) ---> ( סלקט בערה לתעודה)
 
   SelectHearot(company = this.OneClientInfo.company) {
-    return this.http.get(
+    return this.http.get<any>(
       this.CustomerInformation.CustServer +
         '/mobil/SelectHearot/' +
         this.AgentIdConnected +

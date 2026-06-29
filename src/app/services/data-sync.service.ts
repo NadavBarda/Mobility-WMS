@@ -109,6 +109,9 @@ export class DataSyncService {
       this.syncStatus$.next('מעדכן נתונים...');
       await this.syncCustomerAndSession();
 
+      this.syncStatus$.next('מעדכן הערות...');
+      await this.syncSelectHearot();
+
       // Remaining sync steps will be added here sequentially...
       // - Group discounts
       // - Document special products
@@ -456,6 +459,23 @@ export class DataSyncService {
       console.error('Error refreshing agent session:', error);
     }
   }
+  private async syncSelectHearot() {
+    try {
+      const res = await firstValueFrom(
+        this._ss
+          .SelectHearot(this._ss.CompanyNum)
+          .pipe(catchError(() => throwError(() => new Error('Failed to get select Hearot'))))
+      );
+
+      if (isSuccessResponse(res) && res.recordset) {
+        this._ss.selectHearotForTeuda = res.recordset;
+        localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
+      }
+    } catch (error) {
+      console.error('Error syncing SelectHearot:', error);
+    }
+  }
+
   private async syncGroupDiscounts(): Promise<void> {}
   private async syncSpecials(allSpecials$: BehaviorSubject<any[]>): Promise<void> {}
   private async syncDocSpecialProducts(): Promise<void> {}
