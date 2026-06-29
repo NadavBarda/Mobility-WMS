@@ -718,100 +718,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
       ...new Set([...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation]),
     ];
 
-    for (let x = 0; x < this.AllClientsSearch.length; x++) {
-      const { Client_Name, ClientId, company } = this.AllClientsSearch[x];
-
-      for (const doc of allDoctypesToGoOver) {
-        const ls = localStorage.getItem('AllOrder' + ClientId + doc + company);
-
-        if (!ls) continue;
-
-        const parsed = JSON.parse(ls);
-
-        if (this.hasMinDocTeuda) {
-          let docMinArray: MinDocTeudaBaseWithActionAndDoctype[] = [];
-          docMinArray = this._docMin.getRelevantDocMinTeudaWithoutDoctype(company, ClientId);
-
-          const docMin = docMinArray.find((docMin) => docMin.doctype === +doc);
-
-          if (docMin?.minteuda > parsed.reduce((p, c) => p + +c.TeudaTotalRow, 0)) {
-            continue;
-          }
-        }
-
-        this.totalOpenTeudot.count.all += 1;
-        let Type = 'הזמנה';
-
-        switch (doc) {
-          case String(DEFAULT_RETURN_DOCTYPE):
-            Type = 'ת. החזרה';
-            break;
-
-          case String(DEFAULT_VIRTUAL_DOCTYPE):
-            Type = 'הצעת מחיר';
-            break;
-
-          case String(DEFAULT_RESERVED_ORDER_DOCTYPE):
-            Type = 'הזמנה משריון';
-            break;
-
-          default:
-            break;
-        }
-
-        if (
-          this._doctype.doesHaveExtraDoctypeDefinitions() &&
-          this._doctype.doctypesDefinitions.length
-        ) {
-          if (this._doctype.typesOfDoctypes.order.has(+doc)) {
-            Type = 'הזמנה';
-            this.totalOpenTeudot.count.orders++;
-            this.totalOpenTeudot.sum.orders += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
-          } else if (this._doctype.typesOfDoctypes.return.has(+doc)) {
-            Type = 'ת. החזרה';
-            this.totalOpenTeudot.count.returns++;
-            this.totalOpenTeudot.sum.returns += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
-          } else if (this._doctype.typesOfDoctypes.virtual.has(+doc)) {
-            Type = 'הצעת מחיר';
-            this.totalOpenTeudot.count.orders++;
-            this.totalOpenTeudot.sum.orders += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
-          }
-          if (this._cc.isDoctypeOfCreditTypeOrder(+doc)) continue;
-          this.AllOpenTeudaArray.push({
-            Client_Name,
-            Type,
-            ClientId,
-            company,
-            Status: 'בשליחה..',
-            TypeNum: +doc,
-          });
-          continue;
-        }
-
-        if (doc === String(DEFAULT_RETURN_DOCTYPE)) {
-          this.totalOpenTeudot.count.returns++;
-          this.totalOpenTeudot.sum.returns += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
-        } else if (doc === String(DEFAULT_VIRTUAL_DOCTYPE)) {
-          this.totalOpenTeudot.count.virtual++;
-          this.totalOpenTeudot.sum.virtual += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
-        } else {
-          this.totalOpenTeudot.count.orders++;
-          this.totalOpenTeudot.sum.orders += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
-        }
-
-        if (this._cc.isDoctypeOfCreditTypeOrder(+doc)) continue;
-        const typeFromDB = this._doctype.getDoctypeName(+doc);
-        Type = typeFromDB || Type;
-        this.AllOpenTeudaArray.push({
-          Client_Name,
-          Type,
-          ClientId,
-          company,
-          Status: 'בשליחה..',
-          TypeNum: +doc,
-        });
-      }
-    }
+    this.calculateTotalOpenTeudot(allDoctypesToGoOver as string[]);
 
     this.totalOpenTeudot.sum.all =
       this.totalOpenTeudot.sum.orders + -this.totalOpenTeudot.sum.returns;
@@ -5067,5 +4974,110 @@ export class ClientsComponent implements OnInit, OnDestroy {
           });
         }
       });
+  }
+
+  private calculateTotalOpenTeudot(allDoctypesToGoOver: string[]): void {
+    for (const { Client_Name, ClientId, company } of this.AllClientsSearch) {
+      for (const doc of allDoctypesToGoOver) {
+        const ls = localStorage.getItem('AllOrder' + ClientId + doc + company);
+
+        if (!ls) continue;
+
+        const parsed = JSON.parse(ls);
+        const docNum = Number(doc);
+
+        if (this.hasMinDocTeuda) {
+          let docMinArray: MinDocTeudaBaseWithActionAndDoctype[] = [];
+          docMinArray = this._docMin.getRelevantDocMinTeudaWithoutDoctype(company, ClientId);
+
+          const docMin = docMinArray.find((docMin) => docMin.doctype === +doc);
+
+          if (docMin?.minteuda > parsed.reduce((p, c: any) => p + +c.TeudaTotalRow, 0)) {
+            continue;
+          }
+        }
+
+        this.totalOpenTeudot.count.all += 1;
+        let Type = 'הזמנה';
+
+        switch (doc) {
+          case String(DEFAULT_RETURN_DOCTYPE):
+            Type = 'ת. החזרה';
+            break;
+
+          case String(DEFAULT_VIRTUAL_DOCTYPE):
+            Type = 'הצעת מחיר';
+            break;
+
+          case String(DEFAULT_RESERVED_ORDER_DOCTYPE):
+            Type = 'הזמנה משריון';
+            break;
+
+          default:
+            break;
+        }
+
+        if (
+          this._doctype.doesHaveExtraDoctypeDefinitions() &&
+          this._doctype.doctypesDefinitions.length
+        ) {
+          if (this._doctype.typesOfDoctypes.order.has(docNum)) {
+            Type = 'הזמנה';
+            this.totalOpenTeudot.count.orders++;
+            this.totalOpenTeudot.sum.orders += parsed.reduce(
+              (a, b: any) => a + +b.TeudaTotalRow,
+              0
+            );
+          } else if (this._doctype.typesOfDoctypes.return.has(docNum)) {
+            Type = 'ת. החזרה';
+            this.totalOpenTeudot.count.returns++;
+            this.totalOpenTeudot.sum.returns += parsed.reduce(
+              (a, b: any) => a + +b.TeudaTotalRow,
+              0
+            );
+          } else if (this._doctype.typesOfDoctypes.virtual.has(docNum)) {
+            Type = 'הצעת מחיר';
+            this.totalOpenTeudot.count.orders++;
+            this.totalOpenTeudot.sum.orders += parsed.reduce(
+              (a, b: any) => a + +b.TeudaTotalRow,
+              0
+            );
+          }
+          if (this._cc.isDoctypeOfCreditTypeOrder(docNum)) continue;
+          this.AllOpenTeudaArray.push({
+            Client_Name,
+            Type,
+            ClientId,
+            company,
+            Status: 'בשליחה..',
+            TypeNum: +doc,
+          });
+          continue;
+        }
+
+        if (docNum === DEFAULT_RETURN_DOCTYPE) {
+          this.totalOpenTeudot.count.returns++;
+          this.totalOpenTeudot.sum.returns += parsed.reduce((a, b: any) => a + +b.TeudaTotalRow, 0);
+        } else if (docNum === DEFAULT_VIRTUAL_DOCTYPE) {
+          this.totalOpenTeudot.count.virtual++;
+          this.totalOpenTeudot.sum.virtual += parsed.reduce((a, b: any) => a + +b.TeudaTotalRow, 0);
+        } else {
+          this.totalOpenTeudot.count.orders++;
+          this.totalOpenTeudot.sum.orders += parsed.reduce((a, b: any) => a + +b.TeudaTotalRow, 0);
+        }
+
+        if (this._cc.isDoctypeOfCreditTypeOrder(docNum)) continue;
+        const typeFromDB = this._doctype.getDoctypeName(docNum);
+        Type = typeFromDB || Type;
+        this.AllOpenTeudaArray.push({
+          Client_Name,
+          Type,
+          ClientId,
+          company,
+          Status: 'בשליחה..',
+          TypeNum: docNum,
+        });
+      }
+    }
   }
 }
