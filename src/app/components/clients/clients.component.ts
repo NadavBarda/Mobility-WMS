@@ -377,7 +377,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
       // [IndexedDB Migration] Loading AllProductsPricess from IndexedDB
       if (this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices === null) {
-        const productsPrices = await this._productsPricesDbService.getAllProductsPrices();
+        const productsPrices = await this._productsPricesDbService.getAll();
         if (productsPrices.length > 0) {
           this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices = productsPrices;
         }
@@ -388,7 +388,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
       // [IndexedDB Migration] Loading FilterMigvan from IndexedDB
       if (!this._ss.FilterMigvan?.length) {
-        const indexedMigvan = await this._filterMigvanDbService.getAllFilterMigvan();
+        const indexedMigvan = await this._filterMigvanDbService.getAll();
         if (indexedMigvan.length > 0) {
           this._ss.FilterMigvan = indexedMigvan;
         } else {

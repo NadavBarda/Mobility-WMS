@@ -1,19 +1,26 @@
-import { inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { AllProducts, AllProductsLikut } from '@interfaces/SQL-morning-responses';
-import { catchError, firstValueFrom, Observable, timeout, throwError } from 'rxjs';
-import { DexieDbService } from './dexie-db.service';
+import { firstValueFrom, Observable } from 'rxjs';
+import { BaseOfflineRepository } from './base-offline.repository';
 import { DbStores } from '../../../DB/db-stores.enum';
 import { ResponseFromExpress } from '@interfaces/SQL-interfaces';
 import { Router } from '@angular/router';
 import { StoreService } from 'src/app/services/store.service';
+import { ProductsPreparer } from './preparers/products.preparer';
 
 type ProductsTypes = AllProducts | AllProductsLikut;
 
 @Injectable({
   providedIn: 'root',
 })
-export class ProductsDbService {
-  dbService = inject(DexieDbService);
+export class ProductsDbService extends BaseOfflineRepository<ProductsTypes> {
+  protected override readonly storeName = DbStores.Products;
+  protected override readonly loggerTag = 'Products-DB';
+
+  constructor() {
+    super();
+    this.preparer = new ProductsPreparer();
+  }
 
   public async loadProductsToDB(obs: Observable<ResponseFromExpress<ProductsTypes>>) {
     try {
@@ -24,76 +31,11 @@ export class ProductsDbService {
         'recordset' in productsResponse
       ) {
         this.printProductsWithoutId(productsResponse.recordset);
-        await this.saveProductsToDB(productsResponse.recordset);
+        await this.saveAll(productsResponse.recordset);
       }
     } catch (error) {
       console.error('Error loading products to DB:', error);
     }
-  }
-
-  public async saveProductsToDB(productsResponse: ProductsTypes[]) {
-    try {
-      const { uniqueProducts, duplicates } = this.deduplicateProducts(productsResponse);
-
-      if (duplicates.length > 0) {
-        console.warn(
-          `[DB-Sync] Detected ${duplicates.length} duplicate ProductIds. These will be filtered out.`
-        );
-      }
-
-      await this.clearProductsStore();
-      await this.saveProductsInBatches(uniqueProducts);
-    } catch (error) {
-      console.error('[DB-Sync] Fatal error during products save:', error);
-    }
-  }
-
-  private deduplicateProducts(productsResponse: ProductsTypes[]) {
-    const uniqueProducts: ProductsTypes[] = [];
-    const seenIds = new Set<string>();
-    const duplicates: string[] = [];
-
-    const noCompanySymbol = '000';
-
-    for (const p of productsResponse) {
-      if (!p.ProductId) continue;
-      const compId = (p as any).company || (p as any).ItemCompany || noCompanySymbol;
-      const uniqueId = `${compId}_${p.ProductId}`;
-
-      if (seenIds.has(uniqueId)) {
-        duplicates.push(uniqueId);
-        continue;
-      }
-      seenIds.add(uniqueId);
-      (p as any).UniqueId = uniqueId;
-      uniqueProducts.push(p);
-    }
-
-    return { uniqueProducts, duplicates };
-  }
-
-  private async clearProductsStore(): Promise<void> {
-    await firstValueFrom(
-      this.dbService.clear(DbStores.Products).pipe(
-        catchError((err) => {
-          console.error('[DB-Sync] Failed to clear Products store:', err);
-          return throwError(() => err);
-        })
-      )
-    );
-  }
-
-  private async saveProductsInBatches(dataToSave: ProductsTypes[]): Promise<void> {
-    if (dataToSave.length === 0) return;
-
-    await firstValueFrom(
-      this.dbService.bulkAdd(DbStores.Products, dataToSave).pipe(
-        catchError((err) => {
-          console.error('[DB-Sync] Error in bulk save:', err);
-          return throwError(() => err);
-        })
-      )
-    );
   }
 
   public printProductsWithoutId(productsResponse: ProductsTypes[]) {
@@ -108,33 +50,17 @@ export class ProductsDbService {
   }
 
   public async getAllProducts() {
-    let res: ProductsTypes[] = [];
-    try {
-      res = await firstValueFrom(this.dbService.getAll<ProductsTypes>(DbStores.Products));
-    } catch (error) {
-      console.error('Error fetching products from DB:', error);
-    }
-    return res;
+    return this.getAll();
   }
 
   public async getProductById(uniqueId: string) {
     let res: ProductsTypes | null = null;
     try {
-      res = await firstValueFrom(this.dbService.getByKey(DbStores.Products, uniqueId));
+      res = await this.getByKey(uniqueId);
     } catch (error) {
       console.error('Error fetching product by ID from DB:', error);
     }
     return res;
-  }
-
-  public async hasProducts(): Promise<boolean> {
-    try {
-      const count = await firstValueFrom(this.dbService.count(DbStores.Products));
-      return count > 0;
-    } catch (error) {
-      console.error('Error counting products:', error);
-      return false;
-    }
   }
 
   public async ensureProductsLoaded(

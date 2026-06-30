@@ -105,7 +105,7 @@ export class AppComponent implements OnInit {
           next: async (res) => {
             if (typeof res === 'string') return;
 
-            await this.productsDb.saveProductsToDB(res.recordset);
+            await this.productsDb.saveAll(res.recordset);
           },
         });
       }

@@ -951,15 +951,13 @@ export class LikutService {
   async initializeProducts(): Promise<void> {
     console.log('in initializeProducts');
 
-    // const cachedProducts = localStorage.getItem('AllProducts');
-    if (await this.productsService.hasProducts()) return;
+    const isEmpty = await this.productsService.isEmpty();
+
+    if (!isEmpty) return;
 
     try {
       const res = await firstValueFrom(this._ss.GetAllProducts());
       if (typeof res === 'string') throw new Error('Invalid data format');
-
-      // const dataToStore = compress(JSON.stringify(res.recordset));
-      // localStorage.setItem('AllProducts', dataToStore);
     } catch (error) {
       alert('תקלה בשרת, לא עודכנו מוצרים חדשים');
     }

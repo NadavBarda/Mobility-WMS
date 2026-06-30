@@ -107,8 +107,8 @@ export class DohotComponent extends BaseComponent implements OnInit {
   }
 
   private async fetchProducts() {
-    const hasProducts = await this.productsDbService.hasProducts();
-    if (hasProducts) return;
+    const isEmpty = await this.productsDbService.isEmpty();
+    if (!isEmpty) return;
 
     this.Loading = true;
     setTimeout(async () => {

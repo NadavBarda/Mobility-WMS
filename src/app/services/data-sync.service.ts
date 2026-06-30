@@ -142,7 +142,7 @@ export class DataSyncService {
       const keys = Object.keys(recordset[0]);
       const getAllMGroups = keys.includes('MGroup');
 
-      await this._productsDbService.saveProductsToDB(recordset);
+      await this._productsDbService.saveAll(recordset);
 
       const now = date.toISOString();
       localStorage.setItem('lastupdate', JSON.stringify(now));
@@ -267,7 +267,7 @@ export class DataSyncService {
 
       const allProductsPrices = res.recordset;
       this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices = allProductsPrices;
-      await this._productsPricesDbService.saveProductsPricesToDB(allProductsPrices);
+      await this._productsPricesDbService.saveAll(allProductsPrices);
     } catch (error) {
       console.error('Error syncing product prices:', error);
     }
@@ -359,7 +359,7 @@ export class DataSyncService {
       );
 
       if (isSuccessResponse(res) && res.recordset) {
-        await this._filterMigvanDbService.saveFilterMigvanToDB(res.recordset);
+        await this._filterMigvanDbService.saveAll(res.recordset);
         this._ss.FilterMigvan = res.recordset;
       }
     } catch (error) {
