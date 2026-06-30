@@ -30,19 +30,7 @@ export class ProductsDbService extends BaseOfflineRepository<ProductsTypes> {
         typeof productsResponse === 'object' &&
         'recordset' in productsResponse
       ) {
-        this.printProductsWithoutId(productsResponse.recordset);
         await this.saveAll(productsResponse.recordset);
-      }
-    } catch (error) {
-      console.error('Error loading products to DB:', error);
-    }
-  }
-
-  public printProductsWithoutId(productsResponse: ProductsTypes[]) {
-    try {
-      const problematicProducts = productsResponse.filter((p) => !p.ProductId);
-      if (problematicProducts.length > 0) {
-        console.table(problematicProducts);
       }
     } catch (error) {
       console.error('Error loading products to DB:', error);

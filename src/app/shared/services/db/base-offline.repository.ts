@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { firstValueFrom, Observable, throwError } from 'rxjs';
+import { firstValueFrom, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { DexieDbService } from './dexie-db.service';
 import { DbStores } from '../../../DB/db-stores.enum';
@@ -26,6 +26,8 @@ export abstract class BaseOfflineRepository<TModel, TInput = TModel>
   protected abstract readonly loggerTag: string;
   protected preparer?: IDataPreparer<TInput, TModel>;
 
+  private readonly BATCH_SIZE = 5000;
+
   public async clear(): Promise<void> {
     try {
       await firstValueFrom(
@@ -42,14 +44,10 @@ export abstract class BaseOfflineRepository<TModel, TInput = TModel>
     }
   }
 
-  private readonly BATCH_SIZE = 5000;
-
   public async saveAll(data: TInput[]): Promise<void> {
     if (!data || data.length === 0) return;
     try {
-      const preparedData = this.preparer
-        ? this.preparer.prepare(data)
-        : (data as unknown as TModel[]);
+      const preparedData = this.prepareData(data);
       await this.clear();
       for (let i = 0; i < preparedData.length; i += this.BATCH_SIZE) {
         const batch = preparedData.slice(i, i + this.BATCH_SIZE);
@@ -58,6 +56,13 @@ export abstract class BaseOfflineRepository<TModel, TInput = TModel>
     } catch (error) {
       Logger.error(`[${this.loggerTag}] Fatal error during save operation:`, error);
     }
+  }
+
+  private prepareData(data: TInput[]): TModel[] {
+    if (this.preparer) {
+      return this.preparer.prepare(data);
+    }
+    return data as unknown as TModel[];
   }
 
   private async saveBatch(batch: TModel[]): Promise<void> {
