@@ -368,7 +368,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
       const AllProductsPricess = localStorage.getItem('AllProductsPricess');
 
       if (this._ss.V_AllProducts2CompWithNumOfTimes === null) {
-        const specPrices = await this._specPricesDbService.getAllSpecPrices();
+        const specPrices = await this._specPricesDbService.getAll();
         if (specPrices.length > 0) {
           this._ss.V_AllProducts2CompWithNumOfTimes = specPrices;
         }
