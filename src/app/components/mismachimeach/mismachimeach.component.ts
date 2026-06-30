@@ -255,7 +255,9 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 
     const clientInfo = this.EachClientEachOrder?.[0];
 
-    if (clientInfo && (await this.docTypesDbService.hasDocTypes())) {
+    const isDbEmpty = await this.docTypesDbService.isEmpty();
+
+    if (clientInfo && !isDbEmpty) {
       const AllDocTypesSave = await this.docTypesDbService.getAllDocTypes();
       const { DocCustCode: Client_Id, Company: company } = clientInfo;
 

@@ -415,8 +415,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
       console.timeEnd('⏳ Step 2: IndexedDB cache loading');
     }
 
+    const isEmpty = await this._docTypesDbService.isEmpty();
+
     // [IndexedDB Migration] Loading AllDocTypesSave from IndexedDB
-    if (await this._docTypesDbService.hasDocTypes()) {
+    if (!isEmpty) {
       this.AllDocTypesSave = await this._docTypesDbService.getAllDocTypes();
       this._doctype.buildDoctypeNamesRecord(this.AllDocTypesSave);
     }
@@ -1936,7 +1938,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
         this.shopFilterPop = true;
         this.DocTypePerClient = [];
 
-        if (await this._docTypesDbService.hasDocTypes()) {
+        const isDbEmpty = await this._docTypesDbService.isEmpty();
+
+        if (!isDbEmpty) {
           const docTypes = await this._docTypesDbService.getAllDocTypes();
           this.DocTypePerClient = docTypes.filter(
             (d) => d.Company === company && d.ClientID === ClientId
@@ -1959,7 +1963,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                 this.AllDocTypesSave[x].Show = 1;
               }
 
-              await this._docTypesDbService.saveDocTypesToDB(this.AllDocTypesSave);
+              await this._docTypesDbService.saveAll(this.AllDocTypesSave);
 
               for (let x = 0; x < this.AllDocTypesSave.length; x++) {
                 if (
@@ -4631,7 +4635,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
   async handleGetDoctypeParametersBeforeNavigateToProducts() {
     const { company, ClientId } = this._ss.OneClientInfo;
 
-    if (await this._docTypesDbService.hasDocTypes()) {
+    const isDbEmpty = await this._docTypesDbService.isEmpty();
+
+    if (!isDbEmpty) {
       this.DocTypePerClient = [];
       this.AllDocTypesSave = await this._docTypesDbService.getAllDocTypes();
 
@@ -4647,7 +4653,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
             this.AllDocTypesSave[x].Show = 1;
           }
 
-          await this._docTypesDbService.saveDocTypesToDB(this.AllDocTypesSave);
+          await this._docTypesDbService.saveAll(this.AllDocTypesSave);
 
           this.handleFillDoctypeParametersAndNavigateToProducts();
         },

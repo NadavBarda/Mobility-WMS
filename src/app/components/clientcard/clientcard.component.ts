@@ -197,7 +197,8 @@ export class ClientcardComponent implements OnInit, OnDestroy {
         this.OneClientInfo.AO !== 1 &&
         this.OneClientInfo.AM !== 1
       ) {
-        if (await this._docTypesDb.hasDocTypes()) {
+        const isEmpty = await this._docTypesDb.isEmpty();
+        if (!isEmpty) {
           const allDoctypes = (await this._docTypesDb.getAllDocTypes()) as AllDocTypes[];
           console.log(allDoctypes);
 

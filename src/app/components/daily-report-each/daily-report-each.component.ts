@@ -108,7 +108,9 @@ export class DailyReportEachComponent implements OnInit, OnDestroy, AfterViewIni
     this.agentInfo.hazaon = Number(localStorage.getItem('hazaon'));
     this.agentInfo.reton = Number(localStorage.getItem('reton'));
 
-    if (await this.docTypesDbService.hasDocTypes()) {
+    const isDbEmpty = await this.docTypesDbService.isEmpty();
+
+    if (!isDbEmpty) {
       const AllDocTypesSave = await this.docTypesDbService.getAllDocTypes();
       const { Client_Id, TeudaCompany: company } = this.TeudotDetailsEach[0];
 

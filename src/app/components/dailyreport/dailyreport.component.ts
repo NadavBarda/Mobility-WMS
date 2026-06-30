@@ -80,7 +80,9 @@ export class DailyreportComponent implements OnInit {
       this.router.navigate(['login']);
     }
 
-    if (!this.allDoctypeNames && (await this.docTypesDbService.hasDocTypes())) {
+    const isDbEmpty = await this.docTypesDbService.isEmpty();
+
+    if (!this.allDoctypeNames && !isDbEmpty) {
       this.allDoctypeNames = this._ss.allDoctypeNames =
         await this.docTypesDbService.getAllDocTypes();
     }

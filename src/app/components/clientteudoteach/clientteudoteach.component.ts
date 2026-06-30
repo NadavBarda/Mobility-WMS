@@ -95,7 +95,9 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy, AfterViewIn
     this.agentInfo.hazaon = Number(localStorage.getItem('hazaon'));
     this.agentInfo.reton = Number(localStorage.getItem('reton'));
 
-    if (await this.docTypesDbService.hasDocTypes()) {
+    const isDbEmpty = await this.docTypesDbService.isEmpty();
+
+    if (!isDbEmpty) {
       this.DocTypePerClient = [];
       const AllDocTypesSave = await this.docTypesDbService.getAllDocTypes();
       const { Client_Id, TeudaCompany: company } = this.EachClientEachOrder[0];

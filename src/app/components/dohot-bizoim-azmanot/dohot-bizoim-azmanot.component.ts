@@ -199,7 +199,9 @@ export class DohotBizoimAzmanotComponent implements OnInit, OnDestroy {
     }
 
     if (this.pageMode$.value !== 'reclamation') {
-      if (await this._docTypesDbService.hasDocTypes()) {
+      const isDbEmpty = await this._docTypesDbService.isEmpty();
+
+      if (!isDbEmpty) {
         this.docTypes = await this._docTypesDbService.getAllDocTypes();
       }
     }

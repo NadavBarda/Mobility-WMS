@@ -186,7 +186,7 @@ export class DataSyncService {
         this.docTypes$.next(allDocTypesSave);
 
         // Await the IndexedDB/DB save operation
-        await this._docTypesDbService.saveDocTypesToDB(allDocTypesSave);
+        await this._docTypesDbService.saveAll(allDocTypesSave);
       }
     } catch (error) {
       // Handle the thrown error or failed promise resolution here
