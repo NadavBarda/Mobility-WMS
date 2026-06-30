@@ -4,43 +4,18 @@ import { catchError, firstValueFrom, timeout, throwError, Observable, map } from
 import { BaseOfflineRepository, IDataPreparer } from './base-offline.repository';
 import { DbStores } from '../../../DB/db-stores.enum';
 import { Logger } from '../../utils/logger';
-
-const NO_COMPANY_SYMBOL = '000';
+import { DebtsPreparer } from './preparers/debts.preparer';
 
 @Injectable({
   providedIn: 'root',
 })
-export class DebtsDbService
-  extends BaseOfflineRepository<any, AllDebts>
-  implements IDataPreparer<AllDebts, any>
-{
+export class DebtsDbService extends BaseOfflineRepository<any, AllDebts> {
   protected override readonly storeName = DbStores.Debts;
   protected override readonly loggerTag = 'Debts-DB';
 
   constructor() {
     super();
-    this.preparer = this;
-  }
-
-  public prepare(debts: AllDebts[]): any[] {
-    const idToDebtsMap = new Map<string, any>();
-    for (const d of debts) {
-      if (!d.DebtCustCode || !d.DebtDocNum) continue;
-      const compId = d.Company || NO_COMPANY_SYMBOL;
-      const docType = d.DebtDocType || 0;
-      const uniqueId = `${compId}_${d.DebtCustCode}_${d.DebtDocNum}_${docType}`;
-
-      if (!idToDebtsMap.has(uniqueId)) {
-        idToDebtsMap.set(uniqueId, {
-          UniqueId: uniqueId,
-          DebtCustCode: d.DebtCustCode,
-          Company: d.Company,
-          debts: [],
-        });
-      }
-      idToDebtsMap.get(uniqueId).debts.push(d);
-    }
-    return Array.from(idToDebtsMap.values());
+    this.preparer = new DebtsPreparer();
   }
 
   public getAllDebts(): Observable<AllDebts[]> {

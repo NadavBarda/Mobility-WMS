@@ -6,16 +6,12 @@ import { DbStores } from '../../../DB/db-stores.enum';
 import { StoreService } from '../../../services/store.service';
 import { OnlineStatusService } from '../../../services/online-status.service';
 import { Logger } from '../../utils/logger';
-
-import { IDataPreparer } from './base-offline.repository';
+import { SpecPricesPreparer } from './preparers/spec-prices.preparer';
 
 @Injectable({
   providedIn: 'root',
 })
-export class SpecPricesDbService
-  extends BaseOfflineRepository<GetAllPricesAll>
-  implements IDataPreparer<GetAllPricesAll, GetAllPricesAll>
-{
+export class SpecPricesDbService extends BaseOfflineRepository<GetAllPricesAll> {
   protected override readonly storeName = DbStores.SpecPrices;
   protected override readonly loggerTag = 'SpecPrices-DB';
 
@@ -24,24 +20,7 @@ export class SpecPricesDbService
 
   constructor() {
     super();
-    this.preparer = this;
-  }
-
-  public prepare(specPrices: GetAllPricesAll[]): GetAllPricesAll[] {
-    const preparedPrices: GetAllPricesAll[] = [];
-    const noCompanySymbol = '000';
-
-    for (const p of specPrices) {
-      if (!p.ProductId || !p.ClientId) continue;
-      const compId = p.company || noCompanySymbol;
-      // Unique key for special prices usually includes ClientId and ProductId
-      const uniqueId = `${compId}_${p.ClientId}_${p.ProductId}`;
-
-      (p as any).UniqueId = uniqueId;
-      preparedPrices.push(p);
-    }
-
-    return preparedPrices;
+    this.preparer = new SpecPricesPreparer();
   }
 
   public getSpecPricesObservable(clientId: string, company: number): Observable<GetAllPricesAll[]> {
