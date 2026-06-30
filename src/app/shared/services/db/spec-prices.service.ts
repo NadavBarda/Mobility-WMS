@@ -27,14 +27,6 @@ export class SpecPricesDbService
     this.preparer = this;
   }
 
-  public async saveSpecPricesToDB(specPrices: GetAllPricesAll[]) {
-    try {
-      await this.saveAll(specPrices);
-    } catch (error) {
-      Logger.error('[SpecPrices-DB] Fatal error during spec prices save:', error);
-    }
-  }
-
   public prepare(specPrices: GetAllPricesAll[]): GetAllPricesAll[] {
     const preparedPrices: GetAllPricesAll[] = [];
     const noCompanySymbol = '000';
@@ -50,16 +42,6 @@ export class SpecPricesDbService
     }
 
     return preparedPrices;
-  }
-
-  public async hasSpecPrices(): Promise<boolean> {
-    try {
-      const count = await firstValueFrom(this.dbService.count(this.storeName));
-      return count > 0;
-    } catch (error) {
-      Logger.error('[SpecPrices-DB] Error counting spec prices:', error);
-      return false;
-    }
   }
 
   public getSpecPricesObservable(clientId: string, company: number): Observable<GetAllPricesAll[]> {

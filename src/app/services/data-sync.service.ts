@@ -303,7 +303,7 @@ export class DataSyncService {
       );
 
       if (isSuccessResponse(res) && res.recordset) {
-        await this._debtsDbService.saveDebtsToDB(res.recordset);
+        await this._debtsDbService.saveAll(res.recordset);
       }
     } catch (error) {
       console.error('[DebtsSync] Error saving debts to IndexedDB:', error);
@@ -323,7 +323,7 @@ export class DataSyncService {
 
       if (isSuccessResponse(res) && res.recordset) {
         this._ss.V_AllProducts2CompWithNumOfTimes = res.recordset;
-        await this._specPricesDbService.saveSpecPricesToDB(res.recordset);
+        await this._specPricesDbService.saveAll(res.recordset);
       }
     } catch (error) {
       console.error('Error saving special prices to DB:', error);

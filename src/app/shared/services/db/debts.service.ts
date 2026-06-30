@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { AllDebts } from '@interfaces/SQL-morning-responses';
 import { catchError, firstValueFrom, timeout, throwError, Observable, map } from 'rxjs';
-import { DexieDbService } from './dexie-db.service';
+import { BaseOfflineRepository, IDataPreparer } from './base-offline.repository';
 import { DbStores } from '../../../DB/db-stores.enum';
 import { Logger } from '../../utils/logger';
 
@@ -10,32 +10,19 @@ const NO_COMPANY_SYMBOL = '000';
 @Injectable({
   providedIn: 'root',
 })
-export class DebtsDbService {
-  private dbService = inject(DexieDbService);
+export class DebtsDbService
+  extends BaseOfflineRepository<any, AllDebts>
+  implements IDataPreparer<AllDebts, any>
+{
+  protected override readonly storeName = DbStores.Debts;
+  protected override readonly loggerTag = 'Debts-DB';
 
-  public async saveDebtsToDB(debts: AllDebts[]) {
-    try {
-      const preparedDebts = this.prepareDebts(debts);
-      await this.clearDebtsStore();
-      if (preparedDebts.length > 0) {
-        await firstValueFrom(
-          this.dbService.bulkAdd(DbStores.Debts, preparedDebts).pipe(
-            catchError((err) => {
-              Logger.error('[Debts-DB] Bulk save failed:', err);
-              return throwError(() => err);
-            })
-          )
-        );
-      }
-      Logger.log(
-        `[Debts-DB] Successfully saved ${debts.length} individual debts grouped into ${preparedDebts.length} keys in IndexedDB.`
-      );
-    } catch (error) {
-      Logger.error('[Debts-DB] Fatal error during debts save:', error);
-    }
+  constructor() {
+    super();
+    this.preparer = this;
   }
 
-  private prepareDebts(debts: AllDebts[]): any[] {
+  public prepare(debts: AllDebts[]): any[] {
     const idToDebtsMap = new Map<string, any>();
     for (const d of debts) {
       if (!d.DebtCustCode || !d.DebtDocNum) continue;
@@ -56,19 +43,8 @@ export class DebtsDbService {
     return Array.from(idToDebtsMap.values());
   }
 
-  private async clearDebtsStore(): Promise<void> {
-    await firstValueFrom(
-      this.dbService.clear(DbStores.Debts).pipe(
-        catchError((err) => {
-          Logger.error('[Debts-DB] Failed to clear Debts store:', err);
-          return throwError(() => err);
-        })
-      )
-    );
-  }
-
   public getAllDebts(): Observable<AllDebts[]> {
-    return this.dbService.getAll<any>(DbStores.Debts).pipe(
+    return this.dbService.getAll<any>(this.storeName).pipe(
       map((groupedList) => {
         const flat: AllDebts[] = [];
         for (const item of groupedList) {
@@ -85,7 +61,7 @@ export class DebtsDbService {
 
   public getDebtsByClient(clientId: string, company: number): Observable<AllDebts[]> {
     return this.dbService
-      .getAllByIndex<any>(DbStores.Debts, 'DebtCustCode', IDBKeyRange.only(clientId))
+      .getAllByIndex<any>(this.storeName, 'DebtCustCode', IDBKeyRange.only(clientId))
       .pipe(
         map((groupedList) => {
           const flat: AllDebts[] = [];

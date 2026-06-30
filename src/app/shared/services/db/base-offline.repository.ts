@@ -14,6 +14,7 @@ export interface IOfflineRepository<TModel, TInput = TModel> {
   saveAll(data: TInput[]): Promise<void>;
   getAll(): Promise<TModel[]>;
   getByKey(key: any): Promise<TModel>;
+  isEmpty(): Promise<boolean>;
 }
 
 export abstract class BaseOfflineRepository<TModel, TInput = TModel>
@@ -81,5 +82,15 @@ export abstract class BaseOfflineRepository<TModel, TInput = TModel>
 
   public async getByKey(key: any): Promise<TModel> {
     return firstValueFrom(this.dbService.getByKey<TModel>(this.storeName, key));
+  }
+
+  async isEmpty(): Promise<boolean> {
+    try {
+      const count = await firstValueFrom(this.dbService.count(this.storeName));
+      return count === 0;
+    } catch (error) {
+      Logger.error(`[${this.loggerTag}] Error checking if store is empty:`, error);
+      return true;
+    }
   }
 }
