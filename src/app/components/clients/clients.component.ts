@@ -164,6 +164,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   AllProducts;
   Loading = true;
+  isInitializing = true;
 
   isDevelopment = environment.development;
 
@@ -365,7 +366,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     if (localStorage.getItem('Updating') === null) {
       console.time('⏳ Step 2: IndexedDB cache loading');
-      const AllProductsPricess = localStorage.getItem('AllProductsPricess');
 
       if (this._ss.V_AllProducts2CompWithNumOfTimes === null) {
         const specPrices = await this._specPricesDbService.getAll();
@@ -648,6 +648,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
     if (this.Updating !== 'false') {
       console.timeEnd('⏳ Total ngOnInit Time');
       await this.updateAllLocalStorage();
+      // this.isInitializing = false;
+      // this.Loading = this.dataSyncService.isSyncing$.value;
+      return;
     }
 
     this._alert.handleAlertLogic(msgTypeTypes.afterUpdateLocal);
@@ -764,13 +767,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
     // 	}
     // });
     if (this.Updating === 'false') {
-      console.log('here');
-      console.time('⏳ Step 6: GeneralFunction & Mivza');
       await this.GeneralFunction();
       this.saleService.getMivzaAll();
       console.timeEnd('⏳ Step 6: GeneralFunction & Mivza');
-      this.Loading = false;
-      console.log('✅ [Clients-ngOnInit] Loading finished, page visible');
 
       setTimeout(() => {
         const selectedIndex = this.AllClients.findIndex(
@@ -781,6 +780,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
         }
       }, 100);
     }
+    this.isInitializing = false;
+    this.Loading = this.dataSyncService.isSyncing$.value;
+    console.log('✅ [Clients-ngOnInit] Loading finished, page visible');
     console.timeEnd('⏳ Total ngOnInit Time');
   }
 
@@ -827,7 +829,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
     });
 
     this.dataSyncService.isSyncing$.pipe(takeUntil(this.destroy$)).subscribe((isSyncing) => {
-      this.Loading = isSyncing;
+      this.Loading = isSyncing || this.isInitializing;
     });
   }
 
