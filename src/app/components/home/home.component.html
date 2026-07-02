@@ -1427,6 +1427,16 @@
             </div>
             <div class="main-menu__col-title">עדכן נתונים</div>
           </div>
+          <ng-container *ngIf="_likut.canSeeWUSB">
+            <div class="main-menu__border"></div>
+            <div class="main-menu__col" (click)="initScale()">
+              <div class="main-menu__col-icon image">
+                <img src="/assets/images/burger/icon-settings.svg" alt="icon" />
+              </div>
+              <div class="main-menu__col-title">אתחל משקל</div>
+            </div>
+          </ng-container>
+
           <ng-container *ngIf="isLikutWarehouseActive">
             <div class="main-menu__border"></div>
             <div
@@ -1475,6 +1485,16 @@
             </div>
             <div class="main-menu__col-title">עדכן נתונים</div>
           </div>
+          <ng-container *ngIf="_likut.canSeeWUSB">
+            <div class="main-menu__border"></div>
+            <div class="main-menu__col" (click)="initScale()">
+              <div class="main-menu__col-icon image">
+                <img src="/assets/images/burger/icon-settings.svg" alt="icon" />
+              </div>
+              <div class="main-menu__col-title">אתחל משקל</div>
+            </div>
+          </ng-container>
+
           <div class="main-menu__border"></div>
           <div class="main-menu__row">
             <div class="main-menu__col" (click)="MoveToClients()">

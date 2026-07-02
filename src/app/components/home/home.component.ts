@@ -15,6 +15,8 @@ import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
 import { LikutService, LIKUT_ADMIN_TYPES } from 'src/app/services/likut.service';
+import { ScaleService } from 'src/app/services/scale.service';
+
 import { MatSelectChange } from '@angular/material/select';
 import { AdminTypes, Users } from 'src/app/Interfaces/users';
 import {
@@ -115,6 +117,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
   _likutWarehouse = inject(LikutWarehouseService);
   _locale = inject(LocaleService);
   _dialog = inject(MatDialog);
+  _scale = inject(ScaleService);
 
   private _loading = inject(LoadingService);
   private fb = inject(FormBuilder);
@@ -1441,5 +1444,15 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
         if (!result) return;
         void this._likut.routeToChangWarehouse(result);
       });
+  }
+
+  async initScale() {
+    try {
+      await this._scale.connectWebUsb();
+      alert('משקל חובר בהצלחה');
+    } catch (err: any) {
+      console.error('Error connecting to WebUSB scale:', err);
+      alert('שגיאה בחיבור למשקל: ' + (err?.message || err));
+    }
   }
 }
