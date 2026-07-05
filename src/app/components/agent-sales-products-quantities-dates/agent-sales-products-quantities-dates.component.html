@@ -27,7 +27,11 @@
             *ngIf="First"
             class="header__search-input"
             type="text"
-            [placeholder]="windowWidth > 768 ? 'חפש לפי שם/קוד פריט' : 'חפש'"
+            [placeholder]="
+              windowWidth > 768
+                ? 'חפש לפי שם/קוד פריט (' + (activeListLength$ | async) + ')'
+                : 'חפש'
+            "
             formControlName="SearchProduct"
             id="search-Input"
             style="text-align: center; direction: rtl"
@@ -36,7 +40,11 @@
             *ngIf="Second"
             class="header__search-input"
             type="text"
-            [placeholder]="windowWidth > 768 ? 'חפש לפי שם/קוד לקוח' : 'חפש'"
+            [placeholder]="
+              windowWidth > 768
+                ? 'חפש לפי שם/קוד לקוח (' + (activeListLength$ | async) + ')'
+                : 'חפש'
+            "
             formControlName="SearchClient"
             id="search-Input"
             style="text-align: center; direction: rtl"
