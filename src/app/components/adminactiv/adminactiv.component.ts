@@ -16,6 +16,9 @@ import {
 import { BehaviorSubject, combineLatest, firstValueFrom, map, startWith, take } from 'rxjs';
 import { VisitClient } from 'src/app/Interfaces/SQL-reports-responses';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { MatDialog } from '@angular/material/dialog';
+import { MobilitydashbordMapPopupComponent } from '../mobilitydashbord/mobilitydashbord-map-popup/mobilitydashbord-map-popup.component';
+import { MarkerInfo } from 'src/app/services/marker.service';
 
 type Active = VisitClient & {
   Client_Name: string;
@@ -54,6 +57,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   dbService = inject(NgxIndexedDBService);
+  private dialog = inject(MatDialog);
 
   constructor() {
     super();
@@ -502,5 +506,30 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
     }
 
     return visits;
+  }
+
+  openMapWithVisitMarker(visit: Active, event: Event) {
+    if (!visit.Latitude || !visit.Longitude || visit.Latitude === '0' || visit.Longitude === '0') {
+      return;
+    }
+
+    if (event) {
+      event.stopPropagation();
+    }
+
+    const coordinates: MarkerInfo<any>[] = [
+      {
+        longitude: visit.Longitude,
+        latitude: visit.Latitude,
+        data: {},
+      },
+    ];
+    this.dialog.open(MobilitydashbordMapPopupComponent, {
+      data: { coordinates },
+      panelClass: 'mat-dialog-padding-0',
+      height: '90vh',
+      minWidth: '20vw',
+      width: '100%',
+    });
   }
 }
