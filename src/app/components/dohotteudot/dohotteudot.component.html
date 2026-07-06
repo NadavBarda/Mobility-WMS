@@ -253,7 +253,10 @@
                     <!-- safari bug - tr elements do not support position relative -->
                     <span class="absolute name">{{ ata.Client_Name }}</span>
                     <span class="absolute remark">
-                      <span [style.color]="ata.DocPicName ? '#035ab4' : null">
+                      <span
+                        [style.color]="ata.DocPicName ? 'green' : null"
+                        [style.fontWeight]="ata.DocPicName ? '900' : null"
+                      >
                         מס' <strong>{{ ata.DocDocNum }}</strong>
                       </span>
                       <span *ngIf="hasDocDriver && ata.DocDriver">
