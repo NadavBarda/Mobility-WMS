@@ -9630,7 +9630,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
       opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
 
     if (SortProductsBy && SortProductsBy !== '0') {
-      let sortValue: string | string[] = '';
+      let sortValue: string | string[] = 'ProductId';
 
       switch (SortProductsBy) {
         case '1':
@@ -9651,9 +9651,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
           break;
         case '6':
           sortValue = 'ItemExtra5';
-          break;
-
-        default:
           break;
       }
 
