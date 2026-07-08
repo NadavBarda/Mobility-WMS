@@ -1,6 +1,7 @@
 import { Platform } from '@angular/cdk/platform';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject, map } from 'rxjs';
+import { StoreService } from './store.service';
 
 export const TABLET_RESOLUTION_CUTOFF = 768;
 export const DESKTOP_RESOLUTION_CUTOFF = 1100;
@@ -9,7 +10,9 @@ export const DESKTOP_RESOLUTION_CUTOFF = 1100;
   providedIn: 'root',
 })
 export class DeviceInfoService {
-  constructor(private _platform: Platform) {}
+  storeService = inject(StoreService);
+  private _platform = inject(Platform);
+
   isWebview$ = new BehaviorSubject(navigator.userAgent && navigator.userAgent.includes('wv'));
   isSamsungBrowser$ = new BehaviorSubject(
     navigator.userAgent && navigator.userAgent.includes('SamsungBrowser')
@@ -27,23 +30,37 @@ export class DeviceInfoService {
   isNotTabletResolution$ = this.isTabletAndUpResolution$.pipe(map((bool) => !bool));
   isNotDesktopResolution$ = this.isDesktopResolution$.pipe(map((bool) => !bool));
 
-  getCoordinates(): Promise<{ latitude: string; longitude: string }> {
-    return new Promise((resolve) => {
-      if (typeof navigator !== 'undefined' && navigator?.geolocation?.getCurrentPosition) {
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            resolve({
-              latitude: String(position.coords.latitude),
-              longitude: String(position.coords.longitude),
-            });
-          },
-          () => {
-            resolve({ latitude: '0', longitude: '0' });
-          }
-        );
-      } else {
-        resolve({ latitude: '0', longitude: '0' });
-      }
+  async getCoordinates(): Promise<{ latitude: string; longitude: string }> {
+    const fallback = { latitude: '0', longitude: '0' };
+
+    if (!this.shouldGetGPS()) {
+      return fallback;
+    }
+
+    try {
+      const position = await this.fetchCurrentPosition();
+      return {
+        latitude: String(position.coords.latitude),
+        longitude: String(position.coords.longitude),
+      };
+    } catch (error) {
+      return fallback;
+    }
+  }
+
+  shouldGetGPS(): boolean {
+    return (
+      typeof navigator !== 'undefined' &&
+      navigator?.geolocation?.getCurrentPosition &&
+      this.storeService.CustomerInformation.SendCoordinates === '1'
+    );
+  }
+
+  private fetchCurrentPosition(): Promise<GeolocationPosition> {
+    return new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject);
     });
   }
+
+  // standCordinate
 }
