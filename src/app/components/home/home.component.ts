@@ -86,6 +86,7 @@ import { ScanDialogComponent } from '@components/scan-dialog/scan-dialog.compone
 import { Time } from 'src/app/Utility/constants';
 import { WarehouseDialogComponent } from '@components/warehouse-dialog/warehouse-dialog.component';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { PodToAgentComponent } from '../../features/distribution/pod-to-agent/components/pod-to-agent/pod-to-agent.component';
 
 type SubAppNavigation = (
   | LikutNavigation
@@ -1454,5 +1455,14 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
       console.error('Error connecting to WebUSB scale:', err);
       alert('שגיאה בחיבור למשקל: ' + (err?.message || err));
     }
+  }
+
+  openPodToAgentPopup() {
+    this.dialog.open(PodToAgentComponent, {
+      width: '95%',
+      maxWidth: '1400px',
+      height: '90%',
+      direction: 'rtl',
+    });
   }
 }

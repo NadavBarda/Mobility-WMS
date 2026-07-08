@@ -1,0 +1,31 @@
+<div class="pod-dialog-container" dir="rtl">
+  <header class="dialog-header">
+    <h2>אישור מסירה לסוכן</h2>
+    <button class="close-btn" mat-dialog-close>×</button>
+  </header>
+
+  <div class="dialog-content">
+    <!-- Loading State -->
+    <div class="loading-container" *ngIf="loading$ | async">
+      <mat-progress-bar mode="indeterminate" class="loading-bar"></mat-progress-bar>
+      <span class="loading-text">טוען נתונים...</span>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-container" *ngIf="error$ | async as errorMessage">
+      <div class="error-card">
+        <span class="error-icon">⚠️</span>
+        <p class="error-message">{{ errorMessage }}</p>
+      </div>
+    </div>
+
+    <!-- Table View -->
+    <div class="table-card" [class.table-disabled]="loading$ | async" *ngIf="!(error$ | async)">
+      <app-tabulator-table
+        [tableData]="(podData$ | async) || []"
+        [columnNames]="columnNames"
+        [height]="'600px'"
+      ></app-tabulator-table>
+    </div>
+  </div>
+</div>

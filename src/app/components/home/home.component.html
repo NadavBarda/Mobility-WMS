@@ -176,6 +176,17 @@
 
                 <div
                   class="menu__item"
+                  (keydown.enter)="openPodToAgentPopup()"
+                  (click)="openPodToAgentPopup()"
+                  tabindex="0"
+                  role="button"
+                >
+                  <img src="/assets/images/reports.svg" alt="mobility" />
+                  <div class="menu__item-text">אישור מסירה לסוכן</div>
+                </div>
+
+                <div
+                  class="menu__item"
                   *ngIf="Admin?.includes('migvan')"
                   [routerLink]="['/prod-for-client']"
                   tabindex="0"
