@@ -30,24 +30,22 @@ export class DeviceInfoService {
   isNotTabletResolution$ = this.isTabletAndUpResolution$.pipe(map((bool) => !bool));
   isNotDesktopResolution$ = this.isDesktopResolution$.pipe(map((bool) => !bool));
 
-  getCoordinates(): Promise<{ latitude: string; longitude: string }> {
-    return new Promise((resolve) => {
-      if (this.shouldGetGPS()) {
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            resolve({
-              latitude: String(position.coords.latitude),
-              longitude: String(position.coords.longitude),
-            });
-          },
-          () => {
-            resolve({ latitude: '0', longitude: '0' });
-          }
-        );
-      } else {
-        resolve({ latitude: '0', longitude: '0' });
-      }
-    });
+  async getCoordinates(): Promise<{ latitude: string; longitude: string }> {
+    const fallback = { latitude: '0', longitude: '0' };
+
+    if (!this.shouldGetGPS()) {
+      return fallback;
+    }
+
+    try {
+      const position = await this.fetchCurrentPosition();
+      return {
+        latitude: String(position.coords.latitude),
+        longitude: String(position.coords.longitude),
+      };
+    } catch (error) {
+      return fallback;
+    }
   }
 
   shouldGetGPS(): boolean {
@@ -56,6 +54,12 @@ export class DeviceInfoService {
       navigator?.geolocation?.getCurrentPosition &&
       this.storeService.CustomerInformation.SendCoordinates === '1'
     );
+  }
+
+  private fetchCurrentPosition(): Promise<GeolocationPosition> {
+    return new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject);
+    });
   }
 
   // standCordinate
