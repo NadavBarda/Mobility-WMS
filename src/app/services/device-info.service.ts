@@ -1,6 +1,7 @@
 import { Platform } from '@angular/cdk/platform';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject, map } from 'rxjs';
+import { StoreService } from './store.service';
 
 export const TABLET_RESOLUTION_CUTOFF = 768;
 export const DESKTOP_RESOLUTION_CUTOFF = 1100;
@@ -9,7 +10,9 @@ export const DESKTOP_RESOLUTION_CUTOFF = 1100;
   providedIn: 'root',
 })
 export class DeviceInfoService {
-  constructor(private _platform: Platform) {}
+  storeService = inject(StoreService);
+  private _platform = inject(Platform);
+
   isWebview$ = new BehaviorSubject(navigator.userAgent && navigator.userAgent.includes('wv'));
   isSamsungBrowser$ = new BehaviorSubject(
     navigator.userAgent && navigator.userAgent.includes('SamsungBrowser')
@@ -29,7 +32,7 @@ export class DeviceInfoService {
 
   getCoordinates(): Promise<{ latitude: string; longitude: string }> {
     return new Promise((resolve) => {
-      if (typeof navigator !== 'undefined' && navigator?.geolocation?.getCurrentPosition) {
+      if (this.shouldGetGPS()) {
         navigator.geolocation.getCurrentPosition(
           (position) => {
             resolve({
@@ -46,4 +49,14 @@ export class DeviceInfoService {
       }
     });
   }
+
+  shouldGetGPS(): boolean {
+    return (
+      typeof navigator !== 'undefined' &&
+      navigator?.geolocation?.getCurrentPosition &&
+      this.storeService.CustomerInformation.SendCoordinates === '1'
+    );
+  }
+
+  // standCordinate
 }
