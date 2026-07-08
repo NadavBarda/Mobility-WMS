@@ -1,6 +1,6 @@
 <div class="pod-dialog-container" dir="rtl">
   <header class="dialog-header">
-    <h2>אישור מסירה לסוכן</h2>
+    <h2>תעודות לאספקה</h2>
     <button class="close-btn" mat-dialog-close>×</button>
   </header>
 
@@ -24,8 +24,13 @@
       <app-tabulator-table
         [tableData]="(podData$ | async) || []"
         [columnNames]="columnNames"
-        [height]="'600px'"
+        [layout]="'fitData'"
       ></app-tabulator-table>
+    </div>
+
+    <!-- Mobile Card View -->
+    <div class="card-list-view" [class.list-disabled]="loading$ | async" *ngIf="!(error$ | async)">
+      <app-pod-card [item]="item" *ngFor="let item of (podData$ | async) || []"></app-pod-card>
     </div>
   </div>
 </div>

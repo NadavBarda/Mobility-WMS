@@ -1,0 +1,67 @@
+.pod-card {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+  padding: 1rem;
+  border-right: 4px solid var(--main-color, #3f51b5);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .card-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+
+  .row-header {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #1a202c;
+    border-bottom: 1px dashed #e2e8f0;
+    padding-bottom: 0.4rem;
+  }
+
+  .row-details {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    font-size: 0.95rem;
+    color: #4a5568;
+
+    .detail-item {
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .client-info {
+      font-weight: 500;
+      color: #2d3748;
+    }
+
+    .location-info {
+      font-size: 0.9rem;
+      color: #718096;
+    }
+  }
+
+  .row-footer {
+    font-size: 0.9rem;
+    color: #718096;
+    background: #f7fafc;
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    margin-top: 0.2rem;
+    display: inline-flex;
+    width: fit-content;
+    align-self: flex-start;
+    font-weight: 500;
+  }
+}

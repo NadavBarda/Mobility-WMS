@@ -1459,10 +1459,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
   openPodToAgentPopup() {
     this.dialog.open(PodToAgentComponent, {
-      width: '95%',
-      maxWidth: '1400px',
-      height: '90%',
       direction: 'rtl',
+      panelClass: 'pod-to-agent-dialog',
     });
   }
 }

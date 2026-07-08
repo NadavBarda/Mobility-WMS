@@ -5,6 +5,8 @@
   direction: rtl;
   padding: 1rem;
   border-radius: 12px;
+  max-height: 90vh;
+  box-sizing: border-box;
 
   .dialog-header {
     display: flex;
@@ -43,6 +45,7 @@
     flex-direction: column;
     gap: 1rem;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .loading-container {
@@ -110,6 +113,27 @@
     &.table-disabled {
       opacity: 0.6;
       pointer-events: none;
+    }
+  }
+
+  .card-list-view {
+    display: none;
+    flex-direction: column;
+    gap: 0.85rem;
+
+    &.list-disabled {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .table-card {
+      display: none;
+    }
+
+    .card-list-view {
+      display: flex;
     }
   }
 }

@@ -10,6 +10,7 @@ import { SideBarComponent } from '../../../../../shared/components/side-bar/side
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { StoreService } from '@services/store.service';
 import { MatDialogModule } from '@angular/material/dialog';
+import { PodCardComponent } from '../pod-card/pod-card.component';
 
 @Component({
   selector: 'app-pod-to-agent',
@@ -20,6 +21,7 @@ import { MatDialogModule } from '@angular/material/dialog';
     SideBarComponent,
     MatProgressBarModule,
     MatDialogModule,
+    PodCardComponent,
   ],
   templateUrl: './pod-to-agent.component.html',
   styleUrls: ['./pod-to-agent.component.scss'],
