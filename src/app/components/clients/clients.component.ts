@@ -140,15 +140,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
   private dataSyncService = inject(DataSyncService);
 
   constructor() {
-    console.log('🏗️ [ClientsComponent] Constructor starting');
     (window as any).dummyClientsComponent = {
       message: 'ClientsComponent constructed successfully',
       timestamp: new Date().toISOString(),
       instance: this,
     };
-    console.log(
-      '🏗️ [ClientsComponent] Constructor finished, dummy object exposed on window.dummyClientsComponent'
-    );
   }
 
   readonly form = this.fb.group({
@@ -322,9 +318,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
   readonly arrowDown = icons['arrow-down'];
 
   async ngOnInit() {
-    console.log('🏁 [Clients-ngOnInit] start ngOnInit');
-    console.time('⏳ Total ngOnInit Time');
-
     this.initListeners();
 
     if (this._ss.CompanyNum === null) {
@@ -344,7 +337,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     this.clientRemarks = structuredClone(this._ss.clientRemarks);
 
-    console.time('⏳ Step 1: Services refresh');
     this._receipts.refreshReceiptsParameters();
     this._dohot.resetAll();
     this._docMin.refresh();
@@ -354,7 +346,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
     this.hasMinDocTeuda = this._docMin.hasMinDocTeuda;
 
     this.online = window.navigator.onLine;
-    console.timeEnd('⏳ Step 1: Services refresh');
 
     if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) {
       this.router.navigate(['login']);
@@ -365,8 +356,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
     this._user.initiateUserLoggedStatusCheck();
 
     if (localStorage.getItem('Updating') === null) {
-      console.time('⏳ Step 2: IndexedDB cache loading');
-
       if (this._ss.V_AllProducts2CompWithNumOfTimes === null) {
         const specPrices = await this._specPricesDbService.getAll();
         if (specPrices.length > 0) {
@@ -407,12 +396,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
         this._ss.Mehironim = JSON.parse(decompress(ls4));
       }
 
-      console.time('⏳ Step 3: Loading products list');
       await this._productsDbService.ensureProductsLoaded(this.router, this._ss);
       this.AllProducts = this._ss.AllProductsFromLocalStorage;
       this.AllProductsSearch = this.AllProducts;
-      console.timeEnd('⏳ Step 3: Loading products list');
-      console.timeEnd('⏳ Step 2: IndexedDB cache loading');
     }
 
     const isEmpty = await this._docTypesDbService.isEmpty();
@@ -524,9 +510,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
-    console.time('⏳ Step 4: Fetch Clients from local DB');
     const clientData = await firstValueFrom(this._client.getAllClientsFromDB());
-    console.timeEnd('⏳ Step 4: Fetch Clients from local DB');
 
     if (!clientData) {
       alert('אנא עדכן נתונים');
@@ -615,8 +599,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
           (cityCounter[this.AllClientsSearch[x].CustCity] || 0) + 1;
       }
     }
-
-    console.log(this.AllClientsSearch);
 
     this.CustCitySearch = this.CustCity = Object.entries(cityCounter)
       .sort((a, b) => b[1] - a[1])
@@ -769,7 +751,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
     if (this.Updating === 'false') {
       await this.GeneralFunction();
       this.saleService.getMivzaAll();
-      console.timeEnd('⏳ Step 6: GeneralFunction & Mivza');
 
       setTimeout(() => {
         const selectedIndex = this.AllClients.findIndex(
@@ -782,8 +763,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
     }
     this.isInitializing = false;
     this.Loading = this.dataSyncService.isSyncing$.value;
-    console.log('✅ [Clients-ngOnInit] Loading finished, page visible');
-    console.timeEnd('⏳ Total ngOnInit Time');
   }
 
   private initializeAllClients(): void {

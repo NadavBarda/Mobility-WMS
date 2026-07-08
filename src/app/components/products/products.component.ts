@@ -1700,6 +1700,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
               this.AllProductsSearch[z].ShowPrice = this.AllProductsSearch[z].Price;
             }
 
+            this.handleSortProducts();
             this.AllProducts = this.AllProductsSearch;
 
             this.filterOnlyRelevantGroups();
@@ -1916,6 +1917,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 this.ChoosenSection = 'נקנו לאחרונה';
                 this.LastBoughtOn = true;
 
+                this.handleSortProducts();
                 this.AllProducts = this.SaveSectionSearch;
 
                 if (this.HasMainGroup !== '1') {
@@ -1928,6 +1930,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                   );
                 }
               } else {
+                this.handleSortProducts();
                 this.AllProducts = this.AllProductsSearch;
 
                 if (this.HasMahlakotMain !== 1) {
@@ -1940,6 +1943,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                   this.AllProductsSearch[x].qt = 0;
                 }
               }
+              this.handleSortProducts();
               this.AllProducts = this.AllProductsSearch;
 
               if (this.HasMahlakotMain !== 1) {
@@ -2228,6 +2232,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
           this.ChoosenSection = 'נקנו לאחרונה';
           this.LastBoughtOn = true;
 
+          this.handleSortProducts();
           this.AllProducts = this.SaveSectionSearch;
 
           if (this.HasMainGroup !== '1') {
@@ -2236,6 +2241,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
             this.Groups = this.GroupsSearch.filter((group) => saveSectionSet.has(group.GroupId));
           }
         } else {
+          this.handleSortProducts();
           this.AllProducts = this.AllProductsSearch;
 
           if (this.HasMahlakotMain !== 1) {
@@ -2249,6 +2255,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
             this.AllProductsSearch[x].qt = 0;
           }
         }
+        this.handleSortProducts();
         this.AllProducts = this.AllProductsSearch;
 
         if (this.HasMahlakotMain !== 1) {
@@ -2273,6 +2280,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
         this.postOnInitFunctions();
       }, 200);
     } else {
+      this.handleSortProducts();
       this.AllProducts = this.AllProductsSearch;
 
       this.isLoadingPopupOpen = false;
@@ -9663,7 +9671,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
               );
         }
 
-        return Intl.Collator('he-il', opt).compare(a[sortValue as string], b[sortValue as string]);
+        let valA =
+          sortValue === 'DefaultOrderBY'
+            ? a['DefaultOrderBY'] ?? a['DefaultOrderBy']
+            : a[sortValue as string];
+        let valB =
+          sortValue === 'DefaultOrderBY'
+            ? b['DefaultOrderBY'] ?? b['DefaultOrderBy']
+            : b[sortValue as string];
+        valA = valA !== undefined && valA !== null ? String(valA) : '';
+        valB = valB !== undefined && valB !== null ? String(valB) : '';
+
+        return Intl.Collator('he-il', opt).compare(valA, valB);
       };
 
       if (this.AllProducts) {
