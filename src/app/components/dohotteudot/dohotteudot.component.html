@@ -192,7 +192,13 @@
                     {{ ata.DocTypeName }}
                   </td>
                   <td class="report-table__table-body-name" dir="ltr">{{ ata.DocRemark }}</td>
-                  <td class="report-table__table-body-name">{{ ata.DocDocNum }}</td>
+                  <td
+                    class="report-table__table-body-name"
+                    [style.fontWeight]="ata.DocPicName ? '900' : null"
+                    [style.color]="ata.DocPicName ? 'green' : null"
+                  >
+                    {{ ata.DocDocNum }}
+                  </td>
                   <!-- <span class="absolute name">{{ata.Client_Name}}</span> -->
                   <!-- <span class="absolute remark">{{ata.DocRemark}}</span> -->
                 </tr>
@@ -247,7 +253,10 @@
                     <!-- safari bug - tr elements do not support position relative -->
                     <span class="absolute name">{{ ata.Client_Name }}</span>
                     <span class="absolute remark">
-                      <span>
+                      <span
+                        [style.color]="ata.DocPicName ? 'green' : null"
+                        [style.fontWeight]="ata.DocPicName ? '900' : null"
+                      >
                         מס' <strong>{{ ata.DocDocNum }}</strong>
                       </span>
                       <span *ngIf="hasDocDriver && ata.DocDriver">

@@ -884,24 +884,18 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     }
   }
 
-  handleScaleClick(line: any) {
+  async handleScaleClick(line: any) {
+    if (this._likut.canSeeWUSB) {
+      const connected = await this.ensureUsbScaleConnected();
+      if (connected) {
+        this.addWeightScan(line, this._scaleService.weight$.value);
+      }
+      return;
+    }
+
     this._scaleService.getWeight().subscribe({
       next: (res: { weight: number }) => {
-        try {
-          this._likutScan.addCustomBarcodeScan({
-            task: line.likut,
-            quantity: res.weight,
-            source: scanHistoryOriginSource.popupScreen_Manual,
-            barcode: '',
-          });
-          this._bottomPopup.show('השקילה נקלטה בהצלחה', { options: { duration: 2000 } });
-          this._audio.playAudio('scan-found');
-        } catch (e: any) {
-          this._audio.playAudio('scan-not-found');
-          this._alert.customAlertConfirmWithoutCancel(
-            e?.message || 'לא התקבלה שקילה עקב תקלה פנימית'
-          );
-        }
+        this.addWeightScan(line, res.weight);
       },
       error: () => {
         this._alert.customAlertConfirmWithoutCancel(
@@ -910,6 +904,43 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
         this._audio.playAudio('scan-not-found');
       },
     });
+  }
+
+  private async ensureUsbScaleConnected(): Promise<boolean> {
+    if (this._scaleService.isConnected$.value) {
+      return true;
+    }
+    const confirmed = await this._alert.customConfirmAlert(
+      'המשקל אינו מחובר. האם ברצונך לחבר אותו כעת?'
+    );
+    if (!confirmed) {
+      return false;
+    }
+    try {
+      await this._scaleService.connectWebUsb();
+      this._bottomPopup.show('משקל חובר בהצלחה', { options: { duration: 2000 } });
+      return true;
+    } catch (err: any) {
+      this._audio.playAudio('scan-not-found');
+      this._alert.customAlertConfirmWithoutCancel('שגיאה בחיבור למשקל: ' + (err?.message || err));
+      return false;
+    }
+  }
+
+  private addWeightScan(line: any, weight: number) {
+    try {
+      this._likutScan.addCustomBarcodeScan({
+        task: line.likut,
+        quantity: weight,
+        source: scanHistoryOriginSource.popupScreen_Manual,
+        barcode: '',
+      });
+      this._bottomPopup.show('השקילה נקלטה בהצלחה', { options: { duration: 2000 } });
+      this._audio.playAudio('scan-found');
+    } catch (e: any) {
+      this._audio.playAudio('scan-not-found');
+      this._alert.customAlertConfirmWithoutCancel(e?.message || 'לא התקבלה שקילה עקב תקלה פנימית');
+    }
   }
 
   ngOnDestroy() {

@@ -432,6 +432,7 @@ export type TeudotHistoryResponse = {
   Company: number;
   DocTypeName: string;
   DocDriver?: string;
+  DocPicName?: string;
 };
 
 export type VanSalePrintHistory = {

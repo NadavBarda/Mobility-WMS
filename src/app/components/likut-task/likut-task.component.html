@@ -518,7 +518,7 @@
                             aria-label="scale"
                             tabindex="-1"
                             class="product-line-left-column-down-button"
-                            *ngIf="_likut.canSeeW8"
+                            *ngIf="_likut.canSeeW8 || _likut.canSeeWUSB"
                             (click)="handleScaleClick(line)"
                           >
                             <img src="/assets/images/item/scale.png" alt="scale" />
@@ -691,7 +691,7 @@
                             aria-label="scale"
                             tabindex="-1"
                             class="product-line-left-column-down-button"
-                            *ngIf="_likut.canSeeW8"
+                            *ngIf="_likut.canSeeW8 || _likut.canSeeWUSB"
                             (click)="handleScaleClick(line)"
                           >
                             <img

@@ -122,6 +122,7 @@ export class LikutService {
 
   canSeeW8: boolean = false;
   productsService = inject(ProductsDbService);
+  canSeeWUSB = false;
   constructor() {
     this.handleLikutInit();
   }
@@ -369,6 +370,10 @@ export class LikutService {
     }
     if (lowerCaseAdmin.includes('w8')) {
       this.canSeeW8 = true;
+    }
+    if (lowerCaseAdmin.includes('wusb')) {
+      console.log('can see wusb');
+      this.canSeeWUSB = true;
     }
   }
 
