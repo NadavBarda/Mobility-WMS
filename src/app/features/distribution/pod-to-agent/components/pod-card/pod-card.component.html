@@ -2,6 +2,7 @@
   <!-- Row 1: DocTypeName-docnum -->
   <div class="card-row row-header">
     <span class="doc-type-num">{{ docTypeNumberString }}</span>
+    <span *ngIf="item.PODStatus === '1'" class="status-sticker delivered">סופק</span>
   </div>
 
   <!-- Row 2: clientId-clientName & city-address -->

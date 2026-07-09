@@ -9,4 +9,5 @@ export interface PodToAgentResult {
   PODDate: string;
   UserName: string;
   AgentCodeID: string;
+  PODStatus: '0' | '1';
 }

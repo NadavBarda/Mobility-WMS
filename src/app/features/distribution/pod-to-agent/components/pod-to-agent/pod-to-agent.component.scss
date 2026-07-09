@@ -8,6 +8,23 @@
   max-height: 90vh;
   box-sizing: border-box;
 
+  ::ng-deep .status-sticker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 20px;
+    line-height: 1;
+
+    &.delivered {
+      background-color: #def7ec;
+      color: #03543f;
+      border: 1px solid #b2f5ea;
+    }
+  }
+
   .dialog-header {
     display: flex;
     justify-content: space-between;

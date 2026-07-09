@@ -16,6 +16,12 @@ export class PodToAgentService {
     const server = this.storeService.CustomerInformation?.CustServer || '';
     return this.http
       .get<{ recordset: PodToAgentResult[] }>(`${server}/mobil/user/podtoagent/${agentId}`)
-      .pipe(map((response) => response.recordset || []));
+      .pipe(map((response) => this.findPodWithStatus(response.recordset || [])));
+  }
+
+  findPodWithStatus(arr: PodToAgentResult[], status: string = '1') {
+    const list = arr.filter((item) => item.PODStatus === status);
+    console.log(list);
+    return arr;
   }
 }
