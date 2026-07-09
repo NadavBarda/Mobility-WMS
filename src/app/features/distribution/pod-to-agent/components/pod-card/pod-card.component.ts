@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PodToAgentResult } from '@interfaces/pod-to-agent';
 
@@ -9,8 +9,15 @@ import { PodToAgentResult } from '@interfaces/pod-to-agent';
   templateUrl: './pod-card.component.html',
   styleUrls: ['./pod-card.component.scss'],
 })
-export class PodCardComponent {
+export class PodCardComponent implements OnInit {
   @Input() item!: PodToAgentResult;
+
+  podStatusMessage: string = '';
+
+  ngOnInit(): void {
+    this.podStatusMessage = this.item.PODStatus === '1' ? 'סופק' : 'לא סופק';
+  }
+
   get docTypeNumberString(): string {
     let res = '';
     if (this.item.DocTypeName) res += this.item.DocTypeName;

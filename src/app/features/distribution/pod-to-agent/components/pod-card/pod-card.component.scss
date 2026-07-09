@@ -1,4 +1,7 @@
+@use "../../../../../../mixins" as *;
+
 .pod-card {
+  position: relative;
   background: white;
   border-radius: 10px;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
@@ -8,6 +11,21 @@
   flex-direction: column;
   gap: 0.6rem;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  .status {
+    font-size: 12px;
+    font-weight: 900;
+    padding: 4px 8px;
+    color: var(--valid-color);
+    background-color: rgba(56, 216, 139, 0.15);
+    white-space: nowrap;
+    border-radius: 4px;
+
+    &.not-delivered {
+      color: var(--invalid-color);
+      background-color: rgba(239, 68, 68, 0.15);
+    }
+  }
 
   &:hover {
     transform: translateY(-2px);
@@ -73,15 +91,22 @@
   }
 
   .row-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     font-size: 0.9rem;
     color: #718096;
-    background: #f7fafc;
+    background: #fafafa;
     padding: 0.4rem 0.6rem;
     border-radius: 6px;
     margin-top: 0.2rem;
-    display: inline-flex;
-    width: fit-content;
-    align-self: flex-start;
+    width: 100%;
+    box-sizing: border-box;
     font-weight: 500;
+  }
+  .user-name {
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    background-color: white;
   }
 }

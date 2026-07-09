@@ -1,8 +1,7 @@
-<div class="pod-card">
+<div class="pod-card" [class.has-status]="item.PODStatus === '1' || item.PODStatus === '0'">
   <!-- Row 1: DocTypeName-docnum -->
   <div class="card-row row-header">
     <span class="doc-type-num">{{ docTypeNumberString }}</span>
-    <span *ngIf="item.PODStatus === '1'" class="status-sticker delivered">סופק</span>
   </div>
 
   <!-- Row 2: clientId-clientName & city-address -->
@@ -18,5 +17,6 @@
   <!-- Row 3: UserName -->
   <div class="card-row row-footer">
     <span class="user-name">{{ item.UserName }}</span>
+    <span class="status delivered" *ngIf="podStatusMessage.length > 0">{{ podStatusMessage }}</span>
   </div>
 </div>

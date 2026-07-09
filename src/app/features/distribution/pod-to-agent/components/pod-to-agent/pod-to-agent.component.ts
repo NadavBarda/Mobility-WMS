@@ -41,7 +41,10 @@ export class PodToAgentComponent implements OnInit {
         const val = cell.getValue();
         if (val === '1') {
           return '<span class="status-sticker delivered">סופק</span>';
+        } else if (val === '0') {
+          return '<span class="status-sticker not-delivered">לא סופק</span>';
         }
+
         return '';
       },
     },

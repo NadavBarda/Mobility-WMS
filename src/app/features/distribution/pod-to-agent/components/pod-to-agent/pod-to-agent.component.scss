@@ -1,3 +1,5 @@
+@use "../../../../../../mixins" as *;
+
 .pod-dialog-container {
   display: flex;
   flex-direction: column;
@@ -7,6 +9,10 @@
   border-radius: 12px;
   max-height: 90vh;
   box-sizing: border-box;
+
+  ::ng-deep .text-over {
+    @include text-over;
+  }
 
   ::ng-deep .status-sticker {
     display: inline-flex;
