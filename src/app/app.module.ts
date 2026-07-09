@@ -242,6 +242,7 @@ import { OfflineImagePipe } from './Pipes/offline-image.pipe';
 import { EmailShirionPopupComponent } from './components/email-shirion-popup/email-shirion-popup.component';
 import { StockPopupComponent } from './components/stock-popup/stock-popup.component';
 import { AlertDialogImageComponent } from './components/alert-dialog-image/alert-dialog-image.component';
+import { PodToAgentComponent } from './features/distribution/pod-to-agent/components/pod-to-agent/pod-to-agent.component';
 
 @NgModule({
   declarations: [
@@ -489,6 +490,7 @@ import { AlertDialogImageComponent } from './components/alert-dialog-image/alert
     SideBarComponent,
     NgxIndexedDBModule.forRoot(dbConfig),
     StockPopupComponent,
+    PodToAgentComponent,
   ],
   providers: [
     {
