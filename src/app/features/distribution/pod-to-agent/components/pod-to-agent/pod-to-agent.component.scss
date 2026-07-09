@@ -29,6 +29,12 @@
       color: #03543f;
       border: 1px solid #b2f5ea;
     }
+
+    &.not-delivered {
+      background-color: #fee2e2;
+      color: #7f1d1d;
+      border: 1px solid #fecaca;
+    }
   }
 
   .dialog-header {
