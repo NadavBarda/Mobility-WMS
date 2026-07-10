@@ -1,10 +1,10 @@
-@use 'variables' as *;
-@use 'mixins' as *;
+@use "variables" as *;
+@use "mixins" as *;
 
 // material 14
 
 .override-bidi .mat-option-text {
-	unicode-bidi: isolate-override;
+  unicode-bidi: isolate-override;
 }
 .mat-checkbox-checked:not(.mat-checkbox-disabled).mat-primary .mat-ripple-element,
 .mat-checkbox:active:not(.mat-checkbox-disabled).mat-primary .mat-ripple-element,
@@ -14,80 +14,87 @@
 .mat-mini-fab.mat-primary,
 .mat-checkbox-indeterminate.mat-primary .mat-checkbox-background,
 .mat-checkbox-checked.mat-primary .mat-checkbox-background {
-	background: $main-color !important;
+  background: $main-color !important;
 }
 .cdk-describedby-message-container {
-	direction: rtl;
+  direction: rtl;
 }
 
 .mat-icon-button {
-	font-family: 'Material Icons' !important;
+  font-family: "Material Icons" !important;
 }
 
 .mat-button-toggle-appearance-standard {
-	background: var(--main-color);
-	color: var(--secondary-color);
+  background: var(--main-color);
+  color: var(--secondary-color);
 }
 
 mat-form-field.bold-placeholder input {
-	font-weight: 700 !important;
+  font-weight: 700 !important;
 }
 
 .mat-tab-label.flex-1 {
-	flex: 1;
-	&.text-2xl {
-		font-size: 1.5rem; /* 24px */
-		line-height: 2rem; /* 32px */
-	}
+  flex: 1;
+  &.text-2xl {
+    font-size: 1.5rem; /* 24px */
+    line-height: 2rem; /* 32px */
+  }
 }
 
 snack-bar-container.snack-bar {
-	background: $main-color;
-	color: var(--secondary-color, white);
+  background: $main-color;
+  color: var(--secondary-color, white);
 
-	& button {
-		color: var(--secondary-color, white);
-	}
+  & button {
+    color: var(--secondary-color, white);
+  }
 }
 
 .mat-tooltip {
-	&.multiline-tooltip {
-		white-space: pre-line;
-	}
-	&.bigger-font-tooltip {
-		font-size: 17px;
-		line-height: 26px;
-	}
+  &.multiline-tooltip {
+    white-space: pre-line;
+  }
+  &.bigger-font-tooltip {
+    font-size: 17px;
+    line-height: 26px;
+  }
 }
 
 .overflow-text {
-	overflow: hidden;
-	text-overflow: ellipsis;
+  overflow: hidden;
+  text-overflow: ellipsis;
 
-	& span {
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
+  & span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 .mat-dialog-padding-0 {
-	& mat-dialog-container {
-		padding: 0;
-	}
+  & mat-dialog-container {
+    padding: 0;
+  }
+}
+
+.pod-to-agent-dialog {
+  & mat-dialog-container,
+  & .mat-mdc-dialog-container {
+    padding: 8px !important;
+  }
 }
 
 .mat-form-field {
-	&.no-top-padding {
-		& .mat-form-field-flex {
-			padding-top: 0;
-			& .mat-select-arrow-wrapper {
-				transform: unset;
-			}
-		}
-	}
-	&.background-white {
-		& .mat-form-field-flex {
-			background: white;
-		}
-	}
+  &.no-top-padding {
+    & .mat-form-field-flex {
+      padding-top: 0;
+      & .mat-select-arrow-wrapper {
+        transform: unset;
+      }
+    }
+  }
+  &.background-white {
+    & .mat-form-field-flex {
+      background: white;
+    }
+  }
 }
