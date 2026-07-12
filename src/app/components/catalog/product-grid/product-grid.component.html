@@ -1,0 +1,64 @@
+<div class="catalog-container">
+  <header class="catalog-header">
+    <div class="header-left">
+      <h1>Items Catalog</h1>
+      <p class="subtitle">Responsive dense view of all products</p>
+    </div>
+    <div class="header-right">
+      <span class="product-count" *ngIf="!isLoading">{{ products.length }} items</span>
+    </div>
+  </header>
+
+  <!-- Loading Skeletons -->
+  <div class="grid-layout" *ngIf="isLoading">
+    <div class="product-card skeleton" *ngFor="let item of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]">
+      <div class="image-wrapper skeleton-shimmer"></div>
+      <div class="card-details">
+        <div class="skeleton-line short skeleton-shimmer"></div>
+        <div class="skeleton-line long skeleton-shimmer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Grid View with CDK Virtual Scroll (Chunked Rows) -->
+  <cdk-virtual-scroll-viewport *ngIf="!isLoading" itemSize="280" class="viewport-scroll">
+    <div class="grid-row" *cdkVirtualFor="let row of productRows; trackBy: trackByRowIndex">
+      <div
+        class="product-card"
+        *ngFor="let product of row; trackBy: trackByProductId"
+        (click)="openUploadModal(product)"
+      >
+        <div class="image-wrapper">
+          <img
+            [src]="getProductImageUrl(product)"
+            [alt]="product.Product_Name"
+            (error)="handleImageError($event)"
+            loading="lazy"
+          />
+          <div class="card-overlay">
+            <span class="action-badge">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="2"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
+                />
+              </svg>
+              Upload Image
+            </span>
+          </div>
+        </div>
+        <div class="card-details">
+          <span class="product-id">{{ product.ProductId }}</span>
+          <h3 class="product-title" [title]="product.Product_Name">{{ product.Product_Name }}</h3>
+        </div>
+      </div>
+    </div>
+  </cdk-virtual-scroll-viewport>
+</div>

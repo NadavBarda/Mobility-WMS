@@ -501,6 +501,14 @@ const routes: Routes = [
     canActivate: [CanEnterPageGuard],
     title: `${HOST} - Products`,
   },
+  {
+    path: 'catalog',
+    loadComponent: () =>
+      import('./components/catalog/product-grid/product-grid.component').then(
+        (m) => m.ProductGridComponent
+      ),
+    title: `${HOST} - Items Catalog`,
+  },
 
   //r
   {
