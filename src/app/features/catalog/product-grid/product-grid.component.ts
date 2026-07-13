@@ -11,11 +11,12 @@ import { compress, decompress } from 'lz-string';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 
 import { SideBarComponent } from 'src/app/shared/components/side-bar/side-bar.component';
+import { MenuButtonComponent } from 'src/app/components/menu-button/menu-button.component';
 
 @Component({
   selector: 'app-product-grid',
   standalone: true,
-  imports: [CommonModule, MatDialogModule, ScrollingModule, SideBarComponent],
+  imports: [CommonModule, MatDialogModule, ScrollingModule, SideBarComponent, MenuButtonComponent],
   templateUrl: './product-grid.component.html',
   styleUrls: ['./product-grid.component.scss'],
 })
@@ -29,6 +30,7 @@ export class ProductGridComponent implements OnInit {
   isLoading = true;
   imageDomain = '';
   columnsCount = 5;
+  searchTerm = '';
 
   @HostListener('window:resize', ['$event'])
   onResize(event: any): void {
@@ -121,12 +123,39 @@ export class ProductGridComponent implements OnInit {
   }
 
   chunkProducts(): void {
+    let filtered = this.products;
+    if (this.searchTerm.trim()) {
+      const term = this.searchTerm.toLowerCase().trim();
+      filtered = this.products.filter(
+        (p) =>
+          p.ProductId.toLowerCase().includes(term) ||
+          (p.Product_Name && p.Product_Name.toLowerCase().includes(term))
+      );
+    }
+
     const chunkSize = this.columnsCount;
     const rows: Product[][] = [];
-    for (let i = 0; i < this.products.length; i += chunkSize) {
-      rows.push(this.products.slice(i, i + chunkSize));
+    for (let i = 0; i < filtered.length; i += chunkSize) {
+      rows.push(filtered.slice(i, i + chunkSize));
     }
     this.productRows = rows;
+  }
+
+  onSearch(event: Event): void {
+    this.searchTerm = (event.target as HTMLInputElement).value;
+    this.chunkProducts();
+  }
+
+  get filteredProductsCount(): number {
+    if (!this.searchTerm.trim()) {
+      return this.products.length;
+    }
+    const term = this.searchTerm.toLowerCase().trim();
+    return this.products.filter(
+      (p) =>
+        p.ProductId.toLowerCase().includes(term) ||
+        (p.Product_Name && p.Product_Name.toLowerCase().includes(term))
+    ).length;
   }
 
   trackByRowIndex(index: number, row: Product[]): string {
