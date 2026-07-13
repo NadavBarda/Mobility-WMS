@@ -16,10 +16,13 @@
     font-size: 12px;
     font-weight: 900;
     padding: 4px 8px;
-    color: var(--valid-color);
-    background-color: rgba(56, 216, 139, 0.15);
     white-space: nowrap;
     border-radius: 4px;
+
+    &.delivered {
+      color: var(--valid-color);
+      background-color: rgba(56, 216, 139, 0.15);
+    }
 
     &.not-delivered {
       color: var(--invalid-color);

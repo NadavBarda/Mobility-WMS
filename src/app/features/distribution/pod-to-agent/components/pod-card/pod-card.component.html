@@ -17,6 +17,12 @@
   <!-- Row 3: UserName -->
   <div class="card-row row-footer">
     <span class="user-name">{{ item.UserName }}</span>
-    <span class="status delivered" *ngIf="podStatusMessage.length > 0">{{ podStatusMessage }}</span>
+    <span
+      class="status"
+      [class.delivered]="item.PODStatus === '1'"
+      [class.not-delivered]="item.PODStatus !== '1'"
+      *ngIf="podStatusMessage.length > 0"
+      >{{ podStatusMessage }}</span
+    >
   </div>
 </div>
