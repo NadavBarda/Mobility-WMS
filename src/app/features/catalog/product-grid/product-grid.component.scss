@@ -230,3 +230,12 @@
     transform: translateX(100%);
   }
 }
+
+:host ::ng-deep app-side-bar {
+  .side-bar-container {
+    .menu-button-container {
+      // Ensure the menu button has appropriate z-index and spacing
+      z-index: 1002;
+    }
+  }
+}

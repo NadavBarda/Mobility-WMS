@@ -504,7 +504,7 @@ const routes: Routes = [
   {
     path: 'catalog',
     loadComponent: () =>
-      import('./components/catalog/product-grid/product-grid.component').then(
+      import('./features/catalog/product-grid/product-grid.component').then(
         (m) => m.ProductGridComponent
       ),
     title: `${HOST} - Items Catalog`,

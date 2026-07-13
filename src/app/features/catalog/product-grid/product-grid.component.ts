@@ -10,10 +10,12 @@ import { of } from 'rxjs';
 import { compress, decompress } from 'lz-string';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 
+import { SideBarComponent } from 'src/app/shared/components/side-bar/side-bar.component';
+
 @Component({
   selector: 'app-product-grid',
   standalone: true,
-  imports: [CommonModule, MatDialogModule, ScrollingModule],
+  imports: [CommonModule, MatDialogModule, ScrollingModule, SideBarComponent],
   templateUrl: './product-grid.component.html',
   styleUrls: ['./product-grid.component.scss'],
 })
