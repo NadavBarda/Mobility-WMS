@@ -63,42 +63,12 @@
     <!-- Main Grid View with CDK Virtual Scroll (Chunked Rows) -->
     <cdk-virtual-scroll-viewport *ngIf="!isLoading" itemSize="280" class="viewport-scroll">
       <div class="grid-row" *cdkVirtualFor="let row of productRows; trackBy: trackByRowIndex">
-        <div
-          class="product-card"
+        <app-product-card
           *ngFor="let product of row; trackBy: trackByProductId"
-          (click)="openUploadModal(product)"
-        >
-          <div class="image-wrapper">
-            <img
-              [src]="getProductImageUrl(product)"
-              [alt]="product.Product_Name"
-              (error)="handleImageError($event)"
-              loading="lazy"
-            />
-            <div class="card-overlay">
-              <span class="action-badge">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke-width="2"
-                  stroke="currentColor"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
-                  />
-                </svg>
-                העלאת תמונה
-              </span>
-            </div>
-          </div>
-          <div class="card-details">
-            <span class="product-id">{{ product.ProductId }}</span>
-            <h3 class="product-title" [title]="product.Product_Name">{{ product.Product_Name }}</h3>
-          </div>
-        </div>
+          [product]="product"
+          [imageUrl]="getProductImageUrl(product)"
+          (cardClick)="openUploadModal($event)"
+        ></app-product-card>
       </div>
     </cdk-virtual-scroll-viewport>
   </div>
