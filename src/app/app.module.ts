@@ -286,7 +286,6 @@ import { PodToAgentComponent } from './features/distribution/pod-to-agent/compon
     DohotlekohotbydateComponent,
     BizoimlekohotyearComponent,
     MismachimComponent,
-    MismachimeachComponent,
     DohotdinamicagentComponent,
     PrivacyComponent,
     Clientactiv2Component,
@@ -390,7 +389,6 @@ import { PodToAgentComponent } from './features/distribution/pod-to-agent/compon
     ReportDashboardItemComponent,
     SetTextColorToFitBackgroundContrastDirective,
     SliderToggleComponent,
-    SearchInputComponent,
     DohotBizoimAzmanotTableDataComponent,
     AreNumbersDifferentPipe,
     LikutTaskScanHistoryComponent,
@@ -402,7 +400,6 @@ import { PodToAgentComponent } from './features/distribution/pod-to-agent/compon
     ButtonTextPipe,
     ClientWalkOrderComponent,
     ClientWalkDialogComponent,
-    CustImagePipe,
     CountToTextPipe,
     KanbanAssignmentNewTaskPopupComponent,
     ButtonComponent,
@@ -491,6 +488,9 @@ import { PodToAgentComponent } from './features/distribution/pod-to-agent/compon
     NgxIndexedDBModule.forRoot(dbConfig),
     StockPopupComponent,
     PodToAgentComponent,
+    MismachimeachComponent,
+    SearchInputComponent,
+    CustImagePipe,
   ],
   providers: [
     {

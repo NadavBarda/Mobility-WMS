@@ -24,10 +24,16 @@ import {
 } from 'src/app/Utility/functions';
 import { Product } from 'src/app/Interfaces/product';
 
+import { CommonModule } from '@angular/common';
+import { SharedModule } from 'src/app/modules/shared/shared.module';
+import { CustImagePipe } from 'src/app/Pipes/cust-image.pipe';
+
 type MismachimEachWithItemPicName = MismachimEach & { ItemPicName?: string };
 
 @Component({
   selector: 'app-mismachimeach',
+  standalone: true,
+  imports: [CommonModule, SharedModule, SearchInputComponent, CustImagePipe],
   templateUrl: './mismachimeach.component.html',
   styleUrls: ['./mismachimeach.component.scss'],
 })

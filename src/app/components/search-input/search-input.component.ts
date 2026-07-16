@@ -1,9 +1,13 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { FormControl } from '@angular/forms';
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
+import { MaterialModule } from '../../modules/material/material.module';
 
 @Component({
   selector: 'app-search-input',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, MaterialModule],
   template: `
     <div class="client-details__block">
       <div class="input-wrapper">
