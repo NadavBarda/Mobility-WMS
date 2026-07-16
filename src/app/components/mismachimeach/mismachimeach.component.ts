@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, Input, OnInit, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormBuilder, FormControl, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MismachimService } from 'src/app/services/mismachim.service';
 import { TextService } from 'src/app/services/text.service';
 import { EmailRadioValues } from '../teuda/teuda.component';
@@ -23,6 +23,9 @@ import {
   genericSearchingFunctionWithoutNullChecks,
 } from 'src/app/Utility/functions';
 import { Product } from 'src/app/Interfaces/product';
+import { CommonModule } from '@angular/common';
+import { MaterialModule } from '../../modules/material/material.module';
+import { CustImagePipe } from '../../Pipes/cust-image.pipe';
 
 import { CommonModule } from '@angular/common';
 import { SharedModule } from 'src/app/modules/shared/shared.module';
@@ -324,7 +327,12 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
     }
 
     this._ss
-      .sendPDFThroughEmail(email, this.pdfFilepath, this.EachClientEachOrder[0].DocDocNum)
+      .sendPDFThroughEmail(
+        email,
+        this.pdfFilepath,
+        this.EachClientEachOrder[0].DocDocNum,
+        this.Client_Id || this.OneClientInfo?.ClientId
+      )
       .subscribe({
         next: (res) => {
           this.loadingEmailSend = false;
