@@ -14,7 +14,6 @@ import {
   MismachimEach,
   MismachimEachDuplicateResponse,
 } from 'src/app/Interfaces/mismachim';
-import { environment } from 'src/environments/environment';
 import { BehaviorSubject, combineLatest, map, Observable, startWith, Subject, take } from 'rxjs';
 import { OrderState } from 'src/app/Interfaces/all-products';
 import { SearchInputComponent } from '../search-input/search-input.component';
@@ -24,12 +23,8 @@ import {
 } from 'src/app/Utility/functions';
 import { Product } from 'src/app/Interfaces/product';
 import { CommonModule } from '@angular/common';
-import { MaterialModule } from '../../modules/material/material.module';
 import { CustImagePipe } from '../../Pipes/cust-image.pipe';
-
-import { CommonModule } from '@angular/common';
 import { SharedModule } from 'src/app/modules/shared/shared.module';
-import { CustImagePipe } from 'src/app/Pipes/cust-image.pipe';
 
 type MismachimEachWithItemPicName = MismachimEach & { ItemPicName?: string };
 
