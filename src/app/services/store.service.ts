@@ -1717,11 +1717,12 @@ export class StoreService {
     );
   }
 
-  sendPDFThroughEmail(to, path, filename) {
+  sendPDFThroughEmail(to, path, filename, clientId?: string) {
     return this.http.post(`${this.CustomerInformation.CustServer}/mobil/send-pdf-email`, {
       to,
       path,
       filename,
+      clientId,
     });
   }
 

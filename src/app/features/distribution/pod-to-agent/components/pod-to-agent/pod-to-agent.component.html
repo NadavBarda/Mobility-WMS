@@ -25,12 +25,40 @@
         [tableData]="(podData$ | async) || []"
         [columnNames]="columnNames"
         [layout]="'fitData'"
+        (cellClicked)="onCellClicked($event)"
       ></app-tabulator-table>
     </div>
 
     <!-- Mobile Card View -->
     <div class="card-list-view" [class.list-disabled]="loading$ | async" *ngIf="!(error$ | async)">
-      <app-pod-card [item]="item" *ngFor="let item of (podData$ | async) || []"></app-pod-card>
+      <app-pod-card
+        [item]="item"
+        *ngFor="let item of (podData$ | async) || []"
+        (click)="openTeuda(item)"
+        style="cursor: pointer"
+      ></app-pod-card>
+    </div>
+  </div>
+</div>
+
+<div class="popup" *ngIf="LoadingSeeTeuda || SeeTeudaLoaded" style="z-index: 555">
+  <div class="overlay" (click)="onClosePopup()"></div>
+
+  <div class="product-detail-popup popup__content full-screen">
+    <div class="popup__close" (click)="onClosePopup()"></div>
+    <div class="product-detail__wrapper">
+      <app-mismachimeach
+        [mismachim]="TeudotEach"
+        [Client_Name]="selectedPod?.ClientName || ''"
+        [Client_Id]="selectedPod?.ClientID || ''"
+        [doctypeName]="selectedPod?.DocTypeName || ''"
+        *ngIf="SeeTeudaLoaded"
+        style="height: 100vh; display: block"
+      ></app-mismachimeach>
+      <div class="product-detail__wrapper__already-sent" *ngIf="LoadingSeeTeuda">
+        טוען תעודה, אנא המתינו...
+        <mat-spinner diameter="50" color="primary"></mat-spinner>
+      </div>
     </div>
   </div>
 </div>

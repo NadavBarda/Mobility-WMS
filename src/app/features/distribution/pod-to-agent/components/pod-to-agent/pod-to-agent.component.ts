@@ -10,6 +10,9 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { StoreService } from '@services/store.service';
 import { MatDialogModule } from '@angular/material/dialog';
 import { PodCardComponent } from '../pod-card/pod-card.component';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MismachimeachComponent } from '../../../../../components/mismachimeach/mismachimeach.component';
+import { decompress } from 'lz-string';
 
 @Component({
   selector: 'app-pod-to-agent',
@@ -20,6 +23,8 @@ import { PodCardComponent } from '../pod-card/pod-card.component';
     MatProgressBarModule,
     MatDialogModule,
     PodCardComponent,
+    MatProgressSpinnerModule,
+    MismachimeachComponent,
   ],
   templateUrl: './pod-to-agent.component.html',
   styleUrls: ['./pod-to-agent.component.scss'],
@@ -93,5 +98,68 @@ export class PodToAgentComponent implements OnInit {
       }),
       finalize(() => this.loading$.next(false))
     );
+  }
+
+  public LoadingSeeTeuda = false;
+  public SeeTeudaLoaded = false;
+  public TeudotEach: any[] = [];
+  public selectedPod: PodToAgentResult | null = null;
+  public custVAT = 0;
+
+  public openTeuda(item: PodToAgentResult): void {
+    this.selectedPod = item;
+    this.LoadingSeeTeuda = true;
+    this.SeeTeudaLoaded = false;
+
+    if (this.storeService.CustomerInformation?.DisplayWithVat === '1') {
+      if (!this.storeService.valueAddedTax) {
+        try {
+          const clients = JSON.parse(decompress(localStorage.getItem('AllClients') || '[]'));
+          this.storeService.valueAddedTax = clients[0]?.CustVat || 0;
+        } catch (e) {
+          console.error('Error reading VAT:', e);
+        }
+      }
+      this.custVAT = this.storeService.valueAddedTax || 0;
+    }
+
+    const docDocNum = item.docnum;
+    const docDocType = String(item.TeudaType);
+    const company = (item as any).Company || 1;
+
+    this.storeService
+      .GetOneTeudaAgentNew({ DocDocNum: docDocNum, DocDocType: docDocType }, company)
+      .subscribe({
+        next: (res: any) => {
+          let records = res.recordset || [];
+          if (this.storeService.CustomerInformation?.DisplayWithVat === '1') {
+            records = records.map((td: any) => ({
+              ...td,
+              DocPrice: td.DocPrice * (1 + this.custVAT / 100),
+              DocTotalRow: td.DocTotalRow * (1 + this.custVAT / 100),
+            }));
+          }
+          this.TeudotEach = records;
+          this.SeeTeudaLoaded = true;
+          this.LoadingSeeTeuda = false;
+        },
+        error: (err) => {
+          console.error('Error fetching document details:', err);
+          this.LoadingSeeTeuda = false;
+        },
+      });
+  }
+
+  public onClosePopup(): void {
+    this.SeeTeudaLoaded = false;
+    this.LoadingSeeTeuda = false;
+    this.TeudotEach = [];
+    this.selectedPod = null;
+  }
+
+  public onCellClicked(event: { field: string; rowData: any }): void {
+    if (event.rowData) {
+      this.openTeuda(event.rowData);
+    }
   }
 }
