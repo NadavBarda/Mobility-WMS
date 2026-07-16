@@ -23,35 +23,49 @@
     gap: 20px;
 
     &.first-row {
+      position: relative;
+
       .burger-title-container {
         display: flex;
         align-items: center;
         gap: 16px;
 
-        .burger-container {
+        .home-button {
           display: flex;
           align-items: center;
+          justify-content: center;
+          background: rgba(255, 255, 255, 0.15);
+          border: 1px solid rgba(255, 255, 255, 0.25);
+          border-radius: 12px;
+          width: 40px;
+          height: 40px;
+          color: #ffffff;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          backdrop-filter: blur(10px);
+          padding: 0;
 
-          app-menu-button {
-            display: block;
+          &:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: scale(1.05);
+          }
 
-            ::ng-deep .toggle {
-              position: relative !important;
-              top: auto !important;
-              right: auto !important;
+          &:active {
+            transform: scale(0.95);
+          }
 
-              span::before,
-              span::after {
-                background: #ffffff !important;
-              }
-              svg {
-                stroke: #ffffff !important;
-              }
-            }
+          .home-icon {
+            width: 22px;
+            height: 22px;
           }
         }
 
         .header-title-section {
+          position: absolute;
+          left: 50%;
+          transform: translateX(-50%);
+
           h1 {
             font-size: 1.4rem;
             font-weight: 700;
@@ -224,13 +238,5 @@
 @keyframes shimmer {
   100% {
     transform: translateX(100%);
-  }
-}
-
-:host ::ng-deep app-side-bar {
-  .side-bar-container {
-    .menu-button-container {
-      display: none !important;
-    }
   }
 }

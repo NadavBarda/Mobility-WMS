@@ -10,21 +10,14 @@ import { of } from 'rxjs';
 import { compress, decompress } from 'lz-string';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 
-import { SideBarComponent } from 'src/app/shared/components/side-bar/side-bar.component';
-import { MenuButtonComponent } from 'src/app/components/menu-button/menu-button.component';
+import { Router } from '@angular/router';
+
 import { ProductCardComponent } from '../product-card/product-card.component';
 
 @Component({
   selector: 'app-product-grid',
   standalone: true,
-  imports: [
-    CommonModule,
-    MatDialogModule,
-    ScrollingModule,
-    SideBarComponent,
-    MenuButtonComponent,
-    ProductCardComponent,
-  ],
+  imports: [CommonModule, MatDialogModule, ScrollingModule, ProductCardComponent],
   templateUrl: './product-grid.component.html',
   styleUrls: ['./product-grid.component.scss'],
 })
@@ -32,6 +25,7 @@ export class ProductGridComponent implements OnInit {
   private httpService = inject(HttpService);
   private storeService = inject(StoreService);
   private dialog = inject(MatDialog);
+  private router = inject(Router);
 
   products: Product[] = [];
   productRows: Product[][] = [];
@@ -49,6 +43,10 @@ export class ProductGridComponent implements OnInit {
     this.imageDomain = this.storeService.CustomerInformation?.CustImageDomain || '';
     this.updateColumnsCount();
     this.fetchProducts();
+  }
+
+  goToHome(): void {
+    this.router.navigate(['/home']);
   }
 
   updateColumnsCount(): void {
