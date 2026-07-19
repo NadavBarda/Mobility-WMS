@@ -1,7 +1,7 @@
 import { Component, Inject, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { HttpService } from '../../../shared/services/http.service';
+import { ProductGridService } from '../product-grid/product-grid.service';
 import { Product } from 'src/app/Interfaces/product';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
@@ -14,7 +14,7 @@ import { of } from 'rxjs';
   styleUrls: ['./product-image-upload-modal.component.scss'],
 })
 export class ProductImageUploadModalComponent {
-  private httpService = inject(HttpService);
+  private productGridService = inject(ProductGridService);
   public dialogRef = inject(MatDialogRef<ProductImageUploadModalComponent>);
 
   isUploading = false;
@@ -34,7 +34,7 @@ export class ProductImageUploadModalComponent {
     this.uploadSuccess = null;
     this.errorMessage = '';
 
-    this.httpService
+    this.productGridService
       .uploadProductImage(this.product.ProductId, file)
       .pipe(
         catchError((err) => {

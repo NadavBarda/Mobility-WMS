@@ -1,11 +1,6 @@
 <div class="product-card" (click)="onCardClick()">
   <div class="image-wrapper">
-    <img
-      [src]="imageUrl"
-      [alt]="product.Product_Name"
-      (error)="handleImageError($event)"
-      loading="lazy"
-    />
+    <img [src]="imageUrl" [alt]="product.Product_Name" loading="lazy" />
     <div class="card-overlay">
       <span class="action-badge">
         <svg

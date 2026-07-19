@@ -32,6 +32,8 @@ export class HttpService {
       params?: HttpParamsType;
     } = {}
   ): Observable<T> {
+    console.log(this.baseUrl);
+
     this.loading$.next(true);
     return this.http
       .post<T>(this.baseUrl + url, body, options)
@@ -78,12 +80,5 @@ export class HttpService {
       const finalName = fileName ? fileName + '.jpg' : url.split('/').pop() || 'download.jpg';
       saveAs(val, finalName);
     });
-  }
-
-  uploadProductImage(productId: string, file: File): Observable<any> {
-    const renamedFile = new File([file], `${productId}.jpg`, { type: 'image/jpeg' });
-    const formData = new FormData();
-    formData.append('file', renamedFile);
-    return this.post('mobil/upload/image', formData);
   }
 }

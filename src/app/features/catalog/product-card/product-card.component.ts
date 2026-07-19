@@ -14,11 +14,6 @@ export class ProductCardComponent {
   @Input() imageUrl!: string;
   @Output() cardClick = new EventEmitter<Product>();
 
-  handleImageError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    img.src = 'assets/images/placeholder.png';
-  }
-
   onCardClick(): void {
     this.cardClick.emit(this.product);
   }
