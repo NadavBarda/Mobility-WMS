@@ -237,7 +237,7 @@
 
             <div
               class="report-dashboard__item report-dashboard__item_performence col"
-              *ngIf="!hiddenReports['catalog']"
+              *ngIf="_ss.CustomerInformation?.UpdateProductPic === '1' && !hiddenReports['catalog']"
               (click)="router.navigate(['catalog'])"
             >
               <div class="report-dashboard__item-photo image">

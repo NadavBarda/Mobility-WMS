@@ -439,6 +439,7 @@ export type CustomerInformation = {
   GroupSum: string;
   LikutBarcode: string;
   HideQuantityWhenNoStock: string;
+  UpdateProductPic?: string;
 };
 
 export type DocTypeDefinitions = {
