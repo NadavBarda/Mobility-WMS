@@ -1,0 +1,90 @@
+<ng-container *ngIf="vm$ | async as vm">
+  <div class="catalog-container" dir="rtl">
+    <header class="catalog-header">
+      <!-- Row 1: Home Button, Title, and Product Counter -->
+      <div class="header-row first-row">
+        <div class="burger-title-container">
+          <button class="home-button" (click)="goToHome()" aria-label="דף הבית">
+            <svg
+              class="home-icon"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="2"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"
+              />
+            </svg>
+          </button>
+          <div class="header-title-section">
+            <h1>קטלוג מוצרים</h1>
+          </div>
+        </div>
+        <div class="header-count-section">
+          <span class="product-count" *ngIf="!vm.isLoading">
+            {{ vm.filteredCount }} / {{ vm.products.length }} מוצרים
+          </span>
+        </div>
+      </div>
+
+      <!-- Row 2: Search Input only -->
+      <div class="header-row second-row">
+        <div class="search-container">
+          <svg
+            class="search-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.637 10.637z"
+            />
+          </svg>
+          <input
+            type="text"
+            placeholder="חפש לפי שם או מזהה מוצר..."
+            (input)="onSearch($event)"
+            class="search-input"
+            [value]="vm.searchTerm"
+          />
+        </div>
+      </div>
+    </header>
+
+    <div class="catalog-body">
+      <!-- Loading Skeletons -->
+      <div class="grid-layout" *ngIf="vm.isLoading">
+        <div
+          class="product-card skeleton"
+          *ngFor="let item of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]"
+        >
+          <div class="image-wrapper skeleton-shimmer"></div>
+          <div class="card-details">
+            <div class="skeleton-line short skeleton-shimmer"></div>
+            <div class="skeleton-line long skeleton-shimmer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Grid View with CDK Virtual Scroll (Chunked Rows) -->
+      <cdk-virtual-scroll-viewport *ngIf="!vm.isLoading" itemSize="280" class="viewport-scroll">
+        <div class="grid-row" *cdkVirtualFor="let row of vm.productRows; trackBy: trackByRowIndex">
+          <app-product-card
+            *ngFor="let product of row; trackBy: trackByProductId"
+            [product]="product"
+            [imageUrl]="productGridService.getProductImageUrl(product)"
+            (cardClick)="openUploadModal($event)"
+          ></app-product-card>
+        </div>
+      </cdk-virtual-scroll-viewport>
+    </div>
+  </div>
+</ng-container>

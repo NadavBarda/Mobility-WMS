@@ -1,0 +1,81 @@
+<div class="upload-modal-container" dir="rtl">
+  <header class="modal-header">
+    <h2>Upload Product Image</h2>
+    <button class="close-btn" (click)="closeModal()">&times;</button>
+  </header>
+
+  <main class="modal-body">
+    <div class="product-summary">
+      <div class="avatar-placeholder">
+        <span class="initials">{{ product.Product_Name.charAt(0) }}</span>
+      </div>
+      <div class="product-details">
+        <span class="product-code">ID: {{ product.ProductId }}</span>
+        <h3 class="product-name">{{ product.Product_Name }}</h3>
+      </div>
+    </div>
+
+    <div class="upload-zone" [class.disabled]="isUploading">
+      <label class="drop-area">
+        <div class="upload-icon">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z"
+            />
+          </svg>
+        </div>
+        <div class="upload-text">
+          <span class="highlight">Click to upload</span> or drag and drop
+        </div>
+        <span class="file-limits"
+          >JPEG or PNG (Will be renamed to {{ product.ProductId }}.jpg)</span
+        >
+        <input
+          type="file"
+          accept="image/*"
+          class="file-input"
+          (change)="onFileSelected($event)"
+          [disabled]="isUploading"
+        />
+      </label>
+    </div>
+
+    <!-- Upload Status -->
+    <div *ngIf="isUploading" class="status-box uploading">
+      <div class="spinner"></div>
+      <p>Uploading image to server...</p>
+    </div>
+
+    <div *ngIf="uploadSuccess === true" class="status-box success">
+      <svg class="status-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+        />
+      </svg>
+      <p>Uploaded successfully!</p>
+    </div>
+
+    <div *ngIf="uploadSuccess === false" class="status-box error">
+      <svg class="status-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+        />
+      </svg>
+      <p>{{ errorMessage }}</p>
+    </div>
+  </main>
+</div>
