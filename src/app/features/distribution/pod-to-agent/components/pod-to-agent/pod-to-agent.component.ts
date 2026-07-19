@@ -8,8 +8,16 @@ import { PodToAgentResult } from '@interfaces/pod-to-agent';
 import { TabulatorTableComponent } from '../../../../../shared/components/tabulator-table/tabulator-table.component';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { StoreService } from '@services/store.service';
-import { MatDialogModule } from '@angular/material/dialog';
+import {
+  MatDialogModule,
+  MatDialog,
+  MAT_DIALOG_DATA,
+  MatDialogRef,
+} from '@angular/material/dialog';
 import { PodCardComponent } from '../pod-card/pod-card.component';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MismachimeachComponent } from '../../../../../components/mismachimeach/mismachimeach.component';
+import { MismachimeachDialogComponent } from '../../../../../components/mismachimeach/mismachimeach-dialog.component';
 
 @Component({
   selector: 'app-pod-to-agent',
@@ -20,6 +28,8 @@ import { PodCardComponent } from '../pod-card/pod-card.component';
     MatProgressBarModule,
     MatDialogModule,
     PodCardComponent,
+    MatProgressSpinnerModule,
+    MismachimeachComponent,
   ],
   templateUrl: './pod-to-agent.component.html',
   styleUrls: ['./pod-to-agent.component.scss'],
@@ -27,6 +37,10 @@ import { PodCardComponent } from '../pod-card/pod-card.component';
 export class PodToAgentComponent implements OnInit {
   private readonly storeService = inject(StoreService);
   private readonly podService = inject(PodToAgentService);
+  private readonly dialog = inject(MatDialog);
+
+  public LoadingSeeTeuda = false;
+  public custVAT = this.storeService.valueAddedTax;
 
   public readonly loading$ = new BehaviorSubject<boolean>(false);
   public readonly error$ = new BehaviorSubject<string | null>(null);
@@ -93,5 +107,47 @@ export class PodToAgentComponent implements OnInit {
       }),
       finalize(() => this.loading$.next(false))
     );
+  }
+
+  public handleCellClick(event: { field: string; rowData: any }) {
+    this.TeudaClicked(event.rowData);
+  }
+
+  public handleCardClick(item: PodToAgentResult) {
+    this.TeudaClicked(item);
+  }
+
+  public TeudaClicked(item: PodToAgentResult) {
+    this.LoadingSeeTeuda = true;
+    document.body.classList.add('no-scroll');
+
+    this.storeService
+      .GetOneTeudaAgentNew({ DocDocNum: item.docnum, DocDocType: String(item.TeudaType) }, 1)
+      .subscribe((res: any) => {
+        let teudotEach = res.recordset;
+
+        if (this.storeService.CustomerInformation.DisplayWithVat === '1') {
+          let vat = this.custVAT;
+          if (!vat) {
+            vat = 17;
+          }
+          teudotEach = teudotEach.map((td) => ({
+            ...td,
+            DocPrice: td.DocPrice * (1 + vat / 100),
+            DocTotalRow: td.DocTotalRow * (1 + vat / 100),
+          }));
+        }
+
+        this.LoadingSeeTeuda = false;
+        document.body.classList.remove('no-scroll');
+
+        this.dialog.open(MismachimeachDialogComponent, {
+          data: { mismachim: teudotEach },
+          maxWidth: '100vw',
+          width: '100vw',
+          height: '100vh',
+          panelClass: 'full-screen-modal',
+        });
+      });
   }
 }

@@ -150,6 +150,10 @@
     flex-direction: column;
     gap: 0.85rem;
 
+    app-pod-card {
+      cursor: pointer;
+    }
+
     &.list-disabled {
       opacity: 0.6;
       pointer-events: none;
@@ -163,6 +167,20 @@
 
     .card-list-view {
       display: flex;
+    }
+  }
+}
+
+::ng-deep {
+  app-mismachimeach {
+    .main-content {
+      overflow-y: auto !important;
+      height: 100vh !important;
+      position: fixed !important;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
     }
   }
 }

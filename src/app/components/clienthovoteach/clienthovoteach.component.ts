@@ -236,7 +236,12 @@ export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestro
     }
 
     this._ss
-      .sendPDFThroughEmail(email, this.pdfFilepath, this.EachClientEachHov[0].DocDocNum)
+      .sendPDFThroughEmail(
+        email,
+        this.pdfFilepath,
+        this.EachClientEachHov[0].DocDocNum,
+        this.EachClientEachHov[0]?.DocCustCode || this.OneClientInfo?.ClientId
+      )
       .subscribe({
         next: (res) => {
           this.loadingEmailSend = false;

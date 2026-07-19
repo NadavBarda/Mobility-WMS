@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, Input, OnInit, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormBuilder, FormControl, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MismachimService } from 'src/app/services/mismachim.service';
 import { TextService } from 'src/app/services/text.service';
 import { EmailRadioValues } from '../teuda/teuda.component';
@@ -14,7 +14,6 @@ import {
   MismachimEach,
   MismachimEachDuplicateResponse,
 } from 'src/app/Interfaces/mismachim';
-import { environment } from 'src/environments/environment';
 import { BehaviorSubject, combineLatest, map, Observable, startWith, Subject, take } from 'rxjs';
 import { OrderState } from 'src/app/Interfaces/all-products';
 import { SearchInputComponent } from '../search-input/search-input.component';
@@ -23,11 +22,16 @@ import {
   genericSearchingFunctionWithoutNullChecks,
 } from 'src/app/Utility/functions';
 import { Product } from 'src/app/Interfaces/product';
+import { CommonModule } from '@angular/common';
+import { CustImagePipe } from '../../Pipes/cust-image.pipe';
+import { SharedModule } from 'src/app/modules/shared/shared.module';
 
 type MismachimEachWithItemPicName = MismachimEach & { ItemPicName?: string };
 
 @Component({
   selector: 'app-mismachimeach',
+  standalone: true,
+  imports: [CommonModule, SharedModule, SearchInputComponent, CustImagePipe],
   templateUrl: './mismachimeach.component.html',
   styleUrls: ['./mismachimeach.component.scss'],
 })
@@ -318,7 +322,12 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
     }
 
     this._ss
-      .sendPDFThroughEmail(email, this.pdfFilepath, this.EachClientEachOrder[0].DocDocNum)
+      .sendPDFThroughEmail(
+        email,
+        this.pdfFilepath,
+        this.EachClientEachOrder[0].DocDocNum,
+        this.Client_Id || this.OneClientInfo?.ClientId
+      )
       .subscribe({
         next: (res) => {
           this.loadingEmailSend = false;
