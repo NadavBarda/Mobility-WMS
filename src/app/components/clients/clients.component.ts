@@ -49,6 +49,8 @@ import {
   MinDocTeudaBaseWithActionAndDoctype,
 } from 'src/app/services/doc-min-teuda.service';
 import { DoctypeService, dummyDoctype } from 'src/app/services/doctype.service';
+import { PodToAgentService } from '../../features/distribution/pod-to-agent/services/pod-to-agent.service';
+import { PodToAgentComponent } from '../../features/distribution/pod-to-agent/components/pod-to-agent/pod-to-agent.component';
 import {
   ALL_CLIENTSIDE_ORDER_DOCTYPES,
   DEFAULT_DOCTYPE_BY_TYPE,
@@ -138,6 +140,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
   private _docTypesDbService = inject(DocTypesDbService);
   private _filterMigvanDbService = inject(FilterMigvanDbService);
   private dataSyncService = inject(DataSyncService);
+  private _podService = inject(PodToAgentService);
+
+  showPodToAgent = false;
 
   constructor() {
     (window as any).dummyClientsComponent = {
@@ -319,6 +324,18 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   async ngOnInit() {
     this.initListeners();
+    const agentId = this._ss.AgentIdConnected || localStorage.getItem('AgentId') || '';
+    if (agentId) {
+      this._podService.getPodByAgentId(agentId).subscribe({
+        next: () => {
+          this.showPodToAgent = true;
+        },
+        error: (err) => {
+          console.error('Error checking pod-to-agent status:', err);
+          this.showPodToAgent = false;
+        },
+      });
+    }
 
     if (this._ss.CompanyNum === null) {
       this._ss.CompanyNum = 1;
@@ -5066,5 +5083,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
         });
       }
     }
+  }
+
+  openPodToAgentPopup() {
+    this.dialog.open(PodToAgentComponent, {
+      direction: 'rtl',
+      panelClass: 'pod-to-agent-dialog',
+    });
   }
 }

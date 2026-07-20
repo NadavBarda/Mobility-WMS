@@ -1,0 +1,64 @@
+<div class="pod-dialog-container" dir="rtl">
+  <header class="dialog-header">
+    <h2>תעודות לאספקה</h2>
+    <button class="close-btn" mat-dialog-close>×</button>
+  </header>
+
+  <div class="dialog-content">
+    <!-- Loading State -->
+    <div class="loading-container" *ngIf="loading$ | async">
+      <mat-progress-bar mode="indeterminate" class="loading-bar"></mat-progress-bar>
+      <span class="loading-text">טוען נתונים...</span>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-container" *ngIf="error$ | async as errorMessage">
+      <div class="error-card">
+        <span class="error-icon">⚠️</span>
+        <p class="error-message">{{ errorMessage }}</p>
+      </div>
+    </div>
+
+    <!-- Table View -->
+    <div class="table-card" [class.table-disabled]="loading$ | async" *ngIf="!(error$ | async)">
+      <app-tabulator-table
+        [tableData]="(podData$ | async) || []"
+        [columnNames]="columnNames"
+        [layout]="'fitData'"
+        (cellClicked)="handleCellClick($event)"
+      ></app-tabulator-table>
+    </div>
+
+    <!-- Mobile Card View -->
+    <div class="card-list-view" [class.list-disabled]="loading$ | async" *ngIf="!(error$ | async)">
+      <app-pod-card
+        [item]="item"
+        *ngFor="let item of (podData$ | async) || []"
+        (click)="handleCardClick(item)"
+      ></app-pod-card>
+    </div>
+  </div>
+</div>
+
+<!-- Loading overlay for fetching Teuda details -->
+<div class="popup" *ngIf="LoadingSeeTeuda" style="z-index: 555">
+  <div class="overlay"></div>
+  <div
+    class="product-detail-popup popup__content full-screen"
+    style="
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.8);
+    "
+  >
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem">
+      <h2 style="margin: 0; font-size: 1.2rem; color: #333">טוען תעודה, אנא המתינו...</h2>
+      <mat-progress-spinner
+        mode="indeterminate"
+        diameter="50"
+        color="primary"
+      ></mat-progress-spinner>
+    </div>
+  </div>
+</div>

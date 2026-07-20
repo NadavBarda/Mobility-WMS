@@ -506,6 +506,14 @@ const routes: Routes = [
     data: { expectedStores: [DbStores.Products] },
     title: `${HOST} - Products`,
   },
+  {
+    path: 'catalog',
+    loadComponent: () =>
+      import('./features/catalog/product-grid/product-grid.component').then(
+        (m) => m.ProductGridComponent
+      ),
+    title: `${HOST} - Items Catalog`,
+  },
 
   //r
   {

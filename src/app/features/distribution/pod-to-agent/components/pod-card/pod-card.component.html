@@ -1,0 +1,28 @@
+<div class="pod-card" [class.has-status]="item.PODStatus === '1' || item.PODStatus === '0'">
+  <!-- Row 1: DocTypeName-docnum -->
+  <div class="card-row row-header">
+    <span class="doc-type-num">{{ docTypeNumberString }}</span>
+  </div>
+
+  <!-- Row 2: clientId-clientName & city-address -->
+  <div class="card-row row-details">
+    <div class="detail-item client-info">
+      <span class="client-id-name">{{ clientNameString }}</span>
+    </div>
+    <div class="detail-item location-info">
+      <span class="city-address">{{ locationString }}</span>
+    </div>
+  </div>
+
+  <!-- Row 3: UserName -->
+  <div class="card-row row-footer">
+    <span class="user-name">{{ item.UserName }}</span>
+    <span
+      class="status"
+      [class.delivered]="item.PODStatus === '1'"
+      [class.not-delivered]="item.PODStatus !== '1'"
+      *ngIf="podStatusMessage.length > 0"
+      >{{ podStatusMessage }}</span
+    >
+  </div>
+</div>

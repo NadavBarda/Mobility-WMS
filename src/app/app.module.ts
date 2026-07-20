@@ -240,6 +240,7 @@ import { OfflineImagePipe } from './Pipes/offline-image.pipe';
 import { EmailShirionPopupComponent } from './components/email-shirion-popup/email-shirion-popup.component';
 import { StockPopupComponent } from './components/stock-popup/stock-popup.component';
 import { AlertDialogImageComponent } from './components/alert-dialog-image/alert-dialog-image.component';
+import { PodToAgentComponent } from './features/distribution/pod-to-agent/components/pod-to-agent/pod-to-agent.component';
 
 @NgModule({
   declarations: [
@@ -283,7 +284,6 @@ import { AlertDialogImageComponent } from './components/alert-dialog-image/alert
     DohotlekohotbydateComponent,
     BizoimlekohotyearComponent,
     MismachimComponent,
-    MismachimeachComponent,
     DohotdinamicagentComponent,
     PrivacyComponent,
     Clientactiv2Component,
@@ -387,7 +387,6 @@ import { AlertDialogImageComponent } from './components/alert-dialog-image/alert
     ReportDashboardItemComponent,
     SetTextColorToFitBackgroundContrastDirective,
     SliderToggleComponent,
-    SearchInputComponent,
     DohotBizoimAzmanotTableDataComponent,
     AreNumbersDifferentPipe,
     LikutTaskScanHistoryComponent,
@@ -399,7 +398,6 @@ import { AlertDialogImageComponent } from './components/alert-dialog-image/alert
     ButtonTextPipe,
     ClientWalkOrderComponent,
     ClientWalkDialogComponent,
-    CustImagePipe,
     CountToTextPipe,
     KanbanAssignmentNewTaskPopupComponent,
     ButtonComponent,
@@ -486,6 +484,10 @@ import { AlertDialogImageComponent } from './components/alert-dialog-image/alert
     MapComponent,
     SideBarComponent,
     StockPopupComponent,
+    PodToAgentComponent,
+    MismachimeachComponent,
+    SearchInputComponent,
+    CustImagePipe,
   ],
   providers: [
     {

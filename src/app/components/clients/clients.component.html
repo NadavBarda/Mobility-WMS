@@ -120,6 +120,19 @@
               </div>
               <div
                 class="filter-sort__row-block"
+                *ngIf="showPodToAgent"
+                (click)="openPodToAgentPopup()"
+              >
+                <img
+                  src="/assets/images/delivery23.svg"
+                  alt="photo"
+                  width="25"
+                  height="25"
+                  style="margin-left: 6px"
+                />
+              </div>
+              <div
+                class="filter-sort__row-block"
                 *ngIf="_ss.CustomerInformation?.HasClientLocation"
                 (click)="openMap()"
               >
@@ -134,29 +147,12 @@
             >
               הכנס 3 הזמנות
             </button>
-            <!-- <div
-						class="filter-sort__row"
-						(click)="showHidePopup(true, popupType.range)"
-						>
-						<span class="filter-sort__row-name">מרחק</span>
-						<div class="filter-sort__row-img image">
-							<img src="/assets/images/filters/cursor.svg" alt="photo">
-						</div>
-            </div> -->
             <div class="filter-sort__row" *ngIf="this._ss.CompanyName !== null">
               <span class="filter-sort__row-name">{{ this._ss.CompanyName }}</span>
               <!-- <div class="filter-sort__row-img image"></div> -->
             </div>
 
             <div class="filter-sort__row filter-sort__row_double">
-              <!-- <div
-							class="filter-sort__row filter-sort__row_double"
-							[matBadgeHidden]="!CityCheckedArray?.length"
-							[matBadge]="CityCheckedArray?.length"
-							matBadgePosition="before"
-							matBadgeColor="primary"
-						> -->
-
               <div class="filter-sort__row-block" (click)="Sanen()">
                 <span class="filter-sort__row-name">סנן</span>
                 <div class="filter-sort__row-img image">

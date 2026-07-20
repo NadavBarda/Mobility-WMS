@@ -32,6 +32,8 @@ export class HttpService {
       params?: HttpParamsType;
     } = {}
   ): Observable<T> {
+    console.log(this.baseUrl);
+
     this.loading$.next(true);
     return this.http
       .post<T>(this.baseUrl + url, body, options)

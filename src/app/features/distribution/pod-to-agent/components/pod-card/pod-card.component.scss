@@ -1,0 +1,115 @@
+@use "../../../../../../mixins" as *;
+
+.pod-card {
+  position: relative;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+  padding: 1rem;
+  border-right: 4px solid var(--main-color, #3f51b5);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  .status {
+    font-size: 12px;
+    font-weight: 900;
+    padding: 4px 8px;
+    white-space: nowrap;
+    border-radius: 4px;
+
+    &.delivered {
+      color: var(--valid-color);
+      background-color: rgba(56, 216, 139, 0.15);
+    }
+
+    &.not-delivered {
+      color: var(--invalid-color);
+      background-color: rgba(239, 68, 68, 0.15);
+    }
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .card-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+
+  .row-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #1a202c;
+    border-bottom: 1px dashed #e2e8f0;
+    padding-bottom: 0.4rem;
+  }
+
+  .status-sticker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 20px;
+    line-height: 1;
+
+    &.delivered {
+      background-color: #def7ec;
+      color: #03543f;
+      border: 1px solid #b2f5ea;
+    }
+  }
+
+  .row-details {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    font-size: 0.95rem;
+    color: #4a5568;
+
+    .detail-item {
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .client-info {
+      font-weight: 500;
+      color: #2d3748;
+    }
+
+    .location-info {
+      font-size: 0.9rem;
+      color: #718096;
+    }
+  }
+
+  .row-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    color: #718096;
+    background: #fafafa;
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    margin-top: 0.2rem;
+    width: 100%;
+    box-sizing: border-box;
+    font-weight: 500;
+  }
+  .user-name {
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    background-color: white;
+  }
+}
