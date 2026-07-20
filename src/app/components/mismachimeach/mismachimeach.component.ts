@@ -62,15 +62,17 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 
   OneClientInfo = this._ss.OneClientInfo;
 
-  addressToDisplay =
-    this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
-      ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
-      : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || '';
-  // If both undefined for some reason
+  get addressToDisplay(): string {
+    const client = this.OneClientInfo || this._ss.OneClientInfo;
+    if (client?.Address && client?.CustCity) {
+      return `${client.Address}, ${client.CustCity}`;
+    }
+    return client?.Address || client?.CustCity || '';
+  }
 
   doesPDFExistInServer = false;
   pdfFolderLookup = this._ss.CustomerInformation.PDFDirectory;
-  pdfFilepath;
+  pdfFilepath: string | null = null;
 
   history = history;
 
@@ -214,6 +216,38 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
   markAndSetUpInitialValues() {
     this.markProductsWithItemPicName();
 
+    if (
+      this.Client_Id &&
+      (!this.OneClientInfo ||
+        String(this.OneClientInfo.ClientId || (this.OneClientInfo as any).CustID) !==
+          String(this.Client_Id))
+    ) {
+      try {
+        const allClientsLS = localStorage.getItem('AllClients');
+        if (allClientsLS) {
+          const parsedClients = JSON.parse(decompress(allClientsLS) || '[]');
+          const found = parsedClients.find(
+            (c: any) =>
+              String(c.ClientId) === String(this.Client_Id) ||
+              String(c.CustID) === String(this.Client_Id) ||
+              String(c.CustId) === String(this.Client_Id)
+          );
+          if (found) {
+            this.OneClientInfo = found;
+          }
+        }
+      } catch (e) {
+        console.error('Error hydrating client info from localStorage:', e);
+      }
+    }
+
+    this.clientHasEmail =
+      !!this.OneClientInfo?.CustEMail || !!this.OneClientInfo?.CustEmail || false;
+
+    if (this.clientHasEmail) {
+      this.emailRadios.setValue('client');
+    }
+
     if (this.canDuplicate) {
       const { DocCustCode, AgentId, Company, DocCreateDate, DocDocNum, DocDocType } =
         this.EachClientEachOrder[0];
@@ -274,23 +308,34 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 
     if (
       this._ss.CustomerInformation.CanSendEmail &&
-      this._ss.CustomerInformation.CanSendEmail.includes('4') &&
-      this.EachClientEachOrder?.[0]?.DocPicName
+      this._ss.CustomerInformation.CanSendEmail.includes('4')
     ) {
-      this._ss
-        .checkIfPDFExistInServer(this.pdfFolderLookup, this.EachClientEachOrder?.[0]?.DocPicName)
-        .subscribe({
+      const docPicName =
+        this.EachClientEachOrder?.[0]?.DocPicName || this.EachClientEachOrder?.[0]?.DocDocNum;
+      if (docPicName) {
+        this._ss.checkIfPDFExistInServer(this.pdfFolderLookup, docPicName).subscribe({
           next: (value: any) => {
-            this.doesPDFExistInServer = true;
-            this.pdfFilepath = this.formatStringWithEncodedSlashes(value.pdf);
+            if (value && value.pdf) {
+              this.doesPDFExistInServer = true;
+              this.pdfFilepath = this.formatStringWithEncodedSlashes(value.pdf);
+            } else {
+              this.doesPDFExistInServer = false;
+              this.pdfFilepath = null;
+            }
+          },
+          error: () => {
+            this.doesPDFExistInServer = false;
+            this.pdfFilepath = null;
           },
         });
+      }
     }
 
     this.doctypeName = this.EachClientEachOrder[0].DocTypeName ?? 'אסמכתא';
   }
 
   formatStringWithEncodedSlashes(str: string) {
+    if (!str) return '';
     return str.replace(/\//g, '%2F').replace(/\\/g, '%5C');
   }
 
@@ -308,25 +353,37 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 
     switch (this.emailRadios.value) {
       case 'client':
-        email = this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail;
+        email = this.OneClientInfo?.CustEmail || this.OneClientInfo?.CustEMail || '';
         break;
       case 'user':
-        email = this._user.agentEmail$.value;
+        email = this._user.agentEmail$.value || '';
         break;
       case 'custom':
-        email = this.emailInput.value;
+        email = this.emailInput.value || '';
         break;
 
       default:
         break;
     }
 
+    if (!email) {
+      alert('אנא הזן כתובת דוא"ל תקפה.');
+      this.loadingEmailSend = false;
+      return;
+    }
+
+    if (!this.pdfFilepath) {
+      alert('קובץ ה-PDF אינו זמין לשליחה.');
+      this.loadingEmailSend = false;
+      return;
+    }
+
     this._ss
       .sendPDFThroughEmail(
         email,
         this.pdfFilepath,
-        this.EachClientEachOrder[0].DocDocNum,
-        this.Client_Id || this.OneClientInfo?.ClientId
+        this.EachClientEachOrder[0]?.DocDocNum || '',
+        this.Client_Id || this.OneClientInfo?.ClientId || ''
       )
       .subscribe({
         next: (res) => {
@@ -334,6 +391,7 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
           this.emailSentSuccessfully = true;
         },
         error: (err) => {
+          console.error('Error sending PDF through email:', err);
           alert('ישנה תקלת תקשורת, אנא נסה שנית או מאוחר יותר.');
           this.loadingEmailSend = false;
         },
