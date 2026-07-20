@@ -4,7 +4,7 @@ import { map, catchError } from 'rxjs/operators';
 import { HttpService } from '../../../shared/services/http.service';
 import { StoreService } from '@services/store.service';
 import { Product } from 'src/app/Interfaces/product';
-import { compress, decompress } from 'lz-string';
+import { ProductsDbService } from 'src/app/shared/services/db/products.service';
 
 export interface ProductGridViewModel {
   products: Product[];
@@ -21,6 +21,7 @@ export interface ProductGridViewModel {
 export class ProductGridService {
   private httpService = inject(HttpService);
   private storeService = inject(StoreService);
+  private productsDbService = inject(ProductsDbService);
 
   private productsSubject = new BehaviorSubject<Product[]>([]);
   private isLoadingSubject = new BehaviorSubject<boolean>(true);
@@ -68,7 +69,7 @@ export class ProductGridService {
     this.columnsCountSubject.next(count);
   }
 
-  public fetchProducts(): void {
+  public async fetchProducts(): Promise<void> {
     this.isLoadingSubject.next(true);
 
     // 1. Try StoreService memory cache
@@ -78,26 +79,24 @@ export class ProductGridService {
       return;
     }
 
-    // 2. Try LocalStorage cache
-    const stored = localStorage.getItem('AllProducts');
-    if (stored) {
-      try {
-        const decompressed = decompress(stored);
-        if (decompressed) {
-          const parsed = JSON.parse(decompressed);
-          if (parsed?.length) {
-            this.productsSubject.next(parsed);
-            this.storeService.AllProductsFromLocalStorage = parsed;
-            this.isLoadingSubject.next(false);
-            return;
-          }
+    // 2. Try Dexie DB cache
+    try {
+      const dbProducts = await this.productsDbService.getAllProducts();
+      if (dbProducts && dbProducts.length > 0) {
+        const typedProducts = dbProducts as Product[];
+        this.productsSubject.next(typedProducts);
+        this.storeService.AllProductsFromLocalStorage = typedProducts;
+        if (typeof this.storeService.createAllProductsDictionary === 'function') {
+          this.storeService.createAllProductsDictionary();
         }
-      } catch (e) {
-        console.error('Error parsing cached AllProducts:', e);
+        this.isLoadingSubject.next(false);
+        return;
       }
+    } catch (e) {
+      console.error('Error parsing cached AllProducts from Dexie DB:', e);
     }
 
-    // 3. Fallback to API call using HttpService
+    // 3. Fallback to API call using HttpService & persist to Dexie DB
     const agentId = this.storeService.AgentIdConnected || '';
     this.httpService
       .get<any>(`mobil/user/allproducts/${agentId}`)
@@ -107,7 +106,7 @@ export class ProductGridService {
           return of({ recordset: [] });
         })
       )
-      .subscribe((res) => {
+      .subscribe(async (res) => {
         let fetchedProducts: Product[] = [];
         if (res && res.recordset) {
           fetchedProducts = res.recordset;
@@ -118,7 +117,10 @@ export class ProductGridService {
         if (fetchedProducts.length) {
           this.productsSubject.next(fetchedProducts);
           this.storeService.AllProductsFromLocalStorage = fetchedProducts;
-          localStorage.setItem('AllProducts', compress(JSON.stringify(fetchedProducts)));
+          if (typeof this.storeService.createAllProductsDictionary === 'function') {
+            this.storeService.createAllProductsDictionary();
+          }
+          await this.productsDbService.saveAll(fetchedProducts);
         } else {
           this.productsSubject.next([]);
         }
