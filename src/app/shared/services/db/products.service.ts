@@ -38,7 +38,8 @@ export class ProductsDbService extends BaseOfflineRepository<ProductsTypes> {
   }
 
   public async getAllProducts() {
-    return this.getAll();
+    const products = await this.getAll();
+    return products.sort((a: any, b: any) => (a.OriginalIndex ?? 0) - (b.OriginalIndex ?? 0));
   }
 
   public async getProductById(uniqueId: string) {

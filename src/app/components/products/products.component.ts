@@ -1163,6 +1163,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
                     return reject();
                   }
 
+                  res.recordset.forEach((p, idx) => {
+                    if ((p as any).OriginalIndex === undefined) {
+                      (p as any).OriginalIndex = idx;
+                    }
+                  });
                   localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
 
                   this._ss.AllProductsFromLocalStorage = res.recordset;
@@ -1314,7 +1319,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 }
               }
 
-              this.AllProductsSearch = Array.from(prodMapObj.values());
+              this.AllProductsSearch = Array.from(prodMapObj.values()).sort(
+                (a, b) => (a.OriginalIndex ?? 0) - (b.OriginalIndex ?? 0)
+              );
 
               if (
                 this._ss.CustomerInformation.KeepOfflinePrice !== '1' &&
