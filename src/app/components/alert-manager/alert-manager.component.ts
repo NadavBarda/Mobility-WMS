@@ -1,4 +1,5 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { DocTypesDefinitionsDbService } from 'src/app/shared/services/db/doc-types-definitions.service';
 import {
   AbstractControl,
   FormBuilder,
@@ -134,6 +135,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
   allAgentsRecord$: Observable<Record<string, Users>> = this.allAgents$.pipe(
     map((arr) => arr.reduce((p, c) => ({ ...p, [c.AgentID]: c }), {}))
   );
+
+  private _docTypesDefinitionsDbService = inject(DocTypesDefinitionsDbService);
 
   allDoctypes$ = new BehaviorSubject<DocTypeDefinitions[]>([]);
   allDoctypesDisplay$: Observable<DocTypeDefinitions[]>;
@@ -330,9 +333,9 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
   async handlePopulateDoctypes() {
     if (!this._doctype.doctypesDefinitions?.length) {
-      const docsFromStorage = localStorage.getItem('DocTypesDefinitions');
-      if (docsFromStorage) {
-        this._doctype.doctypesDefinitions = JSON.parse(decompress(docsFromStorage));
+      const docsFromDb = await this._docTypesDefinitionsDbService.getAllDocTypesDefinitions();
+      if (docsFromDb?.length) {
+        this._doctype.doctypesDefinitions = docsFromDb;
         this.allDoctypes$.next(this._doctype.doctypesDefinitions);
         return;
       }
@@ -340,10 +343,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
         const res = await firstValueFrom(this._ss.GetAllDoctypesDefinitions());
         if (typeof res === 'string') throw new Error('ConnectionError');
         this._doctype.doctypesDefinitions = res.recordset;
-        localStorage.setItem(
-          'DocTypesDefinitions',
-          compress(JSON.stringify(this._doctype.doctypesDefinitions))
-        );
+        await this._docTypesDefinitionsDbService.saveAll(res.recordset);
         this.allDoctypes$.next(this._doctype.doctypesDefinitions);
         return;
       } catch (error) {

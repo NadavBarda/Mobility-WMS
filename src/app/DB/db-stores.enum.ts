@@ -9,4 +9,5 @@ export enum DbStores {
   Debts = 'debtStore',
   DocTypes = 'docTypesStore',
   FilterMigvan = 'filterMigvanStore',
+  DocTypesDefinitions = 'docTypesDefinitionsStore',
 }

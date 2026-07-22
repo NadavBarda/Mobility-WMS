@@ -1,5 +1,6 @@
 import Dexie, { Table } from 'dexie';
 import { DbStores } from './db-stores.enum';
+import { DocTypeDefinitions } from '../Interfaces/SQL-morning-responses';
 
 export class MobilityDexieDB extends Dexie {
   [DbStores.Clients]!: Table<any, string>;
@@ -12,11 +13,12 @@ export class MobilityDexieDB extends Dexie {
   [DbStores.Debts]!: Table<any, string>;
   [DbStores.DocTypes]!: Table<any, string>;
   [DbStores.FilterMigvan]!: Table<any, string>;
+  [DbStores.DocTypesDefinitions]!: Table<DocTypeDefinitions, number>;
 
   constructor() {
     super('MobilityDB');
-    // Using version 32 to add FilterMigvan store and prevent VersionError
-    this.version(32).stores({
+    // Using version 33 to add DocTypesDefinitions store
+    this.version(33).stores({
       [DbStores.Clients]: 'UniqueId',
       [DbStores.Users]: 'id',
       [DbStores.ClientMivzas]: 'UniqueId',
@@ -27,6 +29,7 @@ export class MobilityDexieDB extends Dexie {
       [DbStores.Debts]: 'UniqueId, DebtCustCode',
       [DbStores.DocTypes]: 'UniqueId',
       [DbStores.FilterMigvan]: 'UniqueId, mig, cm, it',
+      [DbStores.DocTypesDefinitions]: 'DocType',
     });
   }
 }

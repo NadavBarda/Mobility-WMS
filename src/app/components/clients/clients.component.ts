@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, ViewChild, inject } from '@angular/core';
 import { DocTypesDbService } from 'src/app/shared/services/db/doc-types.service';
+import { DocTypesDefinitionsDbService } from 'src/app/shared/services/db/doc-types-definitions.service';
 import { SaleService } from 'src/app/features/client/services/sale.service';
 import { StoreService } from 'src/app/services/store.service';
 import { Router, TitleStrategy } from '@angular/router';
@@ -138,6 +139,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
   private _productsPricesDbService = inject(ProductsPricesDbService);
   private _debtsDbService = inject(DebtsDbService);
   private _docTypesDbService = inject(DocTypesDbService);
+  private _docTypesDefinitionsDbService = inject(DocTypesDefinitionsDbService);
   private _filterMigvanDbService = inject(FilterMigvanDbService);
   private dataSyncService = inject(DataSyncService);
   private _podService = inject(PodToAgentService);
@@ -428,14 +430,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
     // Proactively clear legacy localStorage key to free up quota
     localStorage.removeItem('AllDocTypesSave');
 
-    if (!this._doctype.doctypesDefinitions.length && 'DocTypesDefinitions' in localStorage) {
-      const doctypesDefinitions = localStorage.getItem('DocTypesDefinitions');
-
-      if (doctypesDefinitions) {
-        this._doctype.doctypesDefinitions = JSON.parse(decompress(doctypesDefinitions));
+    if (!this._doctype.doctypesDefinitions.length) {
+      const docsFromDb = await this._docTypesDefinitionsDbService.getAllDocTypesDefinitions();
+      if (docsFromDb?.length) {
+        this._doctype.doctypesDefinitions = docsFromDb;
         this._doctype.buildDoctypesDefinitions();
       }
     }
+    localStorage.removeItem('DocTypesDefinitions');
 
     if (this.Admin && (this.Admin as string).toLowerCase().includes('catalog')) {
       this.isCatalogAgent = true;

@@ -24,6 +24,7 @@ import { DebtsDbService } from '../shared/services/db/debts.service';
 import { SpecPricesDbService } from '../shared/services/db/spec-prices.service';
 import { FilterMigvanDbService } from '../shared/services/db/filter-migvan.service';
 import { ProductsDbService } from '../shared/services/db/products.service';
+import { DocTypesDefinitionsDbService } from '../shared/services/db/doc-types-definitions.service';
 
 @Injectable({
   providedIn: 'root',
@@ -49,6 +50,7 @@ export class DataSyncService {
   private _specPricesDbService = inject(SpecPricesDbService);
   private _filterMigvanDbService = inject(FilterMigvanDbService);
   private _productsDbService = inject(ProductsDbService);
+  private _docTypesDefinitionsDbService = inject(DocTypesDefinitionsDbService);
 
   // State Observables for status reporting during sync
   public syncStatus$ = new BehaviorSubject<string>('');
@@ -201,7 +203,10 @@ export class DataSyncService {
       }
 
       this._doctype.doctypesDefinitions = res.recordset;
-      localStorage.setItem('DocTypesDefinitions', compress(JSON.stringify(res.recordset)));
+      console.log(res.recordset);
+
+      localStorage.removeItem('DocTypesDefinitions');
+      await this._docTypesDefinitionsDbService.saveAll(res.recordset);
     } catch (error) {
       console.error('Failed to load doctype definitions', error);
     }
