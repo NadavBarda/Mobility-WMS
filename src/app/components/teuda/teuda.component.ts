@@ -864,11 +864,30 @@ export class TeudaComponent implements OnInit, OnDestroy {
       })
     );
 
-    if (localStorage.getItem('SelectHearot') === null) {
+    const hearotFromDb = await this._selectHearotDbService.getAllSelectHearot();
+    if (hearotFromDb?.length) {
+      this.SupplyAddressSelect();
+      this.SelectHearotRes = hearotFromDb;
+
+      for (let x = 0; x < this.SelectHearotRes.length; x++) {
+        const heara = this.SelectHearotRes[x];
+        if (heara.decc) {
+          heara.decc = heara.decc.replace(/\s+/g, ' ').trim();
+        }
+        if (this.SelectHearotRes[x].num === 1) {
+          this.SelectHearotRes1.push(this.SelectHearotRes[x]);
+        }
+        if (this.SelectHearotRes[x].num === 2) {
+          this.SelectHearotRes2.push(this.SelectHearotRes[x]);
+        }
+      }
+      this.filterHearot1Subject.next();
+      localStorage.removeItem('SelectHearot');
+    } else {
       this._ss.SelectHearot().subscribe({
-        next: (res) => {
+        next: async (res) => {
           this.SelectHearotRes = res;
-          this.SelectHearotRes = this.SelectHearotRes.recordset;
+          this.SelectHearotRes = this.SelectHearotRes?.recordset || this.SelectHearotRes;
 
           for (let x = 0; x < this.SelectHearotRes.length; x++) {
             const heara = this.SelectHearotRes[x];
@@ -885,8 +904,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
           this.filterHearot1Subject.next();
 
-          localStorage.setItem('SelectHearot', JSON.stringify(this.SelectHearotRes));
-          this._selectHearotDbService.saveAll(this.SelectHearotRes);
+          localStorage.removeItem('SelectHearot');
+          await this._selectHearotDbService.saveAll(this.SelectHearotRes);
 
           this.SupplyAddressSelect();
         },
@@ -894,24 +913,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
           this.SupplyAddressSelect();
         },
       });
-    } else {
-      this.SupplyAddressSelect();
-      this.SelectHearotRes = localStorage.getItem('SelectHearot');
-      this.SelectHearotRes = JSON.parse(this.SelectHearotRes);
-
-      for (let x = 0; x < this.SelectHearotRes.length; x++) {
-        const heara = this.SelectHearotRes[x];
-        if (heara.decc) {
-          heara.decc = heara.decc.replace(/\s+/g, ' ').trim();
-        }
-        if (this.SelectHearotRes[x].num === 1) {
-          this.SelectHearotRes1.push(this.SelectHearotRes[x]);
-        }
-        if (this.SelectHearotRes[x].num === 2) {
-          this.SelectHearotRes2.push(this.SelectHearotRes[x]);
-        }
-      }
-      this.filterHearot1Subject.next();
     }
   }
 

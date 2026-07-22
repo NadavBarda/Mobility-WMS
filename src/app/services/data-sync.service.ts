@@ -478,7 +478,7 @@ export class DataSyncService {
       if (isSuccessResponse(res) && res.recordset) {
         this._ss.selectHearotForTeuda = res.recordset;
 
-        localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
+        localStorage.removeItem('SelectHearot');
         await this._selectHearotDbService.saveAll(res.recordset);
       }
     } catch (error) {
