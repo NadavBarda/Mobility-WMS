@@ -15,11 +15,12 @@ export class MobilityDexieDB extends Dexie {
   [DbStores.FilterMigvan]!: Table<any, string>;
   [DbStores.DocTypesDefinitions]!: Table<DocTypeDefinitions, number>;
   [DbStores.SelectHearot]!: Table<any, number>;
+  [DbStores.Mehironim]!: Table<any, string>;
 
   constructor() {
     super('MobilityDB');
-    // Using version 34 to add SelectHearot store
-    this.version(34).stores({
+    // Using version 35 to add Mehironim store
+    this.version(35).stores({
       [DbStores.Clients]: 'UniqueId',
       [DbStores.Users]: 'id',
       [DbStores.ClientMivzas]: 'UniqueId',
@@ -32,6 +33,7 @@ export class MobilityDexieDB extends Dexie {
       [DbStores.FilterMigvan]: 'UniqueId, mig, cm, it',
       [DbStores.DocTypesDefinitions]: 'DocType',
       [DbStores.SelectHearot]: 'id, ag, cm',
+      [DbStores.Mehironim]: 'UniqueId, ag, cm, pl, it',
     });
   }
 }

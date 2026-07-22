@@ -26,6 +26,7 @@ import { FilterMigvanDbService } from '../shared/services/db/filter-migvan.servi
 import { ProductsDbService } from '../shared/services/db/products.service';
 import { DocTypesDefinitionsDbService } from '../shared/services/db/doc-types-definitions.service';
 import { SelectHearotDbService } from '../shared/services/db/select-hearot.service';
+import { MehironimDbService } from '../shared/services/db/mehironim.service';
 
 @Injectable({
   providedIn: 'root',
@@ -53,6 +54,7 @@ export class DataSyncService {
   private _productsDbService = inject(ProductsDbService);
   private _docTypesDefinitionsDbService = inject(DocTypesDefinitionsDbService);
   private _selectHearotDbService = inject(SelectHearotDbService);
+  private _mehironimDbService = inject(MehironimDbService);
 
   // State Observables for status reporting during sync
   public syncStatus$ = new BehaviorSubject<string>('');
@@ -348,7 +350,9 @@ export class DataSyncService {
       );
 
       if (isSuccessResponse(res) && res.recordset) {
-        localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(res.recordset)));
+        this._ss.Mehironim = res.recordset;
+        localStorage.removeItem('_ss.Mehironim');
+        await this._mehironimDbService.saveAll(res.recordset as any[]);
       }
     } catch (error) {
       console.error('Error syncing Mehironim:', error);

@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy, ViewChild, inject } from '@angular/core';
 import { DocTypesDbService } from 'src/app/shared/services/db/doc-types.service';
 import { DocTypesDefinitionsDbService } from 'src/app/shared/services/db/doc-types-definitions.service';
+import { MehironimDbService } from 'src/app/shared/services/db/mehironim.service';
 import { SaleService } from 'src/app/features/client/services/sale.service';
 import { StoreService } from 'src/app/services/store.service';
 import { Router, TitleStrategy } from '@angular/router';
@@ -140,6 +141,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
   private _debtsDbService = inject(DebtsDbService);
   private _docTypesDbService = inject(DocTypesDbService);
   private _docTypesDefinitionsDbService = inject(DocTypesDefinitionsDbService);
+  private _mehironimDbService = inject(MehironimDbService);
   private _filterMigvanDbService = inject(FilterMigvanDbService);
   private dataSyncService = inject(DataSyncService);
   private _podService = inject(PodToAgentService);
@@ -407,13 +409,18 @@ export class ClientsComponent implements OnInit, OnDestroy {
       // Proactively clear legacy localStorage key to free up quota
       localStorage.removeItem('_ss.FilterMigvan');
 
-      this._ss.Mehironim = [];
-
-      const ls4 = localStorage.getItem('_ss.Mehironim');
-
-      if (ls4 !== null) {
-        this._ss.Mehironim = JSON.parse(decompress(ls4));
+      // [IndexedDB Migration] Loading Mehironim from IndexedDB
+      if (!this._ss.Mehironim?.length) {
+        const indexedMehironim = await this._mehironimDbService.getAllMehironim();
+        if (indexedMehironim.length > 0) {
+          this._ss.Mehironim = indexedMehironim;
+        } else {
+          this._ss.Mehironim = [];
+        }
       }
+
+      // Proactively clear legacy localStorage key to free up quota
+      localStorage.removeItem('_ss.Mehironim');
 
       await this._productsDbService.ensureProductsLoaded(this.router, this._ss);
       this.AllProducts = this._ss.AllProductsFromLocalStorage;

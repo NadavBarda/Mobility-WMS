@@ -107,6 +107,7 @@ import { LOGO_TO_DISPLAY } from 'src/startup';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { UserService } from 'src/app/services/user.service';
 import { ClientService } from 'src/app/services/client.service';
+import { MehironimDbService } from 'src/app/shared/services/db/mehironim.service';
 import {
   ProductMinimumQuantitySinglesAndPacks,
   ProductsService,
@@ -143,6 +144,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
   private _doctypes = inject(DoctypeService);
   private _bottomPopup = inject(BottomPopupService);
   private _barcode = inject(BarcodeService);
+  private _mehironimDbService = inject(MehironimDbService);
+
   private _user = inject(UserService);
   private _mustIncludeProducts = inject(MustIncludeProductsService);
   private _util = inject(UtilService);
@@ -2555,7 +2558,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
     });
   }
 
-  handlePopulateAndFilterMehironim() {
+  async handlePopulateAndFilterMehironim() {
+    if (!this._ss.Mehironim?.length) {
+      const indexedMehironim = await this._mehironimDbService.getAllMehironim();
+      if (indexedMehironim?.length > 0) {
+        this._ss.Mehironim = indexedMehironim;
+      } else {
+        this._ss.Mehironim = [];
+      }
+    }
+
     let relevantProductIDGR = [];
 
     if (this.allGroupDiscounts.length) {
