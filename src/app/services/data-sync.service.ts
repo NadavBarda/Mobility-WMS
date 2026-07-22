@@ -25,6 +25,7 @@ import { SpecPricesDbService } from '../shared/services/db/spec-prices.service';
 import { FilterMigvanDbService } from '../shared/services/db/filter-migvan.service';
 import { ProductsDbService } from '../shared/services/db/products.service';
 import { DocTypesDefinitionsDbService } from '../shared/services/db/doc-types-definitions.service';
+import { SelectHearotDbService } from '../shared/services/db/select-hearot.service';
 
 @Injectable({
   providedIn: 'root',
@@ -51,6 +52,7 @@ export class DataSyncService {
   private _filterMigvanDbService = inject(FilterMigvanDbService);
   private _productsDbService = inject(ProductsDbService);
   private _docTypesDefinitionsDbService = inject(DocTypesDefinitionsDbService);
+  private _selectHearotDbService = inject(SelectHearotDbService);
 
   // State Observables for status reporting during sync
   public syncStatus$ = new BehaviorSubject<string>('');
@@ -475,7 +477,9 @@ export class DataSyncService {
 
       if (isSuccessResponse(res) && res.recordset) {
         this._ss.selectHearotForTeuda = res.recordset;
+
         localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
+        await this._selectHearotDbService.saveAll(res.recordset);
       }
     } catch (error) {
       console.error('Error syncing SelectHearot:', error);

@@ -10,4 +10,5 @@ export enum DbStores {
   DocTypes = 'docTypesStore',
   FilterMigvan = 'filterMigvanStore',
   DocTypesDefinitions = 'docTypesDefinitionsStore',
+  SelectHearot = 'selectHearotStore',
 }

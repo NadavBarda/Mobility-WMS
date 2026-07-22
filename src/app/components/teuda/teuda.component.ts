@@ -70,6 +70,7 @@ import {
 import { ImageUploadService } from '@services/image-upload.service';
 import { HttpClient } from '@angular/common/http';
 import { ProductsDbService } from '../../shared/services/db/products.service';
+import { SelectHearotDbService } from '../../shared/services/db/select-hearot.service';
 
 type Heara = { text: string; id: number };
 
@@ -107,6 +108,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
   private _loading = inject(LoadingService);
   private _imageUpload = inject(ImageUploadService);
   private _productsDb = inject(ProductsDbService);
+  private _selectHearotDbService = inject(SelectHearotDbService);
 
   constructor(private http: HttpClient) {}
 
@@ -884,6 +886,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
           this.filterHearot1Subject.next();
 
           localStorage.setItem('SelectHearot', JSON.stringify(this.SelectHearotRes));
+          this._selectHearotDbService.saveAll(this.SelectHearotRes);
 
           this.SupplyAddressSelect();
         },
