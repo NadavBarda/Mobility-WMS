@@ -146,23 +146,6 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
   }
 
   private async loadAllProducts() {
-    // if (this._ss.AllProductsFromLocalStorage) {
-    //   this.allProducts$.next(this._ss.AllProductsFromLocalStorage);
-    //   return;
-    // }
-
-    // const allProducts = localStorage.getItem('AllProducts');
-
-    // if (allProducts === null) {
-    //   this.router.navigate(['clients']);
-    //   return;
-    // }
-
-    // const parsed = JSON.parse(decompress(allProducts) ?? '[]');
-    // this.allProducts$.next(parsed);
-    // this._ss.AllProductsFromLocalStorage = parsed;
-    // this._ss.createAllProductsDictionary();
-
     const products = await this.productsDbService.ensureProductsLoaded(this.router, this._ss, [
       'clients',
     ]);
