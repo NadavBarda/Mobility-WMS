@@ -37,9 +37,28 @@ export class ProductsDbService extends BaseOfflineRepository<ProductsTypes> {
     }
   }
 
-  public async getAllProducts() {
+  public async getAllProducts(): Promise<ProductsTypes[]> {
+    try {
+      // 1. Leverage Dexie DB native index ordering via OriginalIndex
+      const orderedProducts = await this.getAllOrdered('OriginalIndex');
+      if (orderedProducts && orderedProducts.length > 0) {
+        return orderedProducts;
+      }
+    } catch (error) {
+      console.warn('[Products-DB] Native index query failed, falling back to manual sort:', error);
+    }
+
+    // 2. Fallback if native index retrieval returned empty or failed
     const products = await this.getAll();
-    return products.sort((a: any, b: any) => (a.OriginalIndex ?? 0) - (b.OriginalIndex ?? 0));
+    return this.sortProductsByOriginalIndex(products);
+  }
+
+  private sortProductsByOriginalIndex(products: ProductsTypes[]): ProductsTypes[] {
+    return products.sort((a: any, b: any) => {
+      const idxA = a.OriginalIndex ?? Number.MAX_SAFE_INTEGER;
+      const idxB = b.OriginalIndex ?? Number.MAX_SAFE_INTEGER;
+      return idxA - idxB;
+    });
   }
 
   public async getProductById(uniqueId: string) {

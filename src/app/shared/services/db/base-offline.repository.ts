@@ -13,6 +13,7 @@ export interface IOfflineRepository<TModel, TInput = TModel> {
   clear(): Promise<void>;
   saveAll(data: TInput[]): Promise<void>;
   getAll(): Promise<TModel[]>;
+  getAllOrdered(indexName: string): Promise<TModel[]>;
   getByKey(key: any): Promise<TModel>;
   isEmpty(): Promise<boolean>;
 }
@@ -81,6 +82,15 @@ export abstract class BaseOfflineRepository<TModel, TInput = TModel>
       return await firstValueFrom(this.dbService.getAll<TModel>(this.storeName));
     } catch (error) {
       Logger.error(`[${this.loggerTag}] Error fetching all records:`, error);
+      return [];
+    }
+  }
+
+  public async getAllOrdered(indexName: string): Promise<TModel[]> {
+    try {
+      return await firstValueFrom(this.dbService.getAllOrdered<TModel>(this.storeName, indexName));
+    } catch (error) {
+      Logger.error(`[${this.loggerTag}] Error fetching ordered records by ${indexName}:`, error);
       return [];
     }
   }

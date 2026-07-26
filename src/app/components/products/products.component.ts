@@ -9648,78 +9648,78 @@ export class ProductsComponent implements OnInit, OnDestroy {
     const { SortProductsBy } = this._ss.CustomerInformation,
       opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
 
-    if (SortProductsBy && SortProductsBy !== '0') {
-      let sortValue: string | string[] = 'ProductId';
+    if (!SortProductsBy || SortProductsBy === '0') return;
 
-      switch (SortProductsBy) {
-        case '1':
-          sortValue = 'ProductId';
-          break;
-        case '2':
-          sortValue = 'Product_Name';
-          break;
-        case '3':
-          sortValue = ['IGC', 'Product_Name'];
-          break;
-        case '4':
-          sortValue = ['IGC', 'ProductId'];
+    let sortValue: string | string[] = 'ProductId';
 
-          break;
-        case '5':
-          sortValue = 'DefaultOrderBY';
-          break;
-        case '6':
-          sortValue = 'ItemExtra5';
-          break;
+    switch (SortProductsBy) {
+      case '1':
+        sortValue = 'ProductId';
+        break;
+      case '2':
+        sortValue = 'Product_Name';
+        break;
+      case '3':
+        sortValue = ['IGC', 'Product_Name'];
+        break;
+      case '4':
+        sortValue = ['IGC', 'ProductId'];
+
+        break;
+      case '5':
+        sortValue = 'DefaultOrderBY';
+        break;
+      case '6':
+        sortValue = 'ItemExtra5';
+        break;
+    }
+
+    const isArray = Array.isArray(sortValue);
+
+    const sortCompare = (a, b) => {
+      if (isArray) {
+        const result = Intl.Collator('he-il', opt).compare(a[sortValue[0]], b[sortValue[0]]);
+        // if not 0 - same sort, try to be more specific
+        return result
+          ? result
+          : Intl.Collator('he-il', opt).compare(
+              a[sortValue[0]] + a[sortValue[1]],
+              b[sortValue[0]] + b[sortValue[1]]
+            );
       }
 
-      const isArray = Array.isArray(sortValue);
+      let valA =
+        sortValue === 'DefaultOrderBY'
+          ? a['DefaultOrderBY'] ?? a['DefaultOrderBy']
+          : a[sortValue as string];
+      let valB =
+        sortValue === 'DefaultOrderBY'
+          ? b['DefaultOrderBY'] ?? b['DefaultOrderBy']
+          : b[sortValue as string];
+      valA = valA !== undefined && valA !== null ? String(valA) : '';
+      valB = valB !== undefined && valB !== null ? String(valB) : '';
 
-      const sortCompare = (a, b) => {
-        if (isArray) {
-          const result = Intl.Collator('he-il', opt).compare(a[sortValue[0]], b[sortValue[0]]);
-          // if not 0 - same sort, try to be more specific
-          return result
-            ? result
-            : Intl.Collator('he-il', opt).compare(
-                a[sortValue[0]] + a[sortValue[1]],
-                b[sortValue[0]] + b[sortValue[1]]
-              );
-        }
+      return Intl.Collator('he-il', opt).compare(valA, valB);
+    };
 
-        let valA =
-          sortValue === 'DefaultOrderBY'
-            ? a['DefaultOrderBY'] ?? a['DefaultOrderBy']
-            : a[sortValue as string];
-        let valB =
-          sortValue === 'DefaultOrderBY'
-            ? b['DefaultOrderBY'] ?? b['DefaultOrderBy']
-            : b[sortValue as string];
-        valA = valA !== undefined && valA !== null ? String(valA) : '';
-        valB = valB !== undefined && valB !== null ? String(valB) : '';
+    if (this.AllProducts) {
+      this.AllProducts.sort(sortCompare);
+    }
 
-        return Intl.Collator('he-il', opt).compare(valA, valB);
-      };
+    if (this.AllProductsSearch) {
+      this.AllProductsSearch.sort(sortCompare);
+    }
 
-      if (this.AllProducts) {
-        this.AllProducts.sort(sortCompare);
-      }
+    if (this._ss.SpecPriceSs) {
+      this._ss.SpecPriceSs.sort(sortCompare);
+    }
 
-      if (this.AllProductsSearch) {
-        this.AllProductsSearch.sort(sortCompare);
-      }
+    if (this.SaveSectionSearch) {
+      this.SaveSectionSearch.sort(sortCompare);
+    }
 
-      if (this._ss.SpecPriceSs) {
-        this._ss.SpecPriceSs.sort(sortCompare);
-      }
-
-      if (this.SaveSectionSearch) {
-        this.SaveSectionSearch.sort(sortCompare);
-      }
-
-      if (this.SaveSectionSearchOnlySpecPricessOrderByDate) {
-        this.SaveSectionSearchOnlySpecPricessOrderByDate.sort(sortCompare);
-      }
+    if (this.SaveSectionSearchOnlySpecPricessOrderByDate) {
+      this.SaveSectionSearchOnlySpecPricessOrderByDate.sort(sortCompare);
     }
   }
 

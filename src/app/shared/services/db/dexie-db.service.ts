@@ -34,6 +34,13 @@ export class DexieDbService {
   }
 
   /**
+   * Retrieves all items from the store ordered by an index using Dexie's orderBy.
+   */
+  getAllOrdered<T>(storeName: string, indexName: string): Observable<T[]> {
+    return from(mobilityDexieDb.table(storeName).orderBy(indexName).toArray() as Promise<T[]>);
+  }
+
+  /**
    * Retrieves a single entry by its key.
    */
   getByKey<T>(storeName: string, key: any): Observable<T> {

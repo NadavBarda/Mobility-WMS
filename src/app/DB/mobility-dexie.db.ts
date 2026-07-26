@@ -19,13 +19,13 @@ export class MobilityDexieDB extends Dexie {
 
   constructor() {
     super('MobilityDB');
-    // Using version 35 to add Mehironim store
-    this.version(35).stores({
+    // Using version 36 to add OriginalIndex index for Products store native ordering
+    this.version(36).stores({
       [DbStores.Clients]: 'UniqueId',
       [DbStores.Users]: 'id',
       [DbStores.ClientMivzas]: 'UniqueId',
       [DbStores.Images]: 'url, base64, timestamp',
-      [DbStores.Products]: 'UniqueId',
+      [DbStores.Products]: 'UniqueId, OriginalIndex',
       [DbStores.SpecPrices]: 'UniqueId, ClientId',
       [DbStores.ProductsPrices]: 'UniqueId, ClientId',
       [DbStores.Debts]: 'UniqueId, DebtCustCode',
