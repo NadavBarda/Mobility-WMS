@@ -1088,7 +1088,7 @@
                     (ngSubmit)="handlePopupClose()"
                   >
                     <button
-                      *ngIf="!disablePopupInputsAndButtons"
+                      *ngIf="!disablePopupInputsAndButtons || isTruckDistribution"
                       class="order-product__item-info-count-button order-product__item-info-count-button_add"
                       type="button"
                       (click)="
@@ -1099,7 +1099,7 @@
                       "
                     ></button>
                     <input
-                      [readonly]="disablePopupInputsAndButtons"
+                      [readonly]="disablePopupInputsAndButtons || !isTruckDistribution"
                       formControlName="collected"
                       class="product-detail-popup-column-quantity"
                       inputmode="numeric"
@@ -1118,7 +1118,7 @@
                     />
                     <ng-template #truckCollectedPacksBlock>
                       <input
-                        [readonly]="disablePopupInputsAndButtons"
+                        [readonly]="disablePopupInputsAndButtons || !isTruckDistribution"
                         formControlName="collectedPacks"
                         class="product-detail-popup-column-quantity"
                         inputmode="numeric"
@@ -1137,7 +1137,7 @@
                     </ng-template>
                     <button
                       class="order-product__item-info-count-button"
-                      *ngIf="!disablePopupInputsAndButtons"
+                      *ngIf="!disablePopupInputsAndButtons || isTruckDistribution"
                       type="button"
                       (click)="
                         handleQuantityButtonPress(
@@ -1178,7 +1178,7 @@
                       (click)="handleQuantityButtonPress('increment', 'pack')"
                     ></button>
                     <input
-                      [readonly]="disablePopupInputsAndButtons"
+                      [readonly]="disablePopupInputsAndButtons || !isTruckDistribution"
                       formControlName="collectedPacks"
                       class="product-detail-popup-column-quantity"
                       inputmode="numeric"
