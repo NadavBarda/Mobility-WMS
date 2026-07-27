@@ -1315,6 +1315,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
               for (const product of this._ss.SpecPriceSs) {
                 if (prodMapObj.has(product.ProductId)) {
                   const prod = prodMapObj.get(product.ProductId);
+                  if (prod.OriginalIndex !== undefined) {
+                    product.OriginalIndex = prod.OriginalIndex;
+                  }
                   if (prod.passedCustGroup) {
                     product.passedCustGroup = true;
                   }
@@ -1323,7 +1326,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
               }
 
               this.AllProductsSearch = Array.from(prodMapObj.values()).sort(
-                (a, b) => (a.OriginalIndex ?? 0) - (b.OriginalIndex ?? 0)
+                (a, b) =>
+                  (a.OriginalIndex ?? Number.MAX_SAFE_INTEGER) -
+                  (b.OriginalIndex ?? Number.MAX_SAFE_INTEGER)
               );
 
               if (
