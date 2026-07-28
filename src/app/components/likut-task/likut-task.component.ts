@@ -330,33 +330,32 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
       }
 
       return products.map((product) => {
-        let totalQuantity = product.likut.LikutQty;
-        let totalPackQuantity = product.likut.LikutPackQty;
+        let totalQuantity = product.likut.LikutQty || 0;
+        let totalPackQuantity = product.likut.LikutPackQty || 0;
         const scans = totalScansDict[this._likutScan.getTaskIdentifierForScan(product.likut)];
-        if (!scans) {
-          product.quantitiesMatchOrExceed =
-            totalQuantity >= product.likut.TeudaQuantity &&
-            totalPackQuantity >= product.likut.TeudaPackQuantity;
-          return product;
+        if (scans?.length) {
+          for (const scan of scans) {
+            totalQuantity += scan.qty || 0;
+            totalPackQuantity += scan.packQty || 0;
+          }
         }
 
-        for (const scan of scans) {
-          totalQuantity += scan.qty;
-          totalPackQuantity += scan.packQty;
+        let quantitiesMatchOrExceed = false;
+        if (product.likut.TeudaPackQuantity > 0) {
+          quantitiesMatchOrExceed = totalPackQuantity >= product.likut.TeudaPackQuantity;
+        } else if (product.likut.TeudaQuantity > 0) {
+          quantitiesMatchOrExceed = totalQuantity >= product.likut.TeudaQuantity;
         }
 
-        if (product.likut.TeudaPackQuantity) {
-          product.quantitiesMatchOrExceed = totalPackQuantity >= product.likut.TeudaPackQuantity;
-        } else if (product.likut.TeudaQuantity) {
-          product.quantitiesMatchOrExceed = totalQuantity >= product.likut.TeudaQuantity;
-        }
-
-        return product;
+        return {
+          ...product,
+          quantitiesMatchOrExceed,
+        };
       });
     }),
     map((products) => {
       if (this._likut.sortByMatchedQuantities && this._likut.isMelaketAgent) {
-        products.sort((a, b) => {
+        return [...products].sort((a, b) => {
           if (a.quantitiesMatchOrExceed && !b.quantitiesMatchOrExceed) {
             return 1;
           }
@@ -370,6 +369,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
       return products;
     })
   );
+
+  trackByLikutLine(index: number, item: LikutProductDisplayNewRoute): string {
+    if (!item?.likut) return String(index);
+    return `${item.likut.ProductId || ''}_${item.likut.TeudaNum || ''}_${
+      item.likut.TeudaLineNum || ''
+    }_${index}`;
+  }
   likutMekabelDisplayWithScans$ = combineLatest([
     this.likutMekabelDisplay$,
     this._likutScan.likutBarcodeScansDictionary$,
@@ -1149,10 +1155,16 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
     let allProducts: LikutProductDisplayNewRoute[] = this._likut.likutOpenedNewRoutesState.sub
       .filter((likut) => likut.LStatus !== LStatusesDict.invisible)
-      .map((likut) => ({
-        product: this.allProducts[likut.ProductId],
-        likut,
-      }));
+      .map((likut) => {
+        const prod =
+          this.allProducts[likut.ProductId] ||
+          this.allProducts[String(+likut.ProductId)] ||
+          this.allProducts[String(likut.ProductId || '').trim()];
+        return {
+          product: prod,
+          likut,
+        };
+      });
 
     if (this.showEitur === null) {
       this.showEitur = allProducts.some((product) => product.likut.Eitur);

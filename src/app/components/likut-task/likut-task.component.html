@@ -328,7 +328,11 @@
                         (totalsScan | likutScan : 'weight' : line),
                       'quantities-match-or-exceed': line.quantitiesMatchOrExceed
                     }"
-                    *cdkVirtualFor="let line of likutProductDisplayNewRoutesDisplay$; let i = index"
+                    *cdkVirtualFor="
+                      let line of likutProductDisplayNewRoutesDisplay$;
+                      trackBy: trackByLikutLine;
+                      let i = index
+                    "
                   >
                     <div class="product-line-right">
                       <app-stock-flag
@@ -366,7 +370,14 @@
 
                       <ng-container *ngIf="line.product; else productInactiveBlock">
                         <p class="product-name">
-                          {{ line.product.Product_Name.slice(0, isMobile ? 70 : 100) }}
+                          {{
+                            (
+                              line.product.Product_Name ||
+                              line.likut.ProductName ||
+                              line.likut.ProductId ||
+                              ""
+                            ).slice(0, isMobile ? 70 : 100)
+                          }}
                         </p>
                         <div class="flex gap">
                           <span *ngIf="showBarcodeFromLikut"> {{ line.likut.Barcode }}</span>
@@ -389,7 +400,12 @@
                       <ng-template #productInactiveBlock>
                         <h1 class="invalid-color" style="margin: 0">לא פעיל</h1>
                         <p class="product-name" style="margin: 0">
-                          {{ (line.likut.ProductName || "").slice(0, isMobile ? 70 : 100) }}
+                          {{
+                            (line.likut.ProductName || line.likut.ProductId || "").slice(
+                              0,
+                              isMobile ? 70 : 100
+                            )
+                          }}
                         </p>
                       </ng-template>
                     </div>
