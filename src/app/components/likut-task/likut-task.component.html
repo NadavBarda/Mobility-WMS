@@ -832,7 +832,7 @@
                         formControlName="collected"
                         class="product-detail-popup-column-quantity"
                         inputmode="numeric"
-                        [readonly]="disablePopupInputsAndButtons"
+                        [readonly]="disablePopupInputsAndButtons && !isTruckDistribution"
                         (keyup)="handleIfBackspaceOnEmptyInput($event)"
                         #collected
                         *ngIf="LikutType !== '2'; else collectedPacksInput"
@@ -853,7 +853,7 @@
                           inputmode="numeric"
                           (keyup)="handleIfBackspaceOnEmptyInput($event)"
                           #collectedPacks
-                          [readonly]="disablePopupInputsAndButtons"
+                          [readonly]="disablePopupInputsAndButtons && !isTruckDistribution"
                           [placeholder]="currentlyEdittedTask.likut.LikutPackQty || 0"
                           [ngClass]="{
                             'product-detail-popup-column-quantity-equal':
@@ -956,7 +956,7 @@
                       <input
                         formControlName="collectedPacks"
                         class="product-detail-popup-column-quantity"
-                        [readonly]="disablePopupInputsAndButtons"
+                        [readonly]="disablePopupInputsAndButtons && !isTruckDistribution"
                         inputmode="numeric"
                         (keyup)="handleIfBackspaceOnEmptyInput($event)"
                         #collectedPacks
@@ -1013,7 +1013,7 @@
                     <input
                       formControlName="price"
                       class="product-detail-popup-column-quantity"
-                      [readonly]="disablePopupInputsAndButtons"
+                      [readonly]="disablePopupInputsAndButtons && !isTruckDistribution"
                       inputmode="numeric"
                       (keyup)="handleIfBackspaceOnEmptyInput($event)"
                       #price
@@ -1115,7 +1115,7 @@
                       "
                     ></button>
                     <input
-                      [readonly]="disablePopupInputsAndButtons || !isTruckDistribution"
+                      [readonly]="disablePopupInputsAndButtons && !isTruckDistribution"
                       formControlName="collected"
                       class="product-detail-popup-column-quantity"
                       inputmode="numeric"
@@ -1134,7 +1134,7 @@
                     />
                     <ng-template #truckCollectedPacksBlock>
                       <input
-                        [readonly]="disablePopupInputsAndButtons || !isTruckDistribution"
+                        [readonly]="disablePopupInputsAndButtons && !isTruckDistribution"
                         formControlName="collectedPacks"
                         class="product-detail-popup-column-quantity"
                         inputmode="numeric"
@@ -1194,7 +1194,7 @@
                       (click)="handleQuantityButtonPress('increment', 'pack')"
                     ></button>
                     <input
-                      [readonly]="disablePopupInputsAndButtons || !isTruckDistribution"
+                      [readonly]="disablePopupInputsAndButtons && !isTruckDistribution"
                       formControlName="collectedPacks"
                       class="product-detail-popup-column-quantity"
                       inputmode="numeric"
@@ -1303,7 +1303,7 @@
                           (click)="handleQuantityButtonPress('increment')"
                         ></button>
                         <input
-                          [readonly]="disablePopupInputsAndButtons"
+                          [readonly]="disablePopupInputsAndButtons && !isTruckDistribution"
                           formControlName="collected"
                           class="product-detail-popup-column-quantity"
                           inputmode="numeric"
@@ -1396,7 +1396,7 @@
                           (click)="handleQuantityButtonPress('increment', 'pack')"
                         ></button>
                         <input
-                          [readonly]="disablePopupInputsAndButtons"
+                          [readonly]="disablePopupInputsAndButtons && !isTruckDistribution"
                           formControlName="collectedPacks"
                           class="product-detail-popup-column-quantity"
                           inputmode="numeric"
@@ -1448,7 +1448,7 @@
                         (click)="handleQuantityButtonPress('increment')"
                       ></button>
                       <input
-                        [readonly]="disablePopupInputsAndButtons"
+                        [readonly]="disablePopupInputsAndButtons && !isTruckDistribution"
                         formControlName="collected"
                         class="product-detail-popup-column-quantity"
                         inputmode="numeric"
@@ -1493,7 +1493,7 @@
                         (click)="handleQuantityButtonPress('increment', 'pack')"
                       ></button>
                       <input
-                        [readonly]="disablePopupInputsAndButtons"
+                        [readonly]="disablePopupInputsAndButtons && !isTruckDistribution"
                         formControlName="collectedPacks"
                         class="product-detail-popup-column-quantity"
                         inputmode="numeric"
@@ -1525,7 +1525,7 @@
                   >
                     <label for="discount">{{ _text.store.quantityCollected["0-3"] }}</label>
                     <input
-                      [readonly]="disablePopupInputsAndButtons"
+                      [readonly]="disablePopupInputsAndButtons && !isTruckDistribution"
                       formControlName="discount"
                       id="discount"
                       class="product-detail-popup-column-quantity"
@@ -1551,7 +1551,7 @@
                   >
                     <label for="price">{{ _text.store.quantityCollected["0-4"] }}</label>
                     <input
-                      [readonly]="disablePopupInputsAndButtons"
+                      [readonly]="disablePopupInputsAndButtons && !isTruckDistribution"
                       formControlName="price"
                       id="price"
                       class="product-detail-popup-column-quantity"

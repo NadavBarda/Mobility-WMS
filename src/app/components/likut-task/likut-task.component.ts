@@ -734,6 +734,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
       });
 
     this.handleAction();
+    console.log(this.isTruckDistribution);
   }
 
   handleAction() {
